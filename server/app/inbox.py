@@ -93,13 +93,13 @@ def _counts(conn) -> dict:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    db.init_db(settings.db_path)
+    db.init_db(settings.db_target)
 
     app = FastAPI(title="msg.rorcun.com", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
 
     def get_conn():
-        conn = db.connect(settings.db_path)
+        conn = db.connect(settings.db_target)
         try:
             yield conn
         finally:
@@ -241,8 +241,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         term = q.strip()
         if term:
             escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-            where += (" AND (name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\'"
-                      " OR body LIKE ? ESCAPE '\\')")
+            where += (" AND (LOWER(name) LIKE LOWER(?) ESCAPE '\\' OR LOWER(email) LIKE LOWER(?) ESCAPE '\\'"
+                      " OR LOWER(body) LIKE LOWER(?) ESCAPE '\\')")
             params += [f"%{escaped}%"] * 3
 
         (total,) = conn.execute(f"SELECT COUNT(*) FROM messages WHERE {where}", params).fetchone()

@@ -119,13 +119,13 @@ class ScoreIn(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
-    db.init_db(settings.db_path)
+    db.init_db(settings.db_target)
 
     app = FastAPI(title="rorcun.com", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
 
     def get_conn():
-        conn = db.connect(settings.db_path)
+        conn = db.connect(settings.db_target)
         try:
             yield conn
         finally:
@@ -275,5 +275,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # En sonda: yukarıdaki yolların hiçbiri eşleşmezse derlenmiş site.
     # html=True kök için index.html, bulunamayan yollar için 404.html sunar.
-    app.mount("/", StaticFiles(directory=settings.site_dir, html=True), name="site")
+    # Vercel Services modunda ön yüz ayrı servisten sunulduğu için site_dir
+    # olmayabilir; yalnızca dizin mevcutsa bağlanır.
+    if settings.site_dir.is_dir():
+        app.mount("/", StaticFiles(directory=settings.site_dir, html=True), name="site")
     return app

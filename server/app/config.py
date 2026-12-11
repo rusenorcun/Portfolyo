@@ -29,10 +29,15 @@ class Settings:
     cookie_secure: bool = True
     session_hours: int = 12
     ip_hash_salt: str = ""
+    database_url: str = ""
 
     @property
     def db_path(self) -> Path:
         return self.data_dir / "portfolyo.sqlite3"
+
+    @property
+    def db_target(self) -> Path | str:
+        return self.database_url if self.database_url else self.db_path
 
 
 def _load_or_create_salt(data_dir: Path) -> str:
@@ -58,15 +63,31 @@ def _load_or_create_salt(data_dir: Path) -> str:
 
 
 def load_settings() -> Settings:
-    data_dir = Path(os.getenv("DATA_DIR", "/data"))
+    default_data_dir = "/tmp/portfolyo-data" if os.getenv("VERCEL") else "/data"
+    data_dir = Path(os.getenv("DATA_DIR", default_data_dir))
     data_dir.mkdir(parents=True, exist_ok=True)
     salt = os.getenv("IP_HASH_SALT", "").strip() or _load_or_create_salt(data_dir)
+
+    cv_env = os.getenv("CV_DIR", "").strip()
+    if cv_env:
+        cv_dir = Path(cv_env)
+    else:
+        server_root = Path(__file__).resolve().parent.parent
+        candidates = [Path("/app/docs"), server_root / "docs", server_root.parent / "docs"]
+        cv_dir = next((p for p in candidates if p.is_dir()), Path("/app/docs"))
+
+    database_url = (
+        os.getenv("DATABASE_URL", "").strip()
+        or os.getenv("POSTGRES_URL", "").strip()
+    )
+
     return Settings(
         data_dir=data_dir,
         site_dir=Path(os.getenv("SITE_DIR", "/app/site")),
-        cv_dir=Path(os.getenv("CV_DIR", "/app/docs")),
+        cv_dir=cv_dir,
         inbox_password_hash=os.getenv("INBOX_PASSWORD_HASH", "").strip(),
         cookie_secure=_env_bool("COOKIE_SECURE", True),
         session_hours=_env_int("SESSION_HOURS", 12),
         ip_hash_salt=salt,
+        database_url=database_url,
     )

@@ -1,8 +1,8 @@
-"""Basit NoSQL JSON tabanlı skor tablosu (Scoreboard) yöneticisi.
+"""Skor tablosu (Scoreboard) yöneticisi.
 
-Skor verilerini proje içindeki data/scoreboard.json veya DATA_DIR/scoreboard.json
-dosyasında tutar. Oyuncu adına veya player_id'ye göre tekillik sağlar (aynı kişi
-listede yalnızca 1 kez en iyi süresiyle yer alır).
+DATABASE_URL verildiğinde verileri PostgreSQL'deki `scoreboard` tablosunda
+tutar (Vercel'de kalıcı depolama). Yerel/Docker kurulumunda ise
+DATA_DIR/scoreboard.json dosyasını kullanır.
 """
 from __future__ import annotations
 
@@ -12,16 +12,45 @@ import os
 import re
 import tempfile
 import unicodedata
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from . import db
 from .config import Settings
 
 logger = logging.getLogger(__name__)
 
 # Metin temizleme yardımcıları
 _BIDI_CONTROLS = {chr(c) for c in (0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069)}
+
+DEFAULT_SCORES: list[dict[str, Any]] = [
+    {
+        "player_id": "seed_orcun",
+        "name": "Orçun",
+        "time_seconds": 38.65,
+        "date": "2026-09-28T14:30:00Z",
+    },
+    {
+        "player_id": "seed_pacmaster",
+        "name": "PacMaster",
+        "time_seconds": 47.12,
+        "date": "2026-09-29T18:15:00Z",
+    },
+    {
+        "player_id": "seed_ghosthunter",
+        "name": "GhostHunter",
+        "time_seconds": 56.40,
+        "date": "2026-09-30T21:05:00Z",
+    },
+    {
+        "player_id": "seed_retro88",
+        "name": "RetroGamer88",
+        "time_seconds": 69.80,
+        "date": "2026-10-01T00:10:00Z",
+    },
+]
 
 
 def clean_player_name(raw: str) -> str:
@@ -45,39 +74,124 @@ def get_scoreboard_path(settings: Settings) -> Path:
     return target
 
 
+def _load_scores_db(settings: Settings) -> list[dict[str, Any]]:
+    with closing(db.connect(settings.db_target)) as conn:
+        rows = conn.execute(
+            "SELECT player_id, name, time_seconds, date FROM scoreboard ORDER BY time_seconds ASC"
+        ).fetchall()
+        if not rows:
+            for seed in DEFAULT_SCORES:
+                conn.execute(
+                    "INSERT INTO scoreboard (player_id, name, time_seconds, date)"
+                    " VALUES (?, ?, ?, ?) ON CONFLICT (player_id) DO NOTHING",
+                    (seed["player_id"], seed["name"], seed["time_seconds"], seed["date"]),
+                )
+            rows = conn.execute(
+                "SELECT player_id, name, time_seconds, date FROM scoreboard ORDER BY time_seconds ASC"
+            ).fetchall()
+        return [
+            {
+                "player_id": r["player_id"],
+                "name": r["name"],
+                "time_seconds": float(r["time_seconds"]),
+                "date": r["date"],
+            }
+            for r in rows
+        ]
+
+
+def _save_score_db(
+    settings: Settings, clean_pid: str, cleaned_name: str, time_sec: float, now_iso: str
+) -> dict[str, Any]:
+    with closing(db.connect(settings.db_target)) as conn:
+        # Tablo boşsa başlangıç skorlarını yükle
+        (count,) = conn.execute("SELECT COUNT(*) FROM scoreboard").fetchone()
+        if count == 0:
+            for seed in DEFAULT_SCORES:
+                conn.execute(
+                    "INSERT INTO scoreboard (player_id, name, time_seconds, date)"
+                    " VALUES (?, ?, ?, ?) ON CONFLICT (player_id) DO NOTHING",
+                    (seed["player_id"], seed["name"], seed["time_seconds"], seed["date"]),
+                )
+
+        existing = conn.execute(
+            "SELECT player_id, name, time_seconds, date FROM scoreboard"
+            " WHERE player_id = ? OR LOWER(name) = LOWER(?) LIMIT 1",
+            (clean_pid, cleaned_name),
+        ).fetchone()
+
+        is_new = False
+        is_improved = False
+
+        if existing is not None:
+            prev_time = float(existing["time_seconds"])
+            existing_pid = existing["player_id"]
+            if time_sec < prev_time:
+                best_time = time_sec
+                new_date = now_iso
+                is_improved = True
+            else:
+                best_time = prev_time
+                new_date = existing["date"]
+            conn.execute(
+                "UPDATE scoreboard SET name = ?, time_seconds = ?, date = ? WHERE player_id = ?",
+                (cleaned_name, best_time, new_date, existing_pid),
+            )
+            effective_pid = existing_pid
+        else:
+            conn.execute(
+                "INSERT INTO scoreboard (player_id, name, time_seconds, date) VALUES (?, ?, ?, ?)",
+                (clean_pid, cleaned_name, time_sec, now_iso),
+            )
+            best_time = time_sec
+            is_new = True
+            is_improved = True
+            effective_pid = clean_pid
+
+        rows = conn.execute(
+            "SELECT player_id, name, time_seconds, date FROM scoreboard ORDER BY time_seconds ASC"
+        ).fetchall()
+        scores = [
+            {
+                "player_id": r["player_id"],
+                "name": r["name"],
+                "time_seconds": float(r["time_seconds"]),
+                "date": r["date"],
+            }
+            for r in rows
+        ]
+
+    rank = 1
+    for idx, entry in enumerate(scores):
+        if entry["player_id"] == effective_pid or entry["name"] == cleaned_name:
+            rank = idx + 1
+            break
+
+    return {
+        "ok": True,
+        "player_id": effective_pid,
+        "name": cleaned_name,
+        "time_seconds": time_sec,
+        "best_time": best_time,
+        "rank": rank,
+        "is_new": is_new,
+        "is_improved": is_improved,
+        "scores": scores[:50],
+    }
+
+
 def load_scores(settings: Settings) -> list[dict[str, Any]]:
     """Skor tablosundaki skorları okur ve süreye göre artan (en hızlı başta) sıralar."""
+    if db.is_postgres(settings.db_target):
+        try:
+            return _load_scores_db(settings)
+        except Exception as e:
+            logger.error("Scoreboard DB okuma hatası: %s", e)
+            return [dict(s) for s in DEFAULT_SCORES]
+
     path = get_scoreboard_path(settings)
     if not path.is_file():
-        # Dosya yoksa varsayılan şablonu oluştur
-        default_data = {
-            "scores": [
-                {
-                    "player_id": "seed_orcun",
-                    "name": "Orçun",
-                    "time_seconds": 38.65,
-                    "date": "2026-09-28T14:30:00Z"
-                },
-                {
-                    "player_id": "seed_pacmaster",
-                    "name": "PacMaster",
-                    "time_seconds": 47.12,
-                    "date": "2026-09-29T18:15:00Z"
-                },
-                {
-                    "player_id": "seed_ghosthunter",
-                    "name": "GhostHunter",
-                    "time_seconds": 56.40,
-                    "date": "2026-09-30T21:05:00Z"
-                },
-                {
-                    "player_id": "seed_retro88",
-                    "name": "RetroGamer88",
-                    "time_seconds": 69.80,
-                    "date": "2026-10-01T00:10:00Z"
-                }
-            ]
-        }
+        default_data = {"scores": [dict(s) for s in DEFAULT_SCORES]}
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(default_data, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -91,7 +205,6 @@ def load_scores(settings: Settings) -> list[dict[str, Any]]:
         data = json.loads(content)
         scores = data.get("scores", [])
         if isinstance(scores, list):
-            # Süreye göre küçükten büyüğe sırala
             scores.sort(key=lambda s: float(s.get("time_seconds", 999999)))
             return scores
         return []
@@ -102,7 +215,7 @@ def load_scores(settings: Settings) -> list[dict[str, Any]]:
 
 def save_score(settings: Settings, player_id: str, name: str, time_seconds: float) -> dict[str, Any]:
     """Yeni skor kaydeder ya da mevcut oyuncunun skorunu günceller.
-    
+
     Aynı isimde veya player_id'de oyuncu varsa tekrar eklemez, en iyi derecesini korur.
     """
     cleaned_name = clean_player_name(name)
@@ -116,10 +229,12 @@ def save_score(settings: Settings, player_id: str, name: str, time_seconds: floa
     time_sec = round(max(3.0, min(float(time_seconds), 3600.0)), 2)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    if db.is_postgres(settings.db_target):
+        return _save_score_db(settings, clean_pid, cleaned_name, time_sec, now_iso)
+
     path = get_scoreboard_path(settings)
     scores = load_scores(settings)
 
-    # Mevcut oyuncuyu ara (ID veya ada göre tekillik)
     existing_entry: dict[str, Any] | None = None
     for entry in scores:
         if (clean_pid and entry.get("player_id") == clean_pid) or (
@@ -132,7 +247,6 @@ def save_score(settings: Settings, player_id: str, name: str, time_seconds: floa
     is_improved = False
 
     if existing_entry is not None:
-        # Oyuncunun adı güncellenebilir (ör. büyük/küçük harf düzeltmesi)
         existing_entry["name"] = cleaned_name
         existing_entry["player_id"] = clean_pid
         prev_time = float(existing_entry.get("time_seconds", 999999))
@@ -146,24 +260,21 @@ def save_score(settings: Settings, player_id: str, name: str, time_seconds: floa
             "player_id": clean_pid,
             "name": cleaned_name,
             "time_seconds": time_sec,
-            "date": now_iso
+            "date": now_iso,
         }
         scores.append(new_entry)
         best_time = time_sec
         is_new = True
         is_improved = True
 
-    # Skorları yeniden sırala
     scores.sort(key=lambda s: float(s.get("time_seconds", 999999)))
 
-    # Sıralamayı bul (1 tabanlı)
     rank = 1
     for idx, entry in enumerate(scores):
         if entry.get("player_id") == clean_pid or entry.get("name") == cleaned_name:
             rank = idx + 1
             break
 
-    # Atomik olarak dosyaya kaydet
     data_to_write = {"scores": scores}
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -173,7 +284,6 @@ def save_score(settings: Settings, player_id: str, name: str, time_seconds: floa
             temp_name = tf.name
         os.replace(temp_name, path)
 
-        # Proje kökündeki dosya farklı bir yerdeyse onu da eşitle
         root_data_dir = Path(__file__).resolve().parent.parent.parent / "data"
         root_file = root_data_dir / "scoreboard.json"
         if root_file.resolve() != path.resolve() and root_data_dir.is_dir():
@@ -193,5 +303,5 @@ def save_score(settings: Settings, player_id: str, name: str, time_seconds: floa
         "rank": rank,
         "is_new": is_new,
         "is_improved": is_improved,
-        "scores": scores[:50]
+        "scores": scores[:50],
     }
