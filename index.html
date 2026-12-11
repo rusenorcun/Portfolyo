@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruşen Orçun Koçer — Full-Stack Developer & Software Engineer</title>
+  <meta name="description" content="Ruşen Orçun Koçer — bilgisayar mühendisi. Java/Spring Boot backend, Python ile görüntü işleme ve yerel LLM projeleri; hepsi kendi sunucusunda, rorcun.com üzerinde yayında." />
+  <link rel="canonical" href="https://rorcun.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://rorcun.com/" />
+  <meta property="og:site_name" content="rorcun.com" />
+  <meta property="og:title" content="Ruşen Orçun Koçer — Full-Stack Developer & Software Engineer" />
+  <meta property="og:description" content="Java/Spring Boot backend, Python ile görüntü işleme ve kendi sunucusunda çalışan yerel LLM projeleri." />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%236B9AA0'/><text x='12' y='17.5' font-family='Plus Jakarta Sans,system-ui,sans-serif' font-weight='700' font-size='15' fill='%23EDE9E3' text-anchor='middle'>R</text></svg>" />
+  <meta name="theme-color" content="#15131A" />
+</head>
+<body>
+
+  <!-- Dynamic Ambient Canvas Background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Header Controls (Top Right: Theme, Season & Language Switchers) -->
+  <header class="header-controls" aria-label="Page controls">
+    <!-- Language Switcher (TR / EN) -->
+    <div style="display: flex; align-items: center; gap: 0.25rem;">
+      <button type="button" id="btn-lang-tr" class="ctrl-btn active" title="Türkçe" aria-label="Türkçe" aria-pressed="true">TR</button>
+      <span style="color: var(--border-strong); font-size: 0.8rem;">|</span>
+      <button type="button" id="btn-lang-en" class="ctrl-btn" title="English" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+
+    <!-- Season Switcher (4 Seasons) -->
+    <div class="season-switcher" id="season-switcher" role="combobox" aria-label="Mevsim Seçin / Select Season" aria-expanded="false" aria-haspopup="listbox">
+      <button type="button" class="ctrl-btn season-trigger" id="season-trigger" aria-label="Mevsim Seçin / Select Season" title="Mevsim Seçin">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          <circle cx="12" cy="12" r="4"/>
+        </svg>
+        <span id="season-label" class="season-label">Mevsim</span>
+        <svg class="season-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="season-dropdown" id="season-dropdown" role="listbox" aria-label="Mevsimler">
+        <button type="button" class="season-option" data-season="spring" role="option" aria-selected="false">
+          <span class="season-icon" style="color: #7AA89F;">●</span>
+          <span data-i18n="season.spring">İlkbahar</span>
+        </button>
+        <button type="button" class="season-option" data-season="summer" role="option" aria-selected="false">
+          <span class="season-icon" style="color: #4EC9C2;">●</span>
+          <span data-i18n="season.summer">Yaz</span>
+        </button>
+        <button type="button" class="season-option" data-season="autumn" role="option" aria-selected="false">
+          <span class="season-icon" style="color: #C8765A;">●</span>
+          <span data-i18n="season.autumn">Sonbahar</span>
+        </button>
+        <button type="button" class="season-option" data-season="winter" role="option" aria-selected="false">
+          <span class="season-icon" style="color: #6B8FC9;">●</span>
+          <span data-i18n="season.winter">Kış</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Theme Toggle (Dark / Light) -->
+    <button id="btn-theme-toggle" class="ctrl-btn theme-btn" aria-label="Temayı Değiştir / Toggle Theme" title="Toggle Theme">
+      <!-- Sun Icon (shown in Dark mode to switch to light) -->
+      <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <!-- Moon Icon (shown in Light mode to switch to dark) -->
+      <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Navigation: Sticky Right-Center (Desktop) & Bottom Floating Pill (Mobile) -->
+  <nav class="sticky-nav" id="sticky-nav" aria-label="Main Navigation">
+    <!-- Fluid Sliding Indicator Pill (Flow Effect) -->
+    <div class="nav-indicator" id="nav-indicator"></div>
+
+    <!-- 1. Home (Karşılama Ekranı) -->
+    <div class="nav-item active" data-target="hero" data-index="0">
+      <span class="nav-label" data-i18n="nav.hero">Karşılama</span>
+      <a href="#hero" class="nav-link" aria-label="Karşılama Ekranı">
+        <div class="nav-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- 2. Person (Hakkımda) -->
+    <div class="nav-item" data-target="about" data-index="1">
+      <span class="nav-label" data-i18n="nav.about">Hakkımda</span>
+      <a href="#about" class="nav-link" aria-label="Hakkımda">
+        <div class="nav-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- 3. Brain (Yeteneklerim) -->
+    <div class="nav-item" data-target="skills" data-index="2">
+      <span class="nav-label" data-i18n="nav.skills">Yeteneklerim</span>
+      <a href="#skills" class="nav-link" aria-label="Yeteneklerim">
+        <div class="nav-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04Z"/>
+            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04Z"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- 4. Terminal (Projelerim) -->
+    <div class="nav-item" data-target="projects" data-index="3">
+      <span class="nav-label" data-i18n="nav.projects">Projelerim</span>
+      <a href="#projects" class="nav-link" aria-label="Projelerim">
+        <div class="nav-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- 5. Letter (İletişim) -->
+    <div class="nav-item" data-target="contact" data-index="4">
+      <span class="nav-label" data-i18n="nav.contact">İletişim</span>
+      <a href="#contact" class="nav-link" aria-label="İletişim">
+        <div class="nav-icon-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- Easter Egg Unlocked Bubbles (revealed when empty areas are clicked) -->
+    <div class="nav-easter-group" id="nav-easter-group" style="display: none;" aria-label="Easter Egg Games">
+      <div class="nav-easter-divider" aria-hidden="true"></div>
+      
+      <!-- 1. Pac-Man Game Bubble -->
+      <div class="nav-easter-bubble" id="btn-pacman-bubble" role="button" tabindex="0" title="Pac-Man 🎮" aria-label="Pac-Man Oyunu">
+        <span class="nav-label" data-i18n="pacman.bubbleLabel">Pac-Man 🎮</span>
+        <div class="nav-icon-box easter-icon-pacman">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2a10 10 0 1 0 10 10c0-1.8-.5-3.5-1.4-5L12 12l8.6-5A10 10 0 0 0 12 2z" fill="#FFD700" stroke="#FFD700" stroke-width="1.2"/>
+            <circle cx="12" cy="7" r="1.5" fill="#15131A"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 2. Scoreboard Leaderboard Bubble -->
+      <div class="nav-easter-bubble" id="btn-scoreboard-bubble" role="button" tabindex="0" title="Skor Tablosu 🏆" aria-label="Pac-Man Skor Tablosu">
+        <span class="nav-label" data-i18n="pacman.scoreboardBubbleLabel">Skor Tablosu 🏆</span>
+        <div class="nav-icon-box easter-icon-trophy">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.45 1-1 1H7v4h10v-4h-2c-.55 0-1-.45-1-1v-2.34"/>
+            <path d="M6 4h12v7a6 6 0 0 1-12 0V4z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="portfolio-container">
+
+    <!-- ====================================================================
+         SECTION 1: HERO (Karşılama Ekranı - Home Icon)
+         ==================================================================== -->
+    <section id="hero" class="section-wrapper">
+      <div class="hero-content">
+        <!-- Typewriter Name Title -->
+        <h1 class="hero-title">
+          <span id="hero-typewriter" class="typewriter-text"></span>
+          <span class="typewriter-cursor"></span>
+        </h1>
+
+        <!-- Fading Subtitle -->
+        <p id="hero-subtitle" class="hero-subtitle" data-i18n="hero.subtitle">
+          Full-Stack Developer · Software Engineer
+        </p>
+
+        <!-- Informational Badges / Chips -->
+        <div class="hero-chips">
+          <span class="hero-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 3 6 3 6 3s6 0 6-3v-5"/></svg>
+            <span data-i18n="hero.chip1">Atatürk Üniversitesi '26</span>
+          </span>
+          <span class="hero-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span data-i18n="hero.chip2">Denizli, Türkiye</span>
+          </span>
+          <span class="hero-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+            <span data-i18n="hero.chip3">Backend, Yapay Zeka & Öz Sunucu</span>
+          </span>
+        </div>
+
+        <!-- Action CTAs -->
+        <div class="hero-actions">
+          <a href="#projects" class="btn-primary">
+            <span data-i18n="hero.ctaProjects">Projelerimi İncele</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+          </a>
+          <a href="#contact" class="btn-secondary">
+            <span data-i18n="hero.ctaContact">İletişime Geç</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+
+        <!-- Scroll Down Mouse Indicator -->
+        <a href="#about" class="scroll-hint" aria-label="Aşağı">
+          <div class="scroll-mouse">
+            <div class="scroll-wheel"></div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 2: ABOUT ME (Hakkımda - Person Icon)
+         ==================================================================== -->
+    <section id="about" class="section-wrapper">
+      <div class="section-header">
+        <div class="section-badge" data-i18n="about.badge">KİŞİSEL PROFİL</div>
+        <h2 class="section-title" data-i18n="about.title">Hakkımda</h2>
+        <p class="section-subtitle" data-i18n="about.subtitle">
+          Java ve Spring Boot ile backend, Python ile görüntü işleme ve dil modelleri geliştiren; yazdığını kendi sunucusunda yayına alan bir bilgisayar mühendisi.
+        </p>
+      </div>
+
+      <!-- Bento Grid: 2 Columns (Left Navigation Panel, Right Dynamic Preview Card) -->
+      <div class="bento-grid about-bento">
+
+        <!-- Left Column: Compact Navigation Panel with Topic Headers and Actions -->
+        <div class="about-nav-panel">
+          <div class="about-nav-content">
+            <div class="about-nav-header">
+              <span class="about-nav-badge" data-i18n="about.navHeader">İÇERİK</span>
+            </div>
+
+            <!-- Topic list: Hover to preview corresponding details on the right card -->
+            <div class="about-topic-list" role="tablist" aria-label="Hakkımda Konuları">
+              <!-- 1. Eğitim -->
+              <button class="about-topic-item" data-topic="edu" role="tab" aria-selected="false" tabindex="0">
+                <div class="about-topic-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                    <path d="M6 12v5c0 3 6 3 6 3s6 0 6-3v-5"/>
+                  </svg>
+                </div>
+                <div class="about-topic-info">
+                  <span class="about-topic-title" data-i18n="about.eduTitle">Eğitim</span>
+                  <span class="about-topic-tag">GPA: 2.96 · 2026</span>
+                </div>
+                <div class="about-topic-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
+              <!-- 2. Girişimcilik Vizyonu -->
+              <button class="about-topic-item" data-topic="biz" role="tab" aria-selected="false" tabindex="0">
+                <div class="about-topic-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/>
+                    <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>
+                    <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/>
+                    <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+                  </svg>
+                </div>
+                <div class="about-topic-info">
+                  <span class="about-topic-title" data-i18n="about.bizTitle">Girişimcilik</span>
+                  <span class="about-topic-tag">2024 · Kurucu Ortak</span>
+                </div>
+                <div class="about-topic-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
+              <!-- 3. Staj Deneyimi -->
+              <button class="about-topic-item" data-topic="exp" role="tab" aria-selected="false" tabindex="0">
+                <div class="about-topic-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                    <path d="M17 18h1"/>
+                    <path d="M12 18h1"/>
+                    <path d="M7 18h1"/>
+                  </svg>
+                </div>
+                <div class="about-topic-info">
+                  <span class="about-topic-title" data-i18n="about.expTitle">Staj Deneyimi</span>
+                  <span class="about-topic-tag">2025 · 40 İş Günü</span>
+                </div>
+                <div class="about-topic-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+            </div>
+
+            <div class="about-nav-divider"></div>
+
+            <!-- Action Rows: Title on left, action button on right -->
+            <div class="about-actions-list">
+              <!-- CV Görüntüle -->
+              <div class="about-action-row">
+                <div class="about-action-label">
+                  <span class="about-action-title" data-i18n="about.btnViewCv">CV Görüntüle</span>
+                  <span class="about-action-sub" data-i18n="about.viewCvSub">Tarayıcıda önizle</span>
+                </div>
+                <button class="btn-primary btn-view-cv about-action-btn" id="btn-view-cv" title="CV Görüntüle" aria-label="CV Görüntüle">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- CV İndir -->
+              <div class="about-action-row">
+                <div class="about-action-label">
+                  <span class="about-action-title" data-i18n="about.btnDownloadCv">CV İndir</span>
+                  <span class="about-action-sub" data-i18n="about.downloadCvSub">PDF · Türkçe / English</span>
+                </div>
+                <button class="btn-secondary btn-download-cv about-action-btn" id="btn-download-cv" title="CV İndir" aria-label="CV İndir">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- GitHub Profilini İncele -->
+              <div class="about-action-row">
+                <div class="about-action-label">
+                  <span class="about-action-title" data-i18n="about.btnGithubProfile">GitHub Profilim</span>
+                  <span class="about-action-sub">github.com/rusenorcun</span>
+                </div>
+                <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="btn-secondary about-action-btn" id="btn-github-profile" title="GitHub Profilimi İncele" aria-label="GitHub Profilimi İncele">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Profile & Dynamic Preview Card (3D Sprung Tilt) -->
+        <div class="bento-card portrait-card" id="about-interactive-card">
+          <div class="card-ambient-glow"></div>
+
+          <!-- View 0: Default Profile & Summary View (Active when not hovering topics) -->
+          <div class="about-card-view active" id="view-default">
+            <div class="view-badge-row">
+              <span class="view-badge" data-i18n="about.badge">KİŞİSEL PROFİL</span>
+              <span class="hero-chip" style="font-size: 0.7rem; padding: 0.15rem 0.55rem;" data-i18n="about.roleBadge">Backend & AI</span>
+            </div>
+
+            <h3 class="view-title">Ruşen Orçun Koçer</h3>
+            <p class="view-subtitle" data-i18n="about.portraitRole">Bilgisayar Mühendisi · Backend Geliştirici</p>
+
+            <p class="view-bio-text" data-i18n="about.defaultBio">
+              Atatürk Üniversitesi Bilgisayar Mühendisliği 2026 mezunuyum. Java ve Spring Boot ile backend servisleri, Python ile görüntü işleme ve dil modelleri geliştiriyor; bunları Docker ve Caddy ile kendi sunucumda yayına alıyorum. Backend geliştirme ve veri odaklı rollerde çalışmak istiyorum.
+            </p>
+
+            <!-- Quick Tags -->
+            <div class="view-tags-row">
+              <span class="view-tag">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 3 6 3 6 3s6 0 6-3v-5"/></svg>
+                <span>Atatürk Üniv. '26</span>
+              </span>
+              <span class="view-tag">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Denizli / Erzurum</span>
+              </span>
+              <span class="view-tag">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                <span>Spring Boot & Java 21</span>
+              </span>
+              <span class="view-tag">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                <span>Python & Yerel LLM</span>
+              </span>
+            </div>
+
+            <!-- Quick Stats 2x2 Grid -->
+            <div class="stats-pill-grid">
+              <div class="stat-box">
+                <div class="stat-value" data-i18n="about.statsGpa">2.96</div>
+                <div class="stat-label" data-i18n="about.statsGpaLabel">Not Ortalaması (4.00)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" data-i18n="about.statsInternship">40 İş Günü</div>
+                <div class="stat-label" data-i18n="about.statsInternshipLabel">İsdemir (OYAK) Stajı</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" data-i18n="about.statsEntity">2024</div>
+                <div class="stat-label" data-i18n="about.statsEntityLabel">Girişim Kurucu Ortağı</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" data-i18n="about.statsModels">Yerel LLM</div>
+                <div class="stat-label" data-i18n="about.statsModelsLabel">Kendi Sunucumda Yayında</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View 1: Education Details Preview (Hover on Eğitim) -->
+          <div class="about-card-view" id="view-edu">
+            <div class="view-badge-row">
+              <span class="view-badge" data-i18n="about.eduTitle">Eğitim</span>
+              <span class="hero-chip" style="font-size: 0.7rem; padding: 0.15rem 0.55rem; color: var(--text-secondary);">GPA: 2.96 / 4.00</span>
+            </div>
+
+            <h3 class="view-title">Atatürk Üniversitesi</h3>
+            <p class="view-subtitle" data-i18n="about.eduSub">Atatürk Üniversitesi — Bilgisayar Mühendisliği (Lisans)</p>
+
+            <p class="view-bio-text" data-i18n="about.eduDesc">
+              Mühendislik Fakültesi, Erzurum (08/2022 – 06/2026) · Not ortalaması 2.96 / 4.00. Bitirme projemde Türkçenin morfolojisine dayanan çift fazlı bir dil modeli ve Android klavye geliştirdim; algoritmalar, veritabanları ve derin öğrenme öne çıkan alanlarım oldu.
+            </p>
+
+            <!-- Highlights -->
+            <div class="view-highlights">
+              <div class="view-highlight-item">
+                <div class="view-highlight-dot"></div>
+                <div><strong>Bitirme Projesi:</strong> Türkçe Morfoloji Tabanlı Çift Fazlı Dil Modeli ve Android Klavye (TurkishIME) — Python, Java, Kotlin & Zemberek NLP.</div>
+              </div>
+              <div class="view-highlight-item">
+                <div class="view-highlight-dot"></div>
+                <div><strong>Akademik Odak:</strong> Dağıtık sistem mimarileri, derin öğrenme algoritmaları, nesneye yönelik tasarım kalıpları ve yüksek performanslı ilişkisel veritabanları.</div>
+              </div>
+            </div>
+
+            <div class="view-tags-row view-footer-tags">
+              <span class="view-tag">Lisans Eğitimi</span>
+              <span class="view-tag">Algoritmalar</span>
+              <span class="view-tag">Derin Öğrenme</span>
+              <span class="view-tag">Dağıtık Sistemler</span>
+            </div>
+          </div>
+
+          <!-- View 2: Business & Entrepreneurship Vision Preview (Hover on Girişimcilik) -->
+          <div class="about-card-view" id="view-biz">
+            <div class="view-badge-row">
+              <span class="view-badge" data-i18n="about.bizTitle">Girişimcilik</span>
+              <span class="hero-chip" style="font-size: 0.7rem; padding: 0.15rem 0.55rem; color: #7FA36B; border-color: rgba(127, 163, 107, 0.4);">2024 · Kurucu</span>
+            </div>
+
+            <h3 class="view-title">biehliyet.com</h3>
+            <p class="view-subtitle" data-i18n="about.bizSub">biehliyet.com — Online Sürücü Kursu Platformu (Kurucu Ortak · Full-Stack)</p>
+
+            <p class="view-bio-text" data-i18n="about.bizDesc">
+              2024'te kurulan ve sürücü kursu süreçlerini dijitalleştirmeyi hedefleyen girişimde full-stack geliştirme, ürün yönetimi ve backend API entegrasyonlarını üstlendim. Platformu bir yıl boyunca aktif yönettim ve 6 sürücü kursuyla iş ortaklığı kurdum. Girişim bugün aktif değil.
+            </p>
+
+            <div class="view-highlights">
+              <div class="view-highlight-item">
+                <div class="view-highlight-dot"></div>
+                <div><strong>Ürün & İş Yönetimi:</strong> Sıfırdan ticari şirket kuruluşu, pazar araştırması, gelir modeli kurgusu ve 6 sürücü kursu ile aktif B2B sözleşmeleri.</div>
+              </div>
+              <div class="view-highlight-item">
+                <div class="view-highlight-dot"></div>
+                <div><strong>Teknik Liderlik:</strong> Aday kursiyer takibi, online test ve yönetim modüllerinin uçtan uca modern web teknolojileriyle geliştirilmesi.</div>
+              </div>
+            </div>
+
+            <div class="view-tags-row view-footer-tags">
+              <span class="view-tag">Girişimcilik</span>
+              <span class="view-tag">Ürün Yönetimi</span>
+              <span class="view-tag">B2B Ortaklık</span>
+              <span class="view-tag">Full-Stack Geliştirme</span>
+            </div>
+          </div>
+
+          <!-- View 3: İsdemir Internship Preview (Hover on Staj Deneyimi) -->
+          <div class="about-card-view" id="view-exp">
+            <div class="view-badge-row">
+              <span class="view-badge" data-i18n="about.expTitle">Staj Deneyimi</span>
+              <span class="hero-chip" style="font-size: 0.7rem; padding: 0.15rem 0.55rem;">2025 · 40 İş Günü</span>
+            </div>
+
+            <h3 class="view-title">İskenderun Demir ve Çelik A.Ş.</h3>
+            <p class="view-subtitle" data-i18n="about.expSub">İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK) — Stajyer Bilgisayar Mühendisi (2025)</p>
+
+            <p class="view-bio-text" data-i18n="about.expDesc">
+              Üretim hattı görüntülerinden slab numaralarını otomatik okuyan, görüntü işleme tabanlı bir takip sistemi geliştirdim. YOLOv8, RetinaNet ve özel CNN mimarilerini doğruluk ve hız açısından kıyasladım; tanınan verileri MySQL'e yazan, rol tabanlı yetkilendirmeli (ADMIN/OPERATOR/USER) Spring Boot uygulamasına REST API ile bağladım.
+            </p>
+
+            <div class="view-highlights">
+              <div class="view-highlight-item">
+                <div class="view-highlight-dot"></div>
+                <div><strong>Görüntü İşleme & OCR:</strong> Ağır sanayi üretim ortamında slab numaralarının gerçek zamanlı tespiti ve model kıyaslamaları.</div>
+              </div>
+              <div class="view-highlight-item">
+                <div class="view-highlight-dot"></div>
+                <div><strong>Kurumsal Mimari:</strong> Spring Security tabanlı çok katmanlı REST API, MySQL veritabanı optimizasyonu ve yönetim paneli.</div>
+              </div>
+            </div>
+
+            <div class="view-action-footer">
+              <a href="https://www.isdemir.com.tr" target="_blank" rel="noopener noreferrer" class="btn-secondary exp-link-btn">
+                <span data-i18n="about.expLink">Kurumsal Siteyi Ziyaret Et</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                  <polyline points="15 3 21 3 21 9"/>
+                  <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: SKILLS & INFRASTRUCTURE (Yeteneklerim - Brain Icon)
+         ==================================================================== -->
+    <section id="skills" class="section-wrapper">
+      <div class="section-header">
+        <div class="section-badge" data-i18n="skills.badge">TEKNOLOJİ & DONANIM</div>
+        <div class="skills-header-row">
+          <h2 class="section-title" data-i18n="skills.title">Yeteneklerim & Altyapı</h2>
+          <div class="skills-mode-switcher" role="tablist" aria-label="Yetenek Görünümleri">
+            <div class="skills-mode-indicator" id="skills-mode-indicator" aria-hidden="true"></div>
+            <button class="skills-mode-btn active" id="btn-mode-software" role="tab" aria-selected="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+              <span data-i18n="skills.modeSoftware">Yazılım & Teknolojiler</span>
+            </button>
+            <button class="skills-mode-btn" id="btn-mode-hardware" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              <span data-i18n="skills.modeHardware">Donanım & Öz Sunucu</span>
+            </button>
+          </div>
+        </div>
+        <p class="section-subtitle" data-i18n="skills.subtitle">
+          Projelerimde gerçekten kullandığım teknolojiler ve onları yayında tutan donanım. Bir satıra tıklayınca ilgili repodan kısa bir kod alıntısı açılır.
+        </p>
+      </div>
+
+      <div class="skills-showcase-wrapper">
+
+        <!-- Initial IDE Terminal Trigger Window -->
+        <div class="skills-intro-ide" id="skills-intro-ide">
+          <div class="ide-titlebar">
+            <div class="ide-window-controls">
+              <span class="ide-dot red"></span>
+              <span class="ide-dot yellow"></span>
+              <span class="ide-dot green"></span>
+            </div>
+            <div class="ide-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Skills.java — Stack Runtime Boot</span>
+            </div>
+          </div>
+          <div class="ide-editor" id="skills-intro-code">
+            <!-- Dynamically typed via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Main Two-Column Interactive Skills UI (Revealed after dissolve) -->
+        <div class="skills-main-ui" id="skills-main-ui">
+          
+          <!-- Left Column: Synchronized 3D Fibonacci Sphere Globe -->
+          <div class="skills-globe-column">
+            <div class="globe-glass-card">
+              <canvas id="skills-globe-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Right Column: Skills & Technology List -->
+          <div class="skills-stacks-column">
+            <div class="skills-stacks-list" id="skills-stacks-container">
+              <!-- Rendered dynamically by skill-stacks.js -->
+            </div>
+            <!-- Transition Button: Switch to Hardware & Self-Hosting -->
+            <div class="skills-switch-prompt-wrap">
+              <button type="button" class="skills-switch-prompt" id="btn-switch-to-hardware">
+                <span data-i18n="skills.switchToHardware">Donanım & Öz Sunucu Altyapısını İncele →</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Hardware & Self-Hosting Bento Panel -->
+        <div class="hardware-bento" id="hardware-bento">
+          <div class="hardware-header">
+            <div class="hardware-title-group">
+              <div class="detail-icon-wrap" style="width: 40px; height: 40px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              </div>
+              <div>
+                <span class="hero-chip" style="font-size: 0.72rem; padding: 0.15rem 0.6rem;" data-i18n="skills.hardwareBadge">DONANIM & SELF-HOSTING</span>
+                <h3 style="font-size: 1.4rem; font-weight: 600; margin-top: 0.2rem;" data-i18n="skills.hardwareTitle">
+                  Kendi Sunucumda Yerel Yapay Zeka & Yayın Altyapısı
+                </h3>
+              </div>
+            </div>
+            <span class="hero-chip" style="color: #7FA36B; border-color: rgba(127, 163, 107, 0.35);">
+              <span class="status-indicator" style="width: 7px; height: 7px; margin-right: 5px;"></span>
+              rorcun.com · SSL Active
+            </span>
+          </div>
+
+          <!-- Two-Column Layout: Left = Specs List, Right = Main Description & Architecture Details -->
+          <div class="hardware-content-row">
+            <!-- Left Column: Specs List -->
+            <div class="hardware-specs-col">
+              <div class="hardware-specs-grid hardware-specs-list">
+                <!-- CPU -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specCpuVal">Intel Core i7-14700F</span>
+                      <span class="spec-item-label" data-i18n="skills.specCpuLabel">İŞLEMCİ</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specCpuSub">20 Çekirdek / 28 İzlek</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                  </div>
+                </div>
+
+                <!-- GPU -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specGpuVal">RTX 4070 Ti Super 16GB</span>
+                      <span class="spec-item-label" data-i18n="skills.specGpuLabel">GRAFİK KARTI</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specGpuSub">16 GB VRAM · CUDA ile yerel LLM çıkarımı</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M3 10h18"/><circle cx="8" cy="14" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
+                  </div>
+                </div>
+
+                <!-- RAM -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specRamVal">80GB DDR5 RAM</span>
+                      <span class="spec-item-label" data-i18n="skills.specRamLabel">SİSTEM BELLEĞİ</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specRamSub">Büyük modellerde CPU'ya taşan katmanlar için</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="8" rx="1"/><path d="M6 8v-2M10 8v-2M14 8v-2M18 8v-2M6 16v2M10 16v2M14 16v2M18 16v2"/></svg>
+                  </div>
+                </div>
+
+                <!-- Networking & OS -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specNetVal">Caddy + rorcun.com</span>
+                      <span class="spec-item-label" data-i18n="skills.specNetLabel">AĞ & GÜVENLİK</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specNetSub">Sabit IP · Windows sunucu + Docker</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Main Description & Architecture Highlights -->
+            <div class="hardware-desc-col">
+              <p class="detail-text hardware-main-desc" data-i18n="skills.hardwareDesc">
+                Ollama ile açık kaynak dil modellerini kendi GPU'mda çalıştırıyorum. rorcun.com altındaki servisler (agent, api, kitap ve bu portfolyo) Docker konteynerlerinde çalışıyor; önlerinde otomatik HTTPS sağlayan Caddy ters vekil sunucusu var.
+              </p>
+              <div class="hardware-tags-row">
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                  Ollama LLM Runtime
+                </span>
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+                  Docker Compose
+                </span>
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Caddy Automated SSL
+                </span>
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                  Static IP Host
+                </span>
+              </div>
+
+              <!-- Transition Button: Switch back to Skills & 3D Globe -->
+              <div class="skills-switch-prompt-wrap" style="margin-top: 1.25rem;">
+                <button type="button" class="skills-switch-prompt" id="btn-switch-to-software">
+                  <span data-i18n="skills.switchToSoftware">← Yazılım & Teknolojilere Geri Dön</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: PROJECTS (Projelerim - Terminal Icon)
+         ==================================================================== -->
+    <section id="projects" class="section-wrapper">
+      <div class="section-header">
+        <div class="section-badge" data-i18n="projects.badge">GELİŞTİRİLEN PROJELER</div>
+        <h2 class="section-title" data-i18n="projects.title">Projelerim</h2>
+        <p class="section-subtitle" data-i18n="projects.subtitle">
+          Staj, bitirme ve kişisel projelerimden seçtiklerim. Hepsinin kaynak kodu GitHub'da; ikisi kendi sunucumda yayında.
+        </p>
+      </div>
+
+      <!-- Bento Grid: Left Column 4-Item Navigation List, Right Column 3D Pyramid Rotating Cards -->
+      <div class="projects-bento" id="projects-bento">
+
+        <!-- Left Column: 4-Item Project Selection Panel -->
+        <div class="projects-nav-panel">
+          <div class="projects-nav-content">
+            <div class="projects-nav-header">
+              <span class="projects-nav-badge" data-i18n="projects.listHeader">PROJE SEÇİMİ</span>
+              <span class="projects-nav-count" data-i18n="projects.listCount">4 Proje</span>
+            </div>
+
+            <!-- Topic list: Click/Hover to rotate the 3D pyramid to that card -->
+            <div class="projects-topic-list" role="tablist" aria-label="Projelerim Listesi">
+              <!-- Item 0: Kitapla -->
+              <button class="project-topic-item active" data-index="0" role="tab" aria-selected="true" tabindex="0">
+                <span class="project-item-num">01</span>
+                <div class="project-item-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                    <path d="M6 6h10M6 10h10"/>
+                  </svg>
+                </div>
+                <div class="project-item-info">
+                  <span class="project-item-title" data-i18n="projects.proj1Short">Kitapla</span>
+                  <span class="project-item-tag" data-i18n="projects.proj1Sub">Kitap Bağış & Takas Platformu</span>
+                </div>
+                <div class="project-item-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
+              <!-- Item 1: TurkishIME -->
+              <button class="project-topic-item" data-index="1" role="tab" aria-selected="false" tabindex="-1">
+                <span class="project-item-num">02</span>
+                <div class="project-item-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="16" x="2" y="4" rx="2" ry="2"/>
+                    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+                  </svg>
+                </div>
+                <div class="project-item-info">
+                  <span class="project-item-title" data-i18n="projects.proj2Short">TurkishIME</span>
+                  <span class="project-item-tag" data-i18n="projects.proj2Sub">Türkçe Morfoloji Android Klavye</span>
+                </div>
+                <div class="project-item-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
+              <!-- Item 2: LocalAgentApi-WebUI -->
+              <button class="project-topic-item" data-index="2" role="tab" aria-selected="false" tabindex="-1">
+                <span class="project-item-num">03</span>
+                <div class="project-item-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+                  </svg>
+                </div>
+                <div class="project-item-info">
+                  <span class="project-item-title" data-i18n="projects.proj3Short">LocalAgentApi-WebUI</span>
+                  <span class="project-item-tag" data-i18n="projects.proj3Sub">Öz Sunucu LLM Arayüzü & API</span>
+                </div>
+                <div class="project-item-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
+              <!-- Item 3: Production-Tracker-OCR -->
+              <button class="project-topic-item" data-index="3" role="tab" aria-selected="false" tabindex="-1">
+                <span class="project-item-num">04</span>
+                <div class="project-item-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                    <circle cx="12" cy="13" r="3"/>
+                  </svg>
+                </div>
+                <div class="project-item-info">
+                  <span class="project-item-title" data-i18n="projects.proj4Short">Production-Tracker-OCR</span>
+                  <span class="project-item-tag" data-i18n="projects.proj4Sub">Görüntü İşleme ile Üretim Takibi</span>
+                </div>
+                <div class="project-item-arrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+            </div>
+
+            <!-- Integrated Deck Controls in Navigation Panel -->
+            <div class="projects-panel-controls">
+              <span class="deck-counter" id="deck-counter" aria-hidden="true">01 <i>/</i> 04</span>
+              <div class="deck-dots" id="deck-dots" role="tablist" aria-label="Projeler"></div>
+              <div class="deck-arrows">
+                <button type="button" class="deck-arrow" id="deck-prev"
+                        data-i18n-aria="projects.prev" aria-label="Önceki proje">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button type="button" class="deck-arrow" id="deck-next"
+                        data-i18n-aria="projects.next" aria-label="Sonraki proje">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: 3D Pyramid Stage with 4 Project Cards -->
+        <div class="projects-pyramid-stage" id="projects-pyramid-stage">
+          <div class="projects-viewport" id="projects-viewport">
+            <div class="projects-track projects-pyramid" id="projects-track">
+
+              <!-- Real 3D Triangular Pyramid Geometry (Invisible wireframe/faces, truly exists in 3D coordinate space) -->
+              <div class="pyramid-mesh" id="pyramid-mesh" aria-hidden="true">
+                <div class="pyramid-edge edge-1"></div>
+                <div class="pyramid-edge edge-2"></div>
+                <div class="pyramid-edge edge-3"></div>
+                <div class="pyramid-edge edge-4"></div>
+                <div class="pyramid-edge edge-5"></div>
+                <div class="pyramid-edge edge-6"></div>
+                <div class="pyramid-face-mesh mesh-face-0"></div>
+                <div class="pyramid-face-mesh mesh-face-1"></div>
+                <div class="pyramid-face-mesh mesh-face-2"></div>
+                <div class="pyramid-face-mesh mesh-face-3"></div>
+              </div>
+
+              <!-- Project 1: Kitapla - Web & Android App (Face 0) -->
+              <article class="project-card project-slide project-face face-0" data-index="0">
+                <div class="card-ambient-glow"></div>
+                <div>
+                  <div class="project-header">
+                    <div class="project-icon-box">
+                      <!-- Book / Shopping Device SVG -->
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                        <path d="M6 6h10M6 10h10"/>
+                      </svg>
+                    </div>
+                    <span class="project-type-badge" data-i18n="projects.proj1Type">Web & Android · Yayında</span>
+                  </div>
+
+                  <h3 class="project-title" data-i18n="projects.proj1Title">Kitapla — Kitap Bağış & Takas Platformu</h3>
+                  <p class="project-desc" data-i18n="projects.proj1Desc">
+                    Öğrencilere öncelik veren kitap bağış ve takas platformu. Java 21 ve Spring Boot ile Thymeleaf sayfaları sunucu tarafında üretilir; Spring Security, PostgreSQL ve Flyway kullanır. Aynı backend'in /api/v1 uçlarıyla konuşan Jetpack Compose Android istemcisi, kampüs içi teslim akışı, eşleşen taraflar arası mesajlaşma ve yönetim paneli içerir.
+                  </p>
+
+                  <!-- Tech Tags -->
+                  <div class="tech-tags-list">
+                    <span class="tech-tag">Java 21</span>
+                    <span class="tech-tag">Spring Boot</span>
+                    <span class="tech-tag">Spring Security</span>
+                    <span class="tech-tag">Thymeleaf</span>
+                    <span class="tech-tag">PostgreSQL</span>
+                    <span class="tech-tag">Flyway</span>
+                    <span class="tech-tag">Jetpack Compose</span>
+                    <span class="tech-tag">Docker</span>
+                  </div>
+                </div>
+
+                <!-- Links: Frontend/Backend Repo, Android Repo, Live URL -->
+                <div class="project-actions">
+                  <a href="https://kitap.rorcun.com" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                    <span>kitap.rorcun.com</span>
+                  </a>
+                  <a href="https://github.com/rusenorcun/kitap" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                    <span data-i18n="projects.btnRepoFrontBack">Web & Backend Repo</span>
+                  </a>
+                  <a href="https://github.com/rusenorcun/kitap-androidapp" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+                    <span data-i18n="projects.btnRepoAndroid">Android Repo</span>
+                  </a>
+                </div>
+              </article>
+
+              <!-- Project 2: TurkishIME - Turkish NLP Android Keyboard (Face 1) -->
+              <article class="project-card project-slide project-face face-1" data-index="1">
+                <div class="card-ambient-glow"></div>
+                <div>
+                  <div class="project-header">
+                    <div class="project-icon-box">
+                      <!-- Keyboard / NLP Icon -->
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2" ry="2"/>
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
+                      </svg>
+                    </div>
+                    <span class="project-type-badge" data-i18n="projects.proj2Type">Bitirme Projesi · NLP</span>
+                  </div>
+
+                  <h3 class="project-title" data-i18n="projects.proj2Title">TurkishIME — Türkçe Morfoloji Tabanlı Android Klavye</h3>
+                  <p class="project-desc" data-i18n="projects.proj2Desc">
+                    Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli. Kelime havuzunu daraltarak hesaplama maliyetini düşürür. Model eğitimi Python ile, kural tabanlı kelime üretimi Java ve Zemberek ile, uçtan uca klavye Kotlin ile geliştirildi; OSCAR, WikiTR ve OpenSubtitles derlemleriyle çalışıldı.
+                  </p>
+
+                  <!-- Tech Tags -->
+                  <div class="tech-tags-list">
+                    <span class="tech-tag">Zemberek</span>
+                    <span class="tech-tag">NLP</span>
+                    <span class="tech-tag">Android</span>
+                    <span class="tech-tag">Java</span>
+                    <span class="tech-tag">Kotlin</span>
+                    <span class="tech-tag">Python</span>
+                  </div>
+                </div>
+
+                <!-- Links -->
+                <div class="project-actions">
+                  <a href="https://github.com/rusenorcun/TurkishIME" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                    <span data-i18n="projects.btnGithub">GitHub Kodu</span>
+                  </a>
+                </div>
+              </article>
+
+              <!-- Project 3: LocalAgentApi-WebUI (Face 2) -->
+              <article class="project-card project-slide project-face face-2" data-index="2">
+                <div class="card-ambient-glow"></div>
+                <div>
+                  <div class="project-header">
+                    <div class="project-icon-box">
+                      <!-- AI Agent / Brain Terminal SVG -->
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
+                      </svg>
+                    </div>
+                    <span class="project-type-badge" data-i18n="projects.proj3Type">Kişisel Proje · Yayında</span>
+                  </div>
+
+                  <h3 class="project-title" data-i18n="projects.proj3Title">LocalAgentApi-WebUI — Öz Sunucu LLM Arayüzü & API</h3>
+                  <p class="project-desc" data-i18n="projects.proj3Desc">
+                    Ollama ile kendi GPU'mda çalışan açık kaynak dil modellerini FastAPI tabanlı bir web arayüzü ve API olarak sunar: JWT oturumları, tek GPU için istek kuyruğu, SSE ile token akışı, PDF/Office/görsel dosya analizi ve OpenAI uyumlu /v1 uçları. Docker'da çalışır, Caddy arkasında HTTPS ile yayındadır.
+                  </p>
+
+                  <!-- Tech Tags -->
+                  <div class="tech-tags-list">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">FastAPI</span>
+                    <span class="tech-tag">Ollama</span>
+                    <span class="tech-tag">SSE</span>
+                    <span class="tech-tag">JWT</span>
+                    <span class="tech-tag">MCP</span>
+                    <span class="tech-tag">Docker</span>
+                    <span class="tech-tag">Caddy</span>
+                  </div>
+                </div>
+
+                <!-- Links: agent.rorcun.com, GitHub & api.rorcun.com (OpenAPI) -->
+                <div class="project-actions">
+                  <a href="https://agent.rorcun.com" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <span>agent.rorcun.com</span>
+                  </a>
+                  <a href="https://github.com/rusenorcun/LocalAgentApi-WebU" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                    <span data-i18n="projects.btnGithub">GitHub Kodu</span>
+                  </a>
+                  <a href="https://api.rorcun.com" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary" title="OpenAI uyumlu API (/v1)">
+                    <!-- Key (API Key) Icon -->
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+                    <span data-i18n="projects.btnApi">api.rorcun.com · OpenAI uyumlu API</span>
+                  </a>
+                </div>
+              </article>
+
+              <!-- Project 4: Production-Tracker-OCR (Face 3) -->
+              <article class="project-card project-slide project-face face-3" data-index="3">
+                <div class="card-ambient-glow"></div>
+                <div>
+                  <div class="project-header">
+                    <div class="project-icon-box">
+                      <!-- Camera / OCR Vision SVG -->
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                        <circle cx="12" cy="13" r="3"/>
+                      </svg>
+                    </div>
+                    <span class="project-type-badge" data-i18n="projects.proj4Type">İsdemir Staj Projesi</span>
+                  </div>
+
+                  <h3 class="project-title" data-i18n="projects.proj4Title">Production-Tracker-OCR — Görüntü İşleme ile Üretim Takibi</h3>
+                  <p class="project-desc" data-i18n="projects.proj4Desc">
+                    Üretim hattı görüntülerinden slab numaralarını otomatik okuyan sistem. YOLOv8s ile bölge ve rakam tespiti yapan Python/FastAPI OCR servisi, sonuçları Spring Boot (WebClient) ve MySQL 8 tabanlı yönetim uygulamasına aktarır; rol tabanlı yetkilendirme (ADMIN/OPERATOR/USER) ve elle veri girişi de desteklenir.
+                  </p>
+
+                  <!-- Tech Tags -->
+                  <div class="tech-tags-list">
+                    <span class="tech-tag">YOLOv8</span>
+                    <span class="tech-tag">OCR</span>
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">FastAPI</span>
+                    <span class="tech-tag">Spring Boot</span>
+                    <span class="tech-tag">MySQL</span>
+                  </div>
+                </div>
+
+                <!-- Link -->
+                <div class="project-actions">
+                  <a href="https://github.com/rusenorcun/production-tracker-ocr" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                    <span data-i18n="projects.btnGithub">GitHub Kodu</span>
+                  </a>
+                </div>
+              </article>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 5: CONTACT & FOOTER (İletişim - Letter Icon)
+         ==================================================================== -->
+    <section id="contact" class="section-wrapper">
+      <div class="section-header">
+        <div class="section-badge" data-i18n="contact.badge">BAĞLANTI</div>
+        <h2 class="section-title" data-i18n="contact.title">İletişime Geçin</h2>
+        <p class="section-subtitle" data-i18n="contact.subtitle">
+          Yeni projeler, staj/iş fırsatları veya teknik iş birlikleri için bana dilediğiniz zaman ulaşabilirsiniz.
+        </p>
+      </div>
+
+      <div class="contact-bento-grid">
+
+        <!-- Contact Channels & Information -->
+        <div class="contact-info-panel">
+          <a href="mailto:rusenorcun@gmail.com" class="contact-chip">
+            <div class="contact-chip-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
+            <div>
+              <div class="contact-chip-label" data-i18n="contact.directEmail">E-Posta Adresi</div>
+              <div class="contact-chip-value">rusenorcun@gmail.com</div>
+            </div>
+          </a>
+
+          <a href="tel:+905530958842" class="contact-chip">
+            <div class="contact-chip-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <div class="contact-chip-label" data-i18n="contact.directPhone">Telefon Numarası</div>
+              <div class="contact-chip-value">+90 553 095 8842</div>
+            </div>
+          </a>
+
+          <a href="https://wa.me/905530958842" target="_blank" rel="noopener noreferrer" class="contact-chip" aria-label="WhatsApp">
+            <div class="contact-chip-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.34 5L2 22l5.18-1.32A9.96 9.96 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.2c-1.57 0-3.08-.43-4.4-1.22l-.32-.19-3.27.76.77-3.18-.21-.33A8.16 8.16 0 0 1 3.8 12c0-4.52 3.68-8.2 8.2-8.2 4.53 0 8.2 3.68 8.2 8.2s-3.68 8.2-8.2 8.2zm4.53-6.14c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.16 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.28z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="contact-chip-label" data-i18n="contact.directWhatsapp">WhatsApp</div>
+              <div class="contact-chip-value">+90 553 095 8842</div>
+            </div>
+          </a>
+
+          <a href="https://t.me/rusenorcun" target="_blank" rel="noopener noreferrer" class="contact-chip" aria-label="Telegram">
+            <div class="contact-chip-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="contact-chip-label" data-i18n="contact.directTelegram">Telegram</div>
+              <div class="contact-chip-value">@rusenorcun</div>
+            </div>
+          </a>
+
+          <a href="https://instagram.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="contact-chip" aria-label="Instagram">
+            <div class="contact-chip-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="contact-chip-label" data-i18n="contact.directInstagram">Instagram</div>
+              <div class="contact-chip-value">@rusenorcun</div>
+            </div>
+          </a>
+
+          <div class="contact-chip">
+            <div class="contact-chip-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="contact-chip-label" data-i18n="contact.directLocation">Konum</div>
+              <div class="contact-chip-value">Denizli, Türkiye</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="contact-form-card">
+          <form id="contact-form" novalidate>
+            <div class="form-group">
+              <label for="contact-name" class="form-label" data-i18n="contact.nameLabel">Adınız Soyadınız</label>
+              <input type="text" id="contact-name" name="name" class="form-input" placeholder="Ahmet Yılmaz" data-i18n-placeholder="contact.namePlaceholder" autocomplete="name" minlength="2" maxlength="100" required />
+            </div>
+
+            <div class="form-group">
+              <label for="contact-email" class="form-label" data-i18n="contact.emailLabel">E-Posta Adresiniz</label>
+              <input type="email" id="contact-email" name="email" class="form-input" placeholder="ahmet@ornek.com" data-i18n-placeholder="contact.emailPlaceholder" autocomplete="email" maxlength="254" required />
+            </div>
+
+            <div class="form-group">
+              <label for="contact-message" class="form-label" data-i18n="contact.messageLabel">Mesajınız</label>
+              <textarea id="contact-message" name="message" class="form-textarea" placeholder="Mesajınızı buraya yazabilirsiniz..." data-i18n-placeholder="contact.messagePlaceholder" minlength="10" maxlength="5000" required></textarea>
+            </div>
+
+            <!-- Bot tuzağı: insanlar görmez ve boş bırakır -->
+            <p class="form-trap" aria-hidden="true">
+              <label for="contact-website">Web sitesi</label>
+              <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+            </p>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span data-i18n="contact.submitBtn">Mesajı Gönder</span>
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="footer-social-links">
+          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="GitHub">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <a href="https://linkedin.com/in/rusenorcun" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="LinkedIn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+          </a>
+          <a href="https://t.me/rusenorcun" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="Telegram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+          </a>
+          <a href="https://instagram.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a href="https://wa.me/905530958842" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="WhatsApp">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.82.49 3.53 1.34 5L2 22l5.18-1.32A9.96 9.96 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.2c-1.57 0-3.08-.43-4.4-1.22l-.32-.19-3.27.76.77-3.18-.21-.33A8.16 8.16 0 0 1 3.8 12c0-4.52 3.68-8.2 8.2-8.2 4.53 0 8.2 3.68 8.2 8.2s-3.68 8.2-8.2 8.2zm4.53-6.14c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.98-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.17-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.16 1.76 2.68 4.25 3.76.59.26 1.06.41 1.42.53.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.17-.48-.28z"/></svg>
+          </a>
+          <a href="mailto:rusenorcun@gmail.com" class="footer-icon-link" aria-label="Email">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </a>
+        </div>
+        <p class="copyright-text" data-i18n="footer.copyright">© 2026 Ruşen Orçun Koçer. All rights reserved.</p>
+      </footer>
+
+    </section>
+
+  </main>
+
+  <!-- ====================================================================
+       INTERACTIVE CV MODAL PREVIEW (TR & EN TABS)
+       ==================================================================== -->
+  <div id="cv-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span id="cv-modal-title" data-i18n="cvModal.title">Ruşen Orçun Koçer — Özgeçmiş (CV)</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <!-- TR / EN tabs -->
+          <div class="glass-pill" style="display: flex; padding: 2px;">
+            <button id="cv-tab-tr" class="ctrl-btn active" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" data-i18n="cvModal.tabTr">Türkçe CV</button>
+            <button id="cv-tab-en" class="ctrl-btn" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" data-i18n="cvModal.tabEn">English CV</button>
+          </div>
+          <button id="cv-modal-print" class="ctrl-btn" title="Yazdır / Print" aria-label="Yazdır / Print" style="padding: 0.4rem 0.75rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          </button>
+          <button id="cv-modal-download" class="ctrl-btn" title="İndir / Download (PDF)" aria-label="İndir / Download (PDF)" style="padding: 0.4rem 0.75rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button id="cv-modal-close" class="modal-close-btn" aria-label="Kapat / Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" id="cv-modal-content">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       EASTER EGG: PAC-MAN GAME MODAL
+       ==================================================================== -->
+  <div class="easter-modal-overlay" id="pacman-modal" role="dialog" aria-modal="true" aria-labelledby="pacman-modal-title">
+    <div class="easter-modal-card pacman-modal-container">
+      <!-- Modal Header -->
+      <div class="easter-modal-header">
+        <div class="easter-modal-title-wrap">
+          <span class="arcade-badge">ARCADE 80s</span>
+          <h2 class="easter-modal-title" id="pacman-modal-title" data-i18n="pacman.modalTitle">Pac-Man — Nostalji Arcade</h2>
+        </div>
+        <div class="easter-modal-actions">
+          <button type="button" class="btn-ctrl-easter" id="btn-pacman-sound" title="Sesi Aç/Kapat" aria-label="Sesi Aç veya Kapat">🔊</button>
+          <button type="button" class="btn-ctrl-easter" id="btn-view-scores-from-game" title="Skor Tablosu" aria-label="Skor Tablosu">🏆</button>
+          <button type="button" class="btn-close-easter" id="btn-pacman-close" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+
+      <!-- HUD Stats Bar -->
+      <div class="pacman-hud">
+        <div class="hud-item">
+          <span class="hud-label" data-i18n="pacman.score">PUAN</span>
+          <span class="hud-value neon-glow" id="pacman-hud-score">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label" data-i18n="pacman.time">SÜRE</span>
+          <span class="hud-value neon-glow timer-display" id="pacman-hud-time">00:00.00</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label" data-i18n="pacman.lives">CAN</span>
+          <span class="hud-value lives-display" id="pacman-hud-lives">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <!-- Canvas Area & Overlays -->
+      <div class="pacman-canvas-wrapper">
+        <canvas id="pacman-canvas" width="361" height="399"></canvas>
+
+        <!-- Start Game Blurred Overlay (with Play Button) -->
+        <div class="pacman-start-overlay" id="pacman-start-overlay">
+          <div class="pacman-start-content">
+            <span class="pacman-start-badge">RETRO ARCADE</span>
+            <button type="button" class="btn-primary pacman-play-btn" id="btn-pacman-play">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+              <span id="pacman-play-text" data-i18n="pacman.playBtn">Oyna</span>
+            </button>
+            <div class="pacman-start-hint" data-i18n="pacman.startHint">W, A, S, D / Yön Tuşları</div>
+          </div>
+        </div>
+
+        <!-- 3-Second Countdown Overlay -->
+        <div class="pacman-countdown-overlay" id="pacman-countdown-overlay" aria-live="assertive">
+          <div class="countdown-display" id="pacman-countdown-display">3</div>
+        </div>
+
+        <!-- Victory Achievement Card Prompt -->
+        <div class="pacman-victory-card" id="pacman-victory-card">
+          <div class="victory-icon-sparkle">🏆</div>
+          <h3 class="victory-title" data-i18n="pacman.victoryTitle">Başarılar!</h3>
+          <p class="victory-subtitle" data-i18n="pacman.victorySubtitle">Bu başarınızı kaydedin;</p>
+          <div class="victory-time-box">
+            <span data-i18n="pacman.yourTime">Tamamlama Süreniz:</span>
+            <strong id="victory-time-val" class="victory-time-value">00:38.65</strong>
+          </div>
+
+          <form id="pacman-victory-form" class="victory-form">
+            <div id="pacman-existing-player-badge" class="existing-player-badge" style="display: none;"></div>
+            <div class="victory-input-wrap">
+              <input type="text" id="pacman-player-name" class="victory-name-input" maxlength="25" placeholder="Adınız veya Takma Adınız" data-i18n-placeholder="pacman.namePlaceholder" autocomplete="nickname" />
+            </div>
+            <button type="submit" id="btn-victory-submit" class="btn-primary victory-submit-btn">
+              <span data-i18n="pacman.saveScore">Başarınızı Kaydedin</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Mobile Virtual D-Pad -->
+      <div class="pacman-dpad-container" id="pacman-dpad">
+        <button type="button" class="dpad-btn dpad-up" id="dpad-up" aria-label="Yukarı">▲</button>
+        <div class="dpad-middle-row">
+          <button type="button" class="dpad-btn dpad-left" id="dpad-left" aria-label="Sol">◀</button>
+          <div class="dpad-center"></div>
+          <button type="button" class="dpad-btn dpad-right" id="dpad-right" aria-label="Sağ">▶</button>
+        </div>
+        <button type="button" class="dpad-btn dpad-down" id="dpad-down" aria-label="Aşağı">▼</button>
+      </div>
+
+      <!-- Modal Bottom Actions -->
+      <div class="pacman-modal-footer">
+        <button type="button" class="btn-secondary footer-btn" id="btn-pacman-restart">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          <span data-i18n="pacman.restartGame">Yeniden Başlat</span>
+        </button>
+        <span class="pacman-instructions">W,A,S,D / Yön tuşları veya Dokunmatik</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       EASTER EGG: SCOREBOARD LEADERBOARD MODAL
+       ==================================================================== -->
+  <div class="easter-modal-overlay" id="scoreboard-modal" role="dialog" aria-modal="true" aria-labelledby="scoreboard-modal-title">
+    <div class="easter-modal-card scoreboard-modal-container">
+      <div class="easter-modal-header">
+        <div class="easter-modal-title-wrap">
+          <span class="arcade-badge">LEADERBOARD</span>
+          <h2 class="easter-modal-title" id="scoreboard-modal-title" data-i18n="pacman.scoreboardTitle">🏆 Pac-Man Başarı Listesi</h2>
+        </div>
+        <button type="button" class="btn-close-easter" id="btn-scoreboard-close" aria-label="Kapat">✕</button>
+      </div>
+
+      <p class="scoreboard-lead-text">Tek bölümlük Pac-Man etabını en kısa sürede tamamlayan ustalara ait sıralama.</p>
+
+      <!-- Table Container populated dynamically -->
+      <div id="scoreboard-table-container" class="scoreboard-content-area"></div>
+
+      <div class="scoreboard-modal-footer">
+        <button type="button" class="btn-primary" id="btn-play-from-scores">
+          <span>🎮</span>
+          <span data-i18n="pacman.backToGame">Oyuna Başla</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script Module -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

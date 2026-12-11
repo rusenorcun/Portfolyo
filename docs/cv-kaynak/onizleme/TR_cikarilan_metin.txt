@@ -1,0 +1,56 @@
+RUŞEN ORÇUN KOÇER
+Backend Yazılım Geliştirici | Java · Spring Boot · Python · FastAPI
+Denizli, Türkiye | +90 553 095 8842 | rusenorcun@gmail.com | linkedin.com/in/rusenorcun | github.com/rusenorcun | rorcun.com
+ÖZET
+Atatürk Üniversitesi Bilgisayar Mühendisliği mezunuyum (2026); Java/Spring Boot ve Python/FastAPI ile backend
+geliştirmeye odaklanıyorum. Servislerimi REST API'den Docker ve Caddy'ye kadar uçtan uca geliştirip kendi sunucumda
+yayınlıyorum; görüntü işleme, NLP ve LLM projelerim var. Hedef pozisyonlar: Backend Yazılım Geliştirici, Veri Analisti.
+EĞİTİM
+Atatürk Üniversitesi — Bilgisayar Mühendisliği (Lisans) 08/2022 – 06/2026
+Mühendislik Fakültesi · Not Ortalaması: 2,96 / 4,00 Erzurum, Türkiye
+DENEYİM
+Stajyer Bilgisayar Mühendisi — İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK) 2025 (40 iş günü)
+Kod: github.com/rusenorcun/production-tracker-ocr İskenderun, Hatay
+• Üretim hattı görüntülerinden slab numaralarını otomatik okuyan bir takip sistemi geliştirdim; tespit ve OCR için YOLOv8,
+RetinaNet ve özel CNN modellerini doğruluk ve hız açısından karşılaştırdım.
+• YOLOv8s hattını Python FastAPI OCR servisi olarak sundum; bu servisi REST üzerinden kullanan, ekleme, güncelleme,
+silme, raporlama ve elle veri girişi içeren Spring Boot + MySQL 8 yönetim uygulamasını geliştirdim.
+• Spring Security ile rol tabanlı erişim kontrolü (ADMIN / OPERATOR / USER) uyguladım.
+Kurucu Ortak & Full-Stack Geliştirici — biehliyet.com Girişim · 1 yıl
+• Online sürücü kursu platformunun full-stack geliştirmesini ve ürün yönetimini üstlendim.
+• Platformu 1 yıl yönettim (şu an aktif değil); 6 sürücü kursuyla ortaklık anlaşması yaptım ve pazar analizini yürüttüm.
+PROJELER
+Kitapla — Kitap Bağış ve Takas Platformu (Web + Android) Yayında · Geliştirme sürüyor
+kitap.rorcun.com | Web: github.com/rusenorcun/kitap | Android: github.com/rusenorcun/kitap-androidapp
+• Öğrencilere öncelik veren kitap bağış ve takas platformu: Java 21, Spring Boot 3.3, Spring Security (BCrypt, CSRF, giriş
+denemesi sınırı), Thymeleaf + HTMX ve Flyway migration'lı PostgreSQL.
+• Ortak servis katmanı üzerinde sürümlü REST API (/api/v1, 13 controller): 48 saat öğrenci önceliği, kota, takas, kampüs içi
+teslim, mesajlaşma ve yönetim/moderasyon; 300+ JUnit/MockMvc testi.
+• Kotlin, Jetpack Compose ve Material 3 ile Android istemcisi (7 akış, 31 ekran); Retrofit, OkHttp ve kotlinx.serialization ile
+çerez tabanlı oturum ve iyimser güncellemeler.
+LocalAgent — Öz Sunucu LLM Sohbet Platformu ve OpenAI Uyumlu API Kişisel Proje · Yayında
+agent.rorcun.com | api.rorcun.com | github.com/rusenorcun/LocalAgentApi-WebU
+• Kendi GPU'mda Ollama ile çalışan açık kaynak LLM'leri sunan FastAPI backend ve web arayüzü: JWT kimlik doğrulama,
+API anahtarları, istek sınırlama, yönetim paneli ve Alembic migration'lı SQLAlchemy/SQLite.
+• Tek GPU istek kuyruğu, SSE ile token akışı, otomatik özetlemeli kayan bağlam penceresi, PDF/Office/görsel analizi, proje
+bazlı RAG ve araç çağırma (web araması, Python).
+• api.rorcun.com üzerinden Aider gibi kodlama araçlarının kullandığı OpenAI uyumlu /v1 API ve yerel modelleri Claude
+Desktop'a açan MCP sunucusu.
+TurkishIME — Türkçe Morfoloji Tabanlı Dil Modeli ve Android Klavye Bitirme Projesi
+github.com/rusenorcun/TurkishIME
+• Kök ve ekleri ayrı fazlarda tahmin ederek kelime havuzunu ve hesaplama maliyetini düşüren çift fazlı Türkçe dil modeli;
+OSCAR, WikiTR ve OpenSubtitles üzerinde Zemberek ile Python veri hattı, ONNX'e aktarılan nöral model.
+• Kotlin ile Android klavye (InputMethodService): cihaz üzerinde ONNX Runtime çıkarımı, ~50 bin köklü trie, karakter
+n-gram dil modeli, ek tahmini ve bigram yeniden sıralama.
+rorcun.com — Portfolyo ve Öz Sunucu Altyapısı Kişisel Proje · Yayında
+• Tüm servisleri kendi Windows sunucumda Docker Compose konteynerleri olarak Caddy arkasında otomatik HTTPS, sabit
+IP ve DNS yönetimiyle işletiyorum; portfolyo Vite + FastAPI.
+TEKNİK YETENEKLER
+Programlama Dilleri: Java, Python, Kotlin, SQL, JavaScript, C, C++
+Backend: Spring Boot, Spring Security, Spring Data JPA, REST API, FastAPI, SQLAlchemy, JWT, Maven, Flyway
+Web ve Mobil: Thymeleaf, HTMX, HTML/CSS, Android (Jetpack Compose, Retrofit)
+Veri ve Yapay Zeka: Veri analizi (Python), derin öğrenme, görüntü işleme (YOLOv8, RetinaNet, CNN), NLP (Zemberek),
+ONNX, LLM, RAG
+Veritabanları: PostgreSQL, MySQL, Microsoft SQL Server, SQLite
+DevOps ve Araçlar: Docker, Caddy, Linux/Windows sunucu yönetimi, DNS, Git/GitHub, JUnit, MockMvc, pytest
+Diller: Türkçe (ana dil), İngilizce (B1 — konuşma ve teknik doküman okuma)

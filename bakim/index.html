@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#15131A">
+<title>Kısa bir bakım — rorcun.com</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%236B9AA0'/><text x='12' y='17.5' font-family='system-ui,sans-serif' font-weight='700' font-size='15' fill='%23EDE9E3' text-anchor='middle'>R</text></svg>">
+<!--
+  Bu sayfa uygulama konteyneri kapalıyken Caddy tarafından DOĞRUDAN DİSKTEN sunulur
+  (handle_errors 502 503 504). Konteynere, CDN'e ya da harici fonta bağımlı olmamalı:
+  tüm stil ve betik satır içidir. Ayrıntılar: README.md
+-->
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #15131A; --elevated: #1C1922;
+    --text: #EDE9E3; --secondary: #B7B3B0; --muted: #918C8C; --dim: #6A6668;
+    --accent: #6B9AA0; --accent-soft: #9FC6C9; --sand: #C99B6E;
+    --ok: #7FA36B; --down: #C4776B;
+    --border: rgba(237, 233, 227, 0.075);
+    --hairline: 1px;
+    --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  @media (min-resolution: 1.5dppx) { :root { --hairline: 0.5px; } }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --bg: #F4F1EA; --elevated: #FBF9F4;
+      --text: #211E26; --secondary: #4E4A50; --muted: #6D686E; --dim: #969196;
+      --accent: #3F6D74; --accent-soft: #356066; --sand: #A9733F;
+      --ok: #5C7F4B; --down: #A4523F;
+      --border: rgba(33, 30, 38, 0.11);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    width: 100%;
+    max-width: 30rem;
+    animation: in 0.6s cubic-bezier(0.16, 0.84, 0.24, 1) both;
+  }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--sand);
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+  h1 {
+    margin: 0.9rem 0 0.75rem;
+    font-size: clamp(1.8rem, 5vw, 2.35rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .lead { color: var(--secondary); line-height: 1.7; }
+  .lead-en { margin-top: 0.3rem; color: var(--dim); font-size: 0.88rem; line-height: 1.6; }
+
+  .services {
+    margin-top: 2rem;
+    border-top: var(--hairline) solid var(--border);
+  }
+  .services-title {
+    padding: 0.9rem 0 0.35rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .service {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: var(--hairline) solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .service:hover .service-name { color: var(--accent-soft); }
+  .service-name { font-weight: 600; font-size: 0.92rem; transition: color 0.2s; }
+  .service-sub { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .state::before {
+    content: "";
+    width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
+  .state[data-state="up"] { color: var(--ok); }
+  .state[data-state="down"] { color: var(--down); }
+
+  .foot {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--dim);
+  }
+  .foot a { color: var(--accent-soft); text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) { main, .pulse { animation: none; } }
+</style>
+</head>
+<body>
+  <main>
+    <span class="head"><span class="pulse" aria-hidden="true"></span><span id="head-text">rorcun.com · bakım</span></span>
+
+    <h1 id="title">Portfolyo kısa bir bakımda.</h1>
+    <p class="lead" id="lead">Site birkaç dakika içinde geri dönecek. Bu sayfayı kapatmanıza gerek yok; sunucu ayağa kalktığında kendiliğinden yenilenir.</p>
+    <p class="lead-en" lang="en" id="lead-en">The portfolio is briefly down for maintenance and will be back in a few minutes.</p>
+
+    <section class="services" id="services" aria-label="Diğer servisler">
+      <h2 class="services-title">Diğer servisler</h2>
+      <a class="service" href="https://agent.rorcun.com">
+        <span><span class="service-name">agent.rorcun.com</span><span class="service-sub">Öz sunucu LLM arayüzü</span></span>
+        <span class="state" data-probe="/_status/agent" data-state="pending">kontrol ediliyor</span>
+      </a>
+      <a class="service" href="https://kitap.rorcun.com">
+        <span><span class="service-name">kitap.rorcun.com</span><span class="service-sub">Kitapla — bağış & takas</span></span>
+        <span class="state" data-probe="/_status/kitap" data-state="pending">kontrol ediliyor</span>
+      </a>
+    </section>
+
+    <div class="foot">
+      <span id="poll-text">sunucu yoklanıyor</span>
+      <a href="mailto:rusenorcun@gmail.com">rusenorcun@gmail.com</a>
+    </div>
+  </main>
+
+<script>
+  (function () {
+    'use strict';
+
+    // msg.rorcun.com da aynı sayfayı kullanır; orada servis rozetleri anlamsız.
+    if (location.hostname.indexOf('msg.') === 0) {
+      document.title = 'Gelen kutusu kapalı — rorcun.com';
+      document.getElementById('head-text').textContent = 'msg.rorcun.com · bakım';
+      document.getElementById('title').textContent = 'Gelen kutusu şu an kapalı.';
+      document.getElementById('lead').textContent =
+        'Mesaj servisi yanıt vermiyor. Kayıtlı mesajlar yerinde duruyor; konteyner yeniden başladığında sayfa kendiliğinden yenilenir.';
+      document.getElementById('lead-en').hidden = true;
+      document.getElementById('services').hidden = true;
+    }
+
+    // Rozetler: Caddy'nin aynı kökenli /_status/* vekilleri. Hedef kapalıysa
+    // Caddy 503 döner; 5xx dışındaki her yanıt (yönlendirme dahil) "ayakta" demektir.
+    var probes = document.querySelectorAll('[data-probe]');
+    Array.prototype.forEach.call(probes, function (node) {
+      if (document.getElementById('services').hidden) return;
+      fetch(node.getAttribute('data-probe'), { cache: 'no-store', redirect: 'manual' })
+        .then(function (res) {
+          var up = res.type === 'opaqueredirect' || res.status < 500;
+          node.setAttribute('data-state', up ? 'up' : 'down');
+          node.textContent = up ? 'çalışıyor' : 'kapalı';
+        })
+        .catch(function () {
+          node.setAttribute('data-state', 'down');
+          node.textContent = 'kapalı';
+        });
+    });
+
+    // Bu sayfa 503 ile sunulur; 5xx dışı bir yanıt uygulamanın döndüğünü gösterir.
+    var interval = 20;
+    var left = interval;
+    var pollText = document.getElementById('poll-text');
+
+    function poll() {
+      fetch(location.pathname + '?yoklama=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+        .then(function (res) {
+          if (res.status < 500) {
+            pollText.textContent = 'sunucu döndü — yenileniyor';
+            location.reload();
+          }
+        })
+        .catch(function () { /* hâlâ kapalı */ });
+    }
+
+    setInterval(function () {
+      left -= 1;
+      if (left <= 0) { left = interval; poll(); }
+      pollText.textContent = 'yeniden deneme: ' + left + ' sn';
+    }, 1000);
+  })();
+</script>
+</body>
+</html>

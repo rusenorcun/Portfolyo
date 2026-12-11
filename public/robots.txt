@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /cv/
+
+Sitemap: https://rorcun.com/sitemap.xml

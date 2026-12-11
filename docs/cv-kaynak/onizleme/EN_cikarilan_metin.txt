@@ -1,0 +1,56 @@
+RUŞEN ORÇUN KOÇER
+Backend Software Developer | Java · Spring Boot · Python · FastAPI
+Denizli, Türkiye | +90 553 095 8842 | rusenorcun@gmail.com | linkedin.com/in/rusenorcun | github.com/rusenorcun | rorcun.com
+SUMMARY
+Computer Engineering graduate (Atatürk University, 2026) focused on backend development with Java/Spring Boot and
+Python/FastAPI. I build and self-host my services end to end, from REST APIs and PostgreSQL to Docker and Caddy, with
+project work in computer vision, NLP and LLMs. Target roles: Backend Software Developer, Data Analyst.
+EDUCATION
+Atatürk University — B.Sc. in Computer Engineering 08/2022 – 06/2026
+Faculty of Engineering · GPA: 2.96 / 4.00 Erzurum, Türkiye
+EXPERIENCE
+Computer Engineering Intern — İskenderun Iron & Steel Co. (İsdemir, OYAK) 2025 (40 business days)
+Code: github.com/rusenorcun/production-tracker-ocr İskenderun, Hatay
+• Built a production tracking system that automatically reads slab numbers from production line images; benchmarked
+YOLOv8, RetinaNet and custom CNN models for detection and OCR on accuracy and speed.
+• Served the YOLOv8s pipeline as a Python FastAPI OCR service, consumed over REST by a Spring Boot + MySQL 8
+management app with CRUD, reporting and manual data entry.
+• Implemented role-based access control with Spring Security (ADMIN / OPERATOR / USER).
+Co-Founder & Full-Stack Developer — biehliyet.com Startup · 1 year
+• Owned full-stack development and product management of an online driving school platform.
+• Ran the platform for one year (now inactive), signed partnerships with 6 driving schools and led market analysis.
+PROJECTS
+Kitapla — Book Donation & Swap Platform (Web + Android) Live · In Development
+kitap.rorcun.com | Web: github.com/rusenorcun/kitap | Android: github.com/rusenorcun/kitap-androidapp
+• Student-priority book donation and swap platform built with Java 21, Spring Boot 3.3, Spring Security (BCrypt, CSRF,
+login rate limiting), Thymeleaf + HTMX and PostgreSQL with Flyway migrations.
+• Versioned REST API (/api/v1, 13 controllers) on the shared service layer covering 48-hour student priority, quotas,
+swaps, on-campus handover, messaging and admin moderation; 300+ JUnit/MockMvc tests.
+• Android client in Kotlin, Jetpack Compose and Material 3 (7 flows, 31 screens) using Retrofit, OkHttp and
+kotlinx.serialization with cookie sessions and optimistic updates.
+LocalAgent — Self-Hosted LLM Chat Platform & OpenAI-Compatible API Personal Project · Live
+agent.rorcun.com | api.rorcun.com | github.com/rusenorcun/LocalAgentApi-WebU
+• FastAPI backend and web UI serving open-source LLMs on my own GPU via Ollama, with JWT auth, API keys, rate
+limiting, an admin panel and SQLAlchemy/SQLite with Alembic migrations.
+• Single-GPU request queue, SSE token streaming, sliding context window with automatic summarization,
+PDF/Office/image analysis, project-scoped RAG and tool calling (web search, Python).
+• OpenAI-compatible /v1 API at api.rorcun.com used by coding tools such as Aider, plus an MCP server exposing local
+models to Claude Desktop.
+TurkishIME — Morphology-Aware Turkish Language Model & Android Keyboard Graduation Project
+github.com/rusenorcun/TurkishIME
+• Two-phase language model that predicts Turkish stems and suffixes separately to shrink the vocabulary and compute
+cost; Python data pipeline on OSCAR, WikiTR and OpenSubtitles with Zemberek, neural model exported to ONNX.
+• Kotlin Android keyboard (InputMethodService) with on-device ONNX Runtime inference, a ~50K-root trie, character
+n-gram LM, suffix prediction and bigram re-ranking.
+rorcun.com — Portfolio & Self-Hosted Infrastructure Personal Project · Live
+• Run all services on my own Windows server as Docker Compose containers behind Caddy with automatic HTTPS,
+static-IP routing and DNS; portfolio built with Vite + FastAPI.
+TECHNICAL SKILLS
+Programming Languages: Java, Python, Kotlin, SQL, JavaScript, C, C++
+Backend: Spring Boot, Spring Security, Spring Data JPA, REST APIs, FastAPI, SQLAlchemy, JWT, Maven, Flyway
+Web & Mobile: Thymeleaf, HTMX, HTML/CSS, Android (Jetpack Compose, Retrofit)
+Data & AI: Data analysis (Python), deep learning, computer vision (YOLOv8, RetinaNet, CNN), NLP (Zemberek), ONNX,
+LLMs, RAG
+Databases: PostgreSQL, MySQL, Microsoft SQL Server, SQLite
+DevOps & Tools: Docker, Caddy, Linux & Windows server administration, DNS, Git/GitHub, JUnit, MockMvc, pytest
+Languages: Turkish (native), English (B1 — conversational, reads technical documentation)

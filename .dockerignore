@@ -1,0 +1,12 @@
+node_modules
+dist
+.backup-*
+scratch
+bakim
+.claude
+.env
+*.png
+**/__pycache__
+**/.pytest_cache
+**/.venv
+data

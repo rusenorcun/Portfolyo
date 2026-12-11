@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-ssr/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Python (server/)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime & local data
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Backups, scratch & temp files
+scratch/
+.backup-*/
+*.bak
+*.bak-*
+screenshot.png
+*.tmp
+*.swp
+*.crswap
+
+# Editor, OS & local tooling
+.vscode/
+.idea/
+.claude/
+.impeccable/
+.github/modernize/
+.DS_Store
+Thumbs.db
+

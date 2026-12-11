@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#15131A">
+  <title>Sayfa bulunamadı — Ruşen Orçun Koçer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%236B9AA0'/><text x='12' y='17.5' font-family='system-ui,sans-serif' font-weight='700' font-size='15' fill='%23EDE9E3' text-anchor='middle'>R</text></svg>">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15131A; --text: #EDE9E3; --muted: #918C8C; --dim: #6A6668;
+      --accent: #6B9AA0; --accent-deep: #4E7880; --sand: #C99B6E;
+      --border: rgba(237, 233, 227, 0.075);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #F4F1EA; --text: #211E26; --muted: #6D686E; --dim: #969196;
+        --accent: #3F6D74; --accent-deep: #2F565C; --sand: #A9733F;
+        --border: rgba(33, 30, 38, 0.11);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 34rem; }
+    .head {
+      font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .code { color: var(--sand); }
+    h1 {
+      margin: 0.6rem 0 0.8rem;
+      font-size: clamp(1.9rem, 5vw, 2.6rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    p { color: var(--muted); line-height: 1.7; }
+    p + p { margin-top: 0.25rem; font-size: 0.9rem; color: var(--dim); }
+    a.home {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 1.75rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #F7F4EF;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    a.home:hover { background: var(--accent-deep); }
+    a.home:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="head"><span class="code">404</span> · rorcun.com</span>
+    <h1>Bu sayfa burada değil.</h1>
+    <p>Aradığınız adres taşınmış ya da hiç var olmamış olabilir.</p>
+    <p lang="en">The page you are looking for does not exist.</p>
+    <a class="home" href="/">← Ana sayfaya dön</a>
+  </main>
+</body>
+</html>
