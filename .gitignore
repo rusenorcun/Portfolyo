@@ -52,3 +52,8 @@ screenshot.png
 .DS_Store
 Thumbs.db
 
+
+# --- Sunucuya özel (rorcun-server); git dışında, push ile asla ezilmez ---
+*.caddy
+*.caddy.*
+docker-compose.override.yml
