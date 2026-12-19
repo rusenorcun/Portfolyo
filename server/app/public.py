@@ -40,8 +40,13 @@ SITE_CSP = "; ".join([
     # data: favicon, blob: küredeki logo görselleri
     "img-src 'self' data: blob:",
     "connect-src 'self'",
-    # CV yazdırma, PDF'i aynı kökenden gizli bir iframe'e yükler.
-    "frame-src 'self'",
+    # 'self': CV yazdırma, PDF'i aynı kökenden gizli bir iframe'e yükler.
+    # Diğerleri: Win11 masaüstündeki proje pencereleri (win11-desktop.js embedUrl).
+    # Bu siteler de Caddy'de frame-ancestors ile yalnızca rorcun.com'a izin verir.
+    # kitap.rorcun.com www.kitappla.com'a 301 verir; yönlendirme hedefi de
+    # frame-src ile denetlendiği için ikisi birlikte yazılır.
+    "frame-src 'self' https://agent.rorcun.com https://solovix.rorcun.com"
+    " https://polling.rorcun.com https://kitap.rorcun.com https://www.kitappla.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -22,6 +22,19 @@ def test_index_is_served_with_csp_and_no_cache(site_client):
     assert res.headers["cache-control"] == "no-cache"
 
 
+def test_csp_frame_src_allows_only_listed_project_sites(site_client):
+    csp = site_client.get("/").headers["content-security-policy"]
+    frame_src = next(d for d in csp.split("; ") if d.startswith("frame-src "))
+    assert frame_src.split()[1:] == [
+        "'self'",
+        "https://agent.rorcun.com",
+        "https://solovix.rorcun.com",
+        "https://polling.rorcun.com",
+        "https://kitap.rorcun.com",
+        "https://www.kitappla.com",
+    ]
+
+
 def test_unhandled_exception_returns_500_without_leak(settings, monkeypatch):
     from fastapi.testclient import TestClient
     from app import public
