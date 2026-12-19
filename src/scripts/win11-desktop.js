@@ -52,7 +52,7 @@ const REPOS = [
     tabLabel: 'LocalAgent',
     github: 'https://github.com/rusenorcun/LocalAgentApi-WebU',
     live: 'https://agent.rorcun.com',
-    embedUrl: '/embed/agent/',
+    embedUrl: 'https://agent.rorcun.com',
     desc: 'Ollama ile kendi GPU\'da çalışan yerel dil modellerini FastAPI, JWT, SSE akışı ve OpenAI uyumlu /v1 uçları ile sunan WebUI & API.'
   },
   {
@@ -67,7 +67,7 @@ const REPOS = [
     tabLabel: 'kitappla',
     github: 'https://github.com/rusenorcun/kitappla',
     live: 'https://kitap.rorcun.com',
-    embedUrl: '/embed/kitap/',
+    embedUrl: 'https://kitap.rorcun.com',
     desc: 'Java 21, Spring Boot, Thymeleaf, PostgreSQL ve Flyway ile geliştirilen kitap bağış ve takas platformu web & backend uygulaması.'
   },
   {
@@ -81,7 +81,7 @@ const REPOS = [
     type: 'app-kitappla-mobile',
     github: 'https://github.com/rusenorcun/kitappla-app',
     live: 'https://kitap.rorcun.com',
-    embedUrl: '/embed/kitap/',
+    embedUrl: 'https://kitap.rorcun.com',
     desc: 'Kitapla backend\'inin /api/v1 uçlarıyla konuşan Jetpack Compose Android istemcisi; kampüs teslim akışı ve mesajlaşma.'
   },
   {
@@ -152,9 +152,9 @@ const PINNED_IDS = ['solovix', 'pollingrate', 'turkishime', 'localagent', 'brows
 const RECOMMENDED_REPOS = REPOS.filter(r => ['solovix', 'pollingrate', 'turkishime', 'localagent'].includes(r.id));
 
 const BROWSER_TABS = [
-  { id: 'localagent', label: 'LocalAgent', url: 'https://agent.rorcun.com', embedUrl: '/embed/agent/', desc: 'Öz sunucuda çalışan yerel LLM WebUI & OpenAI uyumlu API.' },
-  { id: 'solovix', label: 'Solovix Web', url: 'https://solovix.rorcun.com', embedUrl: '/embed/solovix/', desc: 'Solovix Windows LLM yönlendirici resmi proje sayfası.' },
-  { id: 'polling', label: 'PollingRate Web', url: 'https://polling.rorcun.com', embedUrl: '/embed/polling/', desc: 'PollingRateTest indirme ve dokümantasyon sayfası.' }
+  { id: 'localagent', label: 'LocalAgent', url: 'https://agent.rorcun.com', embedUrl: 'https://agent.rorcun.com', desc: 'Öz sunucuda çalışan yerel LLM WebUI & OpenAI uyumlu API.' },
+  { id: 'solovix', label: 'Solovix Web', url: 'https://solovix.rorcun.com', embedUrl: 'https://solovix.rorcun.com', desc: 'Solovix Windows LLM yönlendirici resmi proje sayfası.' },
+  { id: 'polling', label: 'PollingRate Web', url: 'https://polling.rorcun.com', embedUrl: 'https://polling.rorcun.com', desc: 'PollingRateTest indirme ve dokümantasyon sayfası.' }
 ];
 
 export function initWin11Desktop() {
