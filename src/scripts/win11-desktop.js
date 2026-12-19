@@ -30,7 +30,7 @@ const REPOS = [
   {
     id: 'pollingrate',
     title: 'PollingRateTest',
-    short: 'PollingRate',
+    short: 'PollingRateTest',
     icon: 'Hz',
     iconImg: '/icons/apps/pollingrate.png',
     bg: 'linear-gradient(135deg, #0EA5E9, #22D3EE)',
@@ -1358,7 +1358,7 @@ export function initWin11Desktop() {
   function makeDraggable(winEl, handle) {
     let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
     handle.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button') || winEl.classList.contains('maximized')) return;
+      if (e.target.closest('button, a') || winEl.classList.contains('maximized')) return;
       dragging = true;
       sx = e.clientX;
       sy = e.clientY;
