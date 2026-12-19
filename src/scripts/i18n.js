@@ -102,9 +102,9 @@ export const translations = {
     projects: {
       prev: "Önceki proje",
       next: "Sonraki proje",
-      badge: "GELİŞTİRİLEN PROJELER",
+      badge: "AÇIK KAYNAK MASAÜSTÜ",
       title: "Projelerim",
-      subtitle: "Staj, bitirme ve kişisel projelerimden seçtiklerim. Hepsinin kaynak kodu GitHub'da; ikisi kendi sunucumda yayında.",
+      subtitle: "Etkileşimli alan içerisinde geliştirmiş olduğum bazı projeler.",
       listHeader: "PROJE SEÇİMİ",
       listCount: "4 Proje",
       pyramidHint: "",
@@ -303,9 +303,9 @@ export const translations = {
     projects: {
       prev: "Previous project",
       next: "Next project",
-      badge: "FEATURED WORK",
+      badge: "OPEN SOURCE DESKTOP",
       title: "Projects",
-      subtitle: "A selection from my internship, graduation and personal work. All source code is on GitHub; two of them are live on my own server.",
+      subtitle: "You can explore my main projects in this interactive area.",
       listHeader: "PROJECT SELECTION",
       listCount: "4 Projects",
       pyramidHint: "",

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruşen Orçun Koçer — Risograph Poster (#34)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F0E4;
+    --pink: #FF4F8B;
+    --teal: #00999E;
+    --ink: #1B2432;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(rgba(27, 36, 50, 0.08) 1px, transparent 1px),
+      radial-gradient(rgba(255, 79, 139, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-position: 0 0, 11px 11px;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Print registration corner marks */
+  .reg {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+    color: rgba(27, 36, 50, 0.45);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .reg.tl { top: 12px; left: 12px; }
+  .reg.tr { top: 12px; right: 12px; }
+  .reg.bl { bottom: 12px; left: 12px; }
+
+  /* Decorative riso overprint blobs */
+  .blob {
+    position: fixed;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    z-index: 0;
+  }
+  .blob-pink {
+    top: -60px;
+    right: -70px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: var(--pink);
+    opacity: 0.78;
+  }
+  .blob-teal {
+    bottom: -90px;
+    left: -60px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: var(--teal);
+    opacity: 0.75;
+  }
+
+  .poster {
+    position: relative;
+    z-index: 1;
+    max-width: 1020px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 46px 28px 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 34px;
+  }
+
+  .print-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 12px;
+  }
+  .swatches { display: flex; gap: 8px; align-items: center; }
+  .sw { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .sw.p { background: var(--pink); }
+  .sw.t { background: var(--teal); }
+  .sw.k { background: var(--ink); }
+
+  /* Offset misregistered headline */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .riso-title-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 6.2vw, 5.1rem);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+    color: var(--teal);
+    mix-blend-mode: multiply;
+  }
+  .title-echo {
+    position: absolute;
+    inset: 5px 0 0 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 6.2vw, 5.1rem);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    color: var(--pink);
+    mix-blend-mode: multiply;
+    z-index: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .role-badge {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 6px 12px;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    max-width: 46ch;
+    color: var(--ink);
+    margin-bottom: 22px;
+    font-weight: 500;
+  }
+
+  .btn-riso {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: var(--pink);
+    color: #fff;
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    border: 2px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--teal);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn-riso:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--teal);
+  }
+
+  /* Halftone emblem */
+  .halftone-card {
+    justify-self: end;
+    width: 210px;
+    height: 210px;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .halftone-circle {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-image: radial-gradient(var(--teal) 32%, transparent 34%);
+    background-size: 12px 12px;
+    mix-blend-mode: multiply;
+    transform: translate(-6px, -4px);
+  }
+  .halftone-circle-2 {
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 6px solid var(--pink);
+    mix-blend-mode: multiply;
+    transform: translate(6px, 6px);
+  }
+  .halftone-label {
+    position: relative;
+    z-index: 2;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    color: var(--ink);
+    text-align: center;
+    line-height: 0.95;
+  }
+  .halftone-label small {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    margin-top: 4px;
+    letter-spacing: 0.12em;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 26px;
+  }
+
+  .riso-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 26px 24px;
+    background: var(--paper);
+    border: 2.5px solid var(--ink);
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .riso-card.c-pink { box-shadow: 9px 9px 0 var(--pink); }
+  .riso-card.c-teal { box-shadow: 9px 9px 0 var(--teal); }
+  .riso-card:hover { transform: translate(-3px, -3px); }
+  .riso-card.c-pink:hover { box-shadow: 13px 13px 0 var(--pink); }
+  .riso-card.c-teal:hover { box-shadow: 13px 13px 0 var(--teal); }
+
+  .card-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: inline-flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .c-pink .card-tag span:first-child { color: #C91D5A; }
+  .c-teal .card-tag span:first-child { color: #007276; }
+
+  .riso-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
+  }
+
+  .riso-card p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 20px;
+    flex: 1;
+  }
+
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 2px dashed var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .mini-nav {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    box-shadow: 3px 3px 0 var(--pink);
+  }
+  .mini-nav a { color: var(--teal); text-decoration: none; font-weight: 700; }
+  .mini-nav a:hover { color: var(--pink); }
+  .mini-nav .sep { opacity: 0.4; }
+
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .halftone-card { justify-self: start; width: 150px; height: 150px; }
+    .halftone-label { font-size: 28px; }
+    .cards { grid-template-columns: 1fr; }
+    .poster { padding: 34px 20px 92px; }
+  }
+</style>
+</head>
+<body>
+  <div class="reg tl" aria-hidden="true">⊕</div>
+  <div class="reg tr" aria-hidden="true">⊕</div>
+  <div class="reg bl" aria-hidden="true">⊕</div>
+  <div class="blob blob-pink" aria-hidden="true"></div>
+  <div class="blob blob-teal" aria-hidden="true"></div>
+
+  <main class="poster">
+    <header class="print-meta">
+      <span>RİSOGRAPH BASKI · #34 · RORCUN.COM</span>
+      <div class="swatches">
+        <span class="sw p"></span>
+        <span class="sw t"></span>
+        <span class="sw k"></span>
+        <span>2 RENK + SİYAH</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="role-badge">Bilgisayar Mühendisi · Açık Kaynak Geliştirici</div>
+        <div class="riso-title-wrap">
+          <div class="title-echo" aria-hidden="true">Ruşen<br>Orçun<br>Koçer</div>
+          <h1>Ruşen<br>Orçun<br>Koçer</h1>
+        </div>
+        <p class="hero-desc">Katmanlı mürekkep, hafif kayık baskı ve açık kaynak kod. GitHub üzerindeki projelere doğrudan atla.</p>
+        <a class="btn-riso" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+          <span>GitHub / rusenorcun</span>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <div class="halftone-card" aria-hidden="true">
+        <div class="halftone-circle"></div>
+        <div class="halftone-circle-2"></div>
+        <div class="halftone-label">
+          8K<br>Hz
+          <small>SAF C</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="cards">
+      <a class="riso-card c-pink" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+        <div class="card-tag">
+          <span>Baskı A · Açık Kaynak</span>
+          <span>01</span>
+        </div>
+        <h2>Solovix</h2>
+        <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod.</p>
+        <div class="card-foot">
+          <span>github.com/rusenorcun</span>
+          <span>GİT ↗</span>
+        </div>
+      </a>
+
+      <a class="riso-card c-teal" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener">
+        <div class="card-tag">
+          <span>Baskı B · Raw Input API</span>
+          <span>02</span>
+        </div>
+        <h2>PollingRate Test</h2>
+        <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı.</p>
+        <div class="card-foot">
+          <span>/PollingRateTest</span>
+          <span>GİT ↗</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <nav class="mini-nav" aria-label="Tasarım Gezintisi">
+    <a href="33.html" title="Önceki tasarım">←</a>
+    <span class="sep">|</span>
+    <span>#34</span>
+    <span class="sep">|</span>
+    <a href="../index.html">Galeri</a>
+    <span class="sep">|</span>
+    <a href="35.html" title="Sonraki tasarım">→</a>
+  </nav>
+</body>
+</html>

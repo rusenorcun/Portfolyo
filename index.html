@@ -30,7 +30,7 @@
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="rorcun" />
   <meta name="application-name" content="rorcun" />
-  <meta name="theme-color" content="#15131A" />
+  <meta name="theme-color" content="#08090A" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -62,46 +62,23 @@
 </head>
 <body>
 
+  <!-- Liquid Aurora Ambient Layer (#44) -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob b1"></div>
+    <div class="aurora-blob b2"></div>
+    <div class="aurora-blob b3"></div>
+  </div>
+
   <!-- Dynamic Ambient Canvas Background -->
   <canvas id="bg-canvas"></canvas>
 
-  <!-- Header Controls (Top Right: Theme, Season & Language Switchers) -->
+  <!-- Header Controls (Top Right: Language & Theme Switchers) -->
   <header class="header-controls" aria-label="Page controls">
     <!-- Language Switcher (TR / EN) -->
     <div style="display: flex; align-items: center; gap: 0.25rem;">
       <button type="button" id="btn-lang-tr" class="ctrl-btn active" title="Türkçe" aria-label="Türkçe" aria-pressed="true">TR</button>
       <span style="color: var(--border-strong); font-size: 0.8rem;">|</span>
       <button type="button" id="btn-lang-en" class="ctrl-btn" title="English" aria-label="English" aria-pressed="false">EN</button>
-    </div>
-
-    <!-- Season Switcher (4 Seasons) -->
-    <div class="season-switcher" id="season-switcher" role="combobox" aria-label="Mevsim Seçin / Select Season" aria-expanded="false" aria-haspopup="listbox">
-      <button type="button" class="ctrl-btn season-trigger" id="season-trigger" aria-label="Mevsim Seçin / Select Season" title="Mevsim Seçin">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          <circle cx="12" cy="12" r="4"/>
-        </svg>
-        <span id="season-label" class="season-label">Mevsim</span>
-        <svg class="season-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-      <div class="season-dropdown" id="season-dropdown" role="listbox" aria-label="Mevsimler">
-        <button type="button" class="season-option" data-season="spring" role="option" aria-selected="false">
-          <span class="season-icon" style="color: #7AA89F;">●</span>
-          <span data-i18n="season.spring">İlkbahar</span>
-        </button>
-        <button type="button" class="season-option" data-season="summer" role="option" aria-selected="false">
-          <span class="season-icon" style="color: #4EC9C2;">●</span>
-          <span data-i18n="season.summer">Yaz</span>
-        </button>
-        <button type="button" class="season-option" data-season="autumn" role="option" aria-selected="false">
-          <span class="season-icon" style="color: #C8765A;">●</span>
-          <span data-i18n="season.autumn">Sonbahar</span>
-        </button>
-        <button type="button" class="season-option" data-season="winter" role="option" aria-selected="false">
-          <span class="season-icon" style="color: #6B8FC9;">●</span>
-          <span data-i18n="season.winter">Kış</span>
-        </button>
-      </div>
     </div>
 
     <!-- Theme Toggle (Dark / Light) -->
@@ -143,14 +120,14 @@
       </a>
     </div>
 
-    <!-- 2. Person (Hakkımda) -->
-    <div class="nav-item" data-target="about" data-index="1">
-      <span class="nav-label" data-i18n="nav.about">Hakkımda</span>
-      <a href="#about" class="nav-link" aria-label="Hakkımda">
+    <!-- 2. Terminal (Projelerim) -->
+    <div class="nav-item" data-target="projects" data-index="1">
+      <span class="nav-label" data-i18n="nav.projects">Projelerim</span>
+      <a href="#projects" class="nav-link" aria-label="Projelerim">
         <div class="nav-icon-box">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
           </svg>
         </div>
       </a>
@@ -169,14 +146,14 @@
       </a>
     </div>
 
-    <!-- 4. Terminal (Projelerim) -->
-    <div class="nav-item" data-target="projects" data-index="3">
-      <span class="nav-label" data-i18n="nav.projects">Projelerim</span>
-      <a href="#projects" class="nav-link" aria-label="Projelerim">
+    <!-- 4. Person (Hakkımda) -->
+    <div class="nav-item" data-target="about" data-index="3">
+      <span class="nav-label" data-i18n="nav.about">Hakkımda</span>
+      <a href="#about" class="nav-link" aria-label="Hakkımda">
         <div class="nav-icon-box">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="4 17 10 11 4 5"/>
-            <line x1="12" y1="19" x2="20" y2="19"/>
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
           </svg>
         </div>
       </a>
@@ -261,12 +238,74 @@
           </span>
         </div>
 
-        <!-- Action CTAs -->
+        <!-- Action CTAs (Expandable Projects Menu overlays Contact without shifting it) -->
         <div class="hero-actions">
-          <a href="#projects" class="btn-primary">
-            <span data-i18n="hero.ctaProjects">Projelerimi İncele</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
-          </a>
+          <div class="hero-projects-dropdown-wrap" id="hero-projects-dropdown">
+            <button type="button" class="btn-primary hero-projects-trigger" id="btn-hero-projects-toggle" aria-expanded="false" aria-controls="hero-projects-menu">
+              <span data-i18n="hero.ctaProjects">Projelerimi İncele</span>
+              <svg class="trigger-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <div class="hero-projects-menu" id="hero-projects-menu" aria-hidden="true">
+              <div class="hpm-header">
+                <span class="hpm-title">Öne Çıkan Projeler</span>
+                <span class="hpm-hint">ESC · kapat</span>
+              </div>
+              <div class="hpm-list">
+                <!-- 1. Solovix -->
+                <div class="hpm-row">
+                  <div class="hpm-info">
+                    <span class="hpm-name"><span class="hpm-dot"></span>Solovix</span>
+                    <span class="hpm-sub">LLM Router & VRAM Koordinatörü</span>
+                  </div>
+                  <div class="hpm-btns">
+                    <a href="https://solovix.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary">Sayfa ↗</a>
+                    <a href="https://github.com/rusenorcun/Solovix" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
+                  </div>
+                </div>
+                <!-- 2. TurkishIME -->
+                <div class="hpm-row">
+                  <div class="hpm-info">
+                    <span class="hpm-name"><span class="hpm-dot" style="background:#FB7185;"></span>TurkishIME</span>
+                    <span class="hpm-sub">Türkçe Morfoloji Android Klavye</span>
+                  </div>
+                  <div class="hpm-btns">
+                    <a href="#projects" class="hpm-btn primary">İncele</a>
+                    <a href="https://github.com/rusenorcun/TurkishIME" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
+                  </div>
+                </div>
+                <!-- 3. LocalAgent -->
+                <div class="hpm-row">
+                  <div class="hpm-info">
+                    <span class="hpm-name"><span class="hpm-dot" style="background:#A78BFA;"></span>LocalAgent</span>
+                    <span class="hpm-sub">Öz Sunucu LLM WebUI & API</span>
+                  </div>
+                  <div class="hpm-btns">
+                    <a href="https://agent.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary">Sayfa ↗</a>
+                    <a href="https://github.com/rusenorcun/LocalAgentApi-WebU" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
+                  </div>
+                </div>
+                <!-- 4. PollingRateTest -->
+                <div class="hpm-row">
+                  <div class="hpm-info">
+                    <span class="hpm-name"><span class="hpm-dot" style="background:#38BDF8;"></span>PollingRateTest</span>
+                    <span class="hpm-sub">Saf C · 8000 Hz Raw Input Test</span>
+                  </div>
+                  <div class="hpm-btns">
+                    <a href="https://polling.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary">Sayfa ↗</a>
+                    <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
+                  </div>
+                </div>
+              </div>
+              <div class="hpm-footer">
+                <a href="#projects" class="hpm-all-btn" id="hpm-all-projects">
+                  <span>Tüm Projelerimi İncele (Win11 Masaüstü)</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
           <a href="#contact" class="btn-secondary">
             <span data-i18n="hero.ctaContact">İletişime Geç</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -274,7 +313,7 @@
         </div>
 
         <!-- Scroll Down Mouse Indicator -->
-        <a href="#about" class="scroll-hint" aria-label="Aşağı">
+        <a href="#projects" class="scroll-hint" aria-label="Aşağı">
           <div class="scroll-mouse">
             <div class="scroll-wheel"></div>
           </div>
@@ -283,11 +322,432 @@
     </section>
 
     <!-- ====================================================================
+         SECTION 4: PROJECTS (Projelerim - Terminal Icon)
+         ==================================================================== -->
+    <section id="projects" class="section-wrapper">
+      <div class="section-header">
+        <h2 class="section-title" id="projects-dynamic-title" data-i18n="projects.title">Projelerim</h2>
+        <p class="section-subtitle" id="projects-dynamic-subtitle" data-i18n="projects.subtitle">
+          Etkileşimli alan içerisinde geliştirmiş olduğum bazı projeler.
+        </p>
+      </div>
+
+      <div class="laptop-toolbar" style="justify-content: flex-end;">
+        <div class="laptop-toolbar-actions">
+          <button type="button" class="laptop-tool-btn" id="btn-laptop-lid-toggle">Kapağı Kapat</button>
+        </div>
+      </div>
+
+      <div class="laptop-stage is-closed" id="laptop-stage">
+        <div class="laptop-assembly">
+          <div class="laptop-lid">
+            <!-- Thin machined lid edge visible when strictly closed at eye level -->
+            <div class="laptop-lid-edge" aria-hidden="true"><div class="lid-edge-notch"></div></div>
+            <!-- Back Side of Lid (Zenbook 14 inspired geometric lines, zero branding) -->
+            <div class="laptop-lid-back" aria-hidden="true">
+              <svg class="zenbook-lines" viewBox="0 0 1160 660" preserveAspectRatio="none">
+                <line x1="470" y1="0" x2="470" y2="660" stroke="currentColor" stroke-width="1.6" stroke-opacity="0.45" />
+                <line x1="470" y1="28" x2="1160" y2="395" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.30" />
+                <line x1="0" y1="460" x2="470" y2="28" stroke="currentColor" stroke-width="1.25" stroke-opacity="0.24" />
+                <line x1="720" y1="0" x2="1160" y2="275" stroke="currentColor" stroke-width="1.05" stroke-opacity="0.18" />
+                <line x1="470" y1="620" x2="1080" y2="0" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.14" />
+              </svg>
+              <div class="lid-sheen"></div>
+              <div class="lid-chamfer"></div>
+            </div>
+
+            <!-- Front Side of Lid (Bezel + Screen) -->
+            <div class="laptop-lid-front">
+              <div class="laptop-bezel">
+                <div class="laptop-camera"></div>
+
+                <!-- Windows 11 Interactive Desktop -->
+                <div class="win11-screen" id="win11-screen">
+                  <!-- Short Windows 11 Boot / Loading Animation -->
+                  <div class="win11-boot-screen" id="win11-boot-screen" aria-hidden="true">
+                    <svg class="win11-boot-logo" width="64" height="64" viewBox="0 0 24 24" fill="none">
+                      <rect x="2" y="2" width="9.2" height="9.2" rx="1.6" fill="#38BDF8"/>
+                      <rect x="12.8" y="2" width="9.2" height="9.2" rx="1.6" fill="#60A5FA"/>
+                      <rect x="2" y="12.8" width="9.2" height="9.2" rx="1.6" fill="#0EA5E9"/>
+                      <rect x="12.8" y="12.8" width="9.2" height="9.2" rx="1.6" fill="#2563EB"/>
+                    </svg>
+                    <div class="win11-boot-spinner"></div>
+                  </div>
+
+                <!-- Windows 11 Triple Virtual Desktops Container (Win + Tab slide transition) -->
+                <div class="win11-desktops-track" id="win11-desktops-track" data-active-desk="1">
+                  <!-- Desktop 1: Projelerim -->
+                  <div class="win11-desk win11-desk-1" id="win11-desk-1">
+                    <div class="win11-desktop-icons" id="win11-desktop-icons"></div>
+                    <div class="win11-windows-layer" id="win11-windows-layer"></div>
+                  </div>
+
+                  <!-- Desktop 2: Yeteneklerim (Fullscreen-inside-laptop app: 3D Globe + Skills List) -->
+                  <div class="win11-desk win11-desk-2" id="win11-desk-2">
+                    <div class="win11-skills-host" id="win11-skills-host"></div>
+                  </div>
+
+                  <!-- Desktop 3: Hakkımda (Windows 11 Settings -> System -> About) -->
+                  <div class="win11-desk win11-desk-3" id="win11-desk-3">
+                    <div class="win11-about-host" id="win11-about-host"></div>
+                  </div>
+                </div>
+
+                <!-- Windows 11 Win + Tab Centered Open Windows Overlay -->
+                <div class="win11-tv-windows" id="win11-tv-windows" aria-hidden="true"></div>
+
+                <!-- Windows 11 Win + Tab Task View Switcher Bar -->
+                <div class="win11-taskview-bar" id="win11-taskview-bar" aria-label="Sanal Masaüstleri" aria-hidden="true">
+                  <button type="button" class="tv-desk-card active" data-desk="1">
+                    <div class="tv-thumb tv-thumb-1" id="tv-thumb-1"></div>
+                    <span class="tv-desk-name">Projelerim</span>
+                  </button>
+                  <button type="button" class="tv-desk-card" data-desk="2">
+                    <div class="tv-thumb tv-thumb-2" id="tv-thumb-2"></div>
+                    <span class="tv-desk-name">Yeteneklerim</span>
+                  </button>
+                  <button type="button" class="tv-desk-card" data-desk="3">
+                    <div class="tv-thumb tv-thumb-3" id="tv-thumb-3"></div>
+                    <span class="tv-desk-name">Hakkımda</span>
+                  </button>
+                </div>
+
+                <!-- Windows 11 Start Menu -->
+                <div class="win11-start-menu" id="win11-start-menu" aria-label="Windows 11 Başlat Menüsü">
+                  <div class="sm-main">
+                    <div>
+                      <div class="sm-sec-title">Projeler</div>
+                      <div class="sm-pinned-grid" id="sm-pinned-grid"></div>
+                    </div>
+                    <div>
+                      <div class="sm-sec-title">Önerilenler</div>
+                      <div class="sm-rec-list" id="sm-rec-list"></div>
+                    </div>
+                  </div>
+                  <aside class="sm-side" aria-label="Site İçi Sayfalar">
+                    <div class="sm-sec-title" style="padding:0 8px;">Site İçi</div>
+                    <a href="#hero" class="sm-nav-link">🏠 Ana Sayfa</a>
+                    <a href="#projects" class="sm-nav-link">💻 Projelerim</a>
+                    <a href="#skills" class="sm-nav-link">🧠 Yeteneklerim</a>
+                    <a href="#about" class="sm-nav-link">👤 Hakkımda</a>
+                    <a href="#contact" class="sm-nav-link">✉️ İletişim</a>
+                    <button type="button" class="sm-nav-link" id="sm-settings-btn" style="margin-top:auto;width:100%;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;">⚙️ Ayarlar</button>
+                  </aside>
+                </div>
+
+                <!-- Windows 11 Taskbar -->
+                <div class="win11-taskbar">
+                  <div class="win11-tb-spacer" aria-hidden="true"></div>
+
+                  <div class="win11-tb-center">
+                    <button type="button" class="win11-tb-btn" id="win11-start-btn" title="Başlat" aria-label="Başlat Menüsü">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="2" y="2" width="9" height="9" rx="1.5" fill="#60A5FA"/>
+                        <rect x="13" y="2" width="9" height="9" rx="1.5" fill="#3B82F6"/>
+                        <rect x="2" y="13" width="9" height="9" rx="1.5" fill="#38BDF8"/>
+                        <rect x="13" y="13" width="9" height="9" rx="1.5" fill="#2563EB"/>
+                      </svg>
+                    </button>
+
+                    <div class="win11-search-wrap">
+                      <span class="win11-search-icon">⌕</span>
+                      <input type="search" class="win11-search-input" id="win11-search-input" placeholder="Ara..." aria-label="Ara" />
+                      <div class="win11-search-results" id="win11-search-results"></div>
+                    </div>
+
+                    <button type="button" class="win11-tb-btn" id="win11-taskview-btn" title="Görev Görünümü (Win + Tab)" aria-label="Masaüstlerini Değiştir">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                        <rect x="9" y="4" width="12" height="10" rx="2" fill="#FFFFFF" fill-opacity="0.92"/>
+                        <rect x="3" y="10" width="12" height="10" rx="2" fill="#9CA3AF" fill-opacity="0.72" stroke="rgba(255,255,255,0.45)" stroke-width="0.8"/>
+                      </svg>
+                    </button>
+
+                    <button type="button" class="win11-tb-btn" id="win11-explorer-btn" title="Dosya Gezgini — CV Klasörü" aria-label="CV Klasörünü Aç">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.66 0 1.3.26 1.77.73l1.1 1.1c.19.19.44.29.71.29H18.5A2.5 2.5 0 0 1 21 8.6v8.9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11Z" fill="#FBBF24"/>
+                        <path d="M3 9h18v8.5A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5V9Z" fill="#F59E0B"/>
+                        <rect x="7" y="12.5" width="10" height="4.5" rx="1" fill="#3B82F6"/>
+                      </svg>
+                    </button>
+
+                    <button type="button" class="win11-tb-btn" id="win11-vscode-btn" title="Visual Studio Code — README.md" aria-label="VS Code Aç">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                        <path d="M17.5 2 8.2 10.6 3.7 7.1 2 8.2v7.6l1.7 1.1 4.5-3.5 9.3 8.6L22 19.8V4.2L17.5 2Z" fill="#007ACC"/>
+                        <path d="M17.5 2v20L22 19.8V4.2L17.5 2Z" fill="#1F9CF0"/>
+                        <path d="M17.5 7.2 10.8 12l6.7 4.8V7.2Z" fill="#08090A" fill-opacity="0.28"/>
+                      </svg>
+                    </button>
+
+                    <div id="win11-tb-apps" style="display:flex;align-items:center;gap:4px;"></div>
+                  </div>
+
+                  <div class="win11-tray-wrap">
+                    <button type="button" class="win11-tray-toggle" id="win11-tray-toggle" title="Gizli simgeleri göster" aria-label="Gizli simgeleri göster">^</button>
+                    <div class="win11-tray-popup" id="win11-tray-popup" role="menu">
+                      <button type="button" class="win11-tray-icon-btn" id="win11-tray-solovix" title="Solovix — Gateway Active" aria-label="Solovix Aç">
+                        <img src="/icons/apps/solovix-tray.png" alt="Solovix" width="18" height="18" style="border-radius:4px;" />
+                      </button>
+                      <button type="button" class="win11-tray-icon-btn tray-mono-icon" title="Tailscale — Connected" aria-label="Tailscale">
+                        <img src="/icons/tray/tailscale.svg" alt="Tailscale" width="16" height="16" />
+                      </button>
+                      <button type="button" class="win11-tray-icon-btn tray-mono-icon" title="Ollama — Local LLM" aria-label="Ollama">
+                        <img src="/icons/tray/ollama.svg" alt="Ollama" width="17" height="17" />
+                      </button>
+                      <button type="button" class="win11-tray-icon-btn" title="NVIDIA Settings" aria-label="NVIDIA">
+                        <img src="/icons/tray/nvidia.svg" alt="NVIDIA" width="18" height="18" />
+                      </button>
+                      <button type="button" class="win11-tray-icon-btn" id="win11-tray-pacman" title="Pac-Man (Gizli Oyun)" aria-label="Pac-Man Oyununu Aç">
+                        <img src="/icons/tray/pacman.svg" alt="Pac-Man" width="17" height="17" />
+                      </button>
+                    </div>
+                    <button type="button" class="win11-tray" id="win11-clock-btn" title="Bildirimler" aria-label="Bildirim Panelini Aç">
+                      <div id="win11-clock">--:--:--</div>
+                      <div id="win11-date" style="opacity:.72;font-size:.58rem;">--.--.----</div>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Windows 11 Animated Notifications Panel -->
+                <aside class="win11-notif-panel" id="win11-notif-panel" aria-label="Bildirimler" aria-hidden="true">
+                  <div class="np-head">
+                    <strong>Bildirimler</strong>
+                    <button type="button" class="np-clear" id="win11-notif-clear">Tümünü temizle</button>
+                  </div>
+                  <div class="np-list" id="win11-notif-list">
+                    <div class="np-item">
+                      <div class="np-item-top"><span><strong>Solovix</strong> · Az önce</span><span class="np-dot ok"></span></div>
+                      <p>Gateway 127.0.0.1:11111 üzerinde çalışıyor. VRAM: 5 / 8 GB.</p>
+                    </div>
+                    <div class="np-item">
+                      <div class="np-item-top"><span><strong>PollingRateTest</strong> · 4 dk önce</span><span class="np-dot info"></span></div>
+                      <p>Raw Input motoru hazır. Fare sekmesinden canlı Hz ölçümü başlatılabilir.</p>
+                    </div>
+                    <div class="np-item">
+                      <div class="np-item-top"><span><strong>LocalAgent</strong> · 18 dk önce</span><span class="np-dot ok"></span></div>
+                      <p>Ollama yerel çıkarım hattı çevrimiçi · OpenAI uyumlu /v1 uçları aktif.</p>
+                    </div>
+                    <div class="np-item">
+                      <div class="np-item-top"><span><strong>Kitapla</strong> · 1 sa önce</span><span class="np-dot warn"></span></div>
+                      <p>Web ve Android REST API (/api/v1) servisleri senkronize durumda.</p>
+                    </div>
+                    <div class="np-item">
+                      <div class="np-item-top"><span><strong>Tailscale</strong> · 2 sa önce</span><span class="np-dot ok"></span></div>
+                      <p>Özel ağ bağlantısı kuruldu. Ubuntu ev sunucusu erişilebilir.</p>
+                    </div>
+                  </div>
+                  <div class="np-foot">
+                    <span id="win11-notif-date-full">--</span>
+                  </div>
+                </aside>
+              </div>
+              <!-- /win11-screen -->
+
+            </div>
+            <!-- /laptop-bezel -->
+            </div>
+            <!-- /laptop-lid-front -->
+          </div>
+          <!-- /laptop-lid -->
+
+          <div class="laptop-base" aria-hidden="true"><div class="laptop-notch"></div></div>
+        </div>
+        <!-- /laptop-assembly -->
+      </div>
+    </section>
+    <!-- ====================================================================
+         SECTION 3: SKILLS & INFRASTRUCTURE (Yeteneklerim - Brain Icon)
+         ==================================================================== -->
+    <section id="skills" class="section-wrapper" style="display:none;" aria-hidden="true">
+      <div class="section-header">
+        <div class="skills-header-row">
+          <h2 class="section-title" data-i18n="skills.title">Yeteneklerim & Altyapı</h2>
+          <div class="skills-mode-switcher" role="tablist" aria-label="Yetenek Görünümleri">
+            <div class="skills-mode-indicator" id="skills-mode-indicator" aria-hidden="true"></div>
+            <button class="skills-mode-btn active" id="btn-mode-software" role="tab" aria-selected="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+              <span data-i18n="skills.modeSoftware">Yazılım & Teknolojiler</span>
+            </button>
+            <button class="skills-mode-btn" id="btn-mode-hardware" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              <span data-i18n="skills.modeHardware">Donanım & Öz Sunucu</span>
+            </button>
+          </div>
+        </div>
+        <p class="section-subtitle" data-i18n="skills.subtitle">
+          Projelerimde gerçekten kullandığım teknolojiler ve onları yayında tutan donanım. Bir satıra tıklayınca ilgili repodan kısa bir kod alıntısı açılır.
+        </p>
+      </div>
+
+      <div class="skills-showcase-wrapper">
+
+        <!-- Initial IDE Terminal Trigger Window -->
+        <div class="skills-intro-ide" id="skills-intro-ide">
+          <div class="ide-titlebar">
+            <div class="ide-window-controls">
+              <span class="ide-dot red"></span>
+              <span class="ide-dot yellow"></span>
+              <span class="ide-dot green"></span>
+            </div>
+            <div class="ide-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>Skills.java — Stack Runtime Boot</span>
+            </div>
+          </div>
+          <div class="ide-editor" id="skills-intro-code">
+            <!-- Dynamically typed via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Main Two-Column Interactive Skills UI (Revealed after dissolve) -->
+        <div class="skills-main-ui" id="skills-main-ui">
+          
+          <!-- Left Column: Synchronized 3D Fibonacci Sphere Globe -->
+          <div class="skills-globe-column">
+            <div class="globe-glass-card">
+              <canvas id="skills-globe-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Right Column: Skills & Technology List -->
+          <div class="skills-stacks-column">
+            <div class="skills-stacks-list" id="skills-stacks-container">
+              <!-- Rendered dynamically by skill-stacks.js -->
+            </div>
+            <!-- Transition Button: Switch to Hardware & Self-Hosting -->
+            <div class="skills-switch-prompt-wrap">
+              <button type="button" class="skills-switch-prompt" id="btn-switch-to-hardware">
+                <span data-i18n="skills.switchToHardware">Donanım & Öz Sunucu Altyapısını İncele →</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Hardware & Self-Hosting Bento Panel -->
+        <div class="hardware-bento" id="hardware-bento">
+          <div class="hardware-header">
+            <div class="hardware-title-group">
+              <div class="detail-icon-wrap" style="width: 40px; height: 40px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              </div>
+              <div>
+                <span class="hero-chip" style="font-size: 0.72rem; padding: 0.15rem 0.6rem;" data-i18n="skills.hardwareBadge">DONANIM & SELF-HOSTING</span>
+                <h3 style="font-size: 1.4rem; font-weight: 600; margin-top: 0.2rem;" data-i18n="skills.hardwareTitle">
+                  Kendi Sunucumda Yerel Yapay Zeka & Yayın Altyapısı
+                </h3>
+              </div>
+            </div>
+            <span class="hero-chip" style="color: #7FA36B; border-color: rgba(127, 163, 107, 0.35);">
+              <span class="status-indicator" style="width: 7px; height: 7px; margin-right: 5px;"></span>
+              rorcun.com · SSL Active
+            </span>
+          </div>
+
+          <!-- Two-Column Layout: Left = Specs List, Right = Main Description & Architecture Details -->
+          <div class="hardware-content-row">
+            <!-- Left Column: Specs List -->
+            <div class="hardware-specs-col">
+              <div class="hardware-specs-grid hardware-specs-list">
+                <!-- CPU -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specCpuVal">Intel Core i7-14700F</span>
+                      <span class="spec-item-label" data-i18n="skills.specCpuLabel">İŞLEMCİ</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specCpuSub">20 Çekirdek / 28 İzlek</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                  </div>
+                </div>
+
+                <!-- GPU -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specGpuVal">RTX 4070 Ti Super 16GB</span>
+                      <span class="spec-item-label" data-i18n="skills.specGpuLabel">GRAFİK KARTI</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specGpuSub">16 GB VRAM · CUDA ile yerel LLM çıkarımı</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M3 10h18"/><circle cx="8" cy="14" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
+                  </div>
+                </div>
+
+                <!-- RAM -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specRamVal">80GB DDR5 RAM</span>
+                      <span class="spec-item-label" data-i18n="skills.specRamLabel">SİSTEM BELLEĞİ</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specRamSub">Büyük modellerde CPU'ya taşan katmanlar için</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="8" rx="1"/><path d="M6 8v-2M10 8v-2M14 8v-2M18 8v-2M6 16v2M10 16v2M14 16v2M18 16v2"/></svg>
+                  </div>
+                </div>
+
+                <!-- Networking & OS -->
+                <div class="spec-item">
+                  <div class="spec-item-info">
+                    <div class="spec-item-main">
+                      <span class="spec-item-val" data-i18n="skills.specNetVal">Caddy + rorcun.com</span>
+                      <span class="spec-item-label" data-i18n="skills.specNetLabel">AĞ & GÜVENLİK</span>
+                    </div>
+                    <div class="spec-item-detail" data-i18n="skills.specNetSub">Sabit IP · Windows sunucu + Docker</div>
+                  </div>
+                  <div class="spec-item-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Main Description & Architecture Highlights -->
+            <div class="hardware-desc-col">
+              <p class="detail-text hardware-main-desc" data-i18n="skills.hardwareDesc">
+                Ollama ile açık kaynak dil modellerini kendi GPU'mda çalıştırıyorum. rorcun.com altındaki servisler (agent, api, kitap ve bu portfolyo) Docker konteynerlerinde çalışıyor; önlerinde otomatik HTTPS sağlayan Caddy ters vekil sunucusu var.
+              </p>
+              <div class="hardware-tags-row">
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                  Ollama LLM Runtime
+                </span>
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+                  Docker Compose
+                </span>
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Caddy Automated SSL
+                </span>
+                <span class="hardware-tag">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+                  Static IP Host
+                </span>
+              </div>
+
+              <!-- Transition Button: Switch back to Skills & 3D Globe -->
+              <div class="skills-switch-prompt-wrap" style="margin-top: 1.25rem;">
+                <button type="button" class="skills-switch-prompt" id="btn-switch-to-software">
+                  <span data-i18n="skills.switchToSoftware">← Yazılım & Teknolojilere Geri Dön</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====================================================================
          SECTION 2: ABOUT ME (Hakkımda - Person Icon)
          ==================================================================== -->
-    <section id="about" class="section-wrapper">
+    <section id="about" class="section-wrapper" style="display:none;" aria-hidden="true">
       <div class="section-header">
-        <div class="section-badge" data-i18n="about.badge">KİŞİSEL PROFİL</div>
         <h2 class="section-title" data-i18n="about.title">Hakkımda</h2>
         <p class="section-subtitle" data-i18n="about.subtitle">
           Java ve Spring Boot ile backend, Python ile görüntü işleme ve dil modelleri geliştiren; yazdığını kendi sunucusunda yayına alan bir bilgisayar mühendisi.
@@ -581,522 +1041,10 @@
     </section>
 
     <!-- ====================================================================
-         SECTION 3: SKILLS & INFRASTRUCTURE (Yeteneklerim - Brain Icon)
-         ==================================================================== -->
-    <section id="skills" class="section-wrapper">
-      <div class="section-header">
-        <div class="section-badge" data-i18n="skills.badge">TEKNOLOJİ & DONANIM</div>
-        <div class="skills-header-row">
-          <h2 class="section-title" data-i18n="skills.title">Yeteneklerim & Altyapı</h2>
-          <div class="skills-mode-switcher" role="tablist" aria-label="Yetenek Görünümleri">
-            <div class="skills-mode-indicator" id="skills-mode-indicator" aria-hidden="true"></div>
-            <button class="skills-mode-btn active" id="btn-mode-software" role="tab" aria-selected="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
-              <span data-i18n="skills.modeSoftware">Yazılım & Teknolojiler</span>
-            </button>
-            <button class="skills-mode-btn" id="btn-mode-hardware" role="tab" aria-selected="false">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-              <span data-i18n="skills.modeHardware">Donanım & Öz Sunucu</span>
-            </button>
-          </div>
-        </div>
-        <p class="section-subtitle" data-i18n="skills.subtitle">
-          Projelerimde gerçekten kullandığım teknolojiler ve onları yayında tutan donanım. Bir satıra tıklayınca ilgili repodan kısa bir kod alıntısı açılır.
-        </p>
-      </div>
-
-      <div class="skills-showcase-wrapper">
-
-        <!-- Initial IDE Terminal Trigger Window -->
-        <div class="skills-intro-ide" id="skills-intro-ide">
-          <div class="ide-titlebar">
-            <div class="ide-window-controls">
-              <span class="ide-dot red"></span>
-              <span class="ide-dot yellow"></span>
-              <span class="ide-dot green"></span>
-            </div>
-            <div class="ide-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>Skills.java — Stack Runtime Boot</span>
-            </div>
-          </div>
-          <div class="ide-editor" id="skills-intro-code">
-            <!-- Dynamically typed via JavaScript -->
-          </div>
-        </div>
-
-        <!-- Main Two-Column Interactive Skills UI (Revealed after dissolve) -->
-        <div class="skills-main-ui" id="skills-main-ui">
-          
-          <!-- Left Column: Synchronized 3D Fibonacci Sphere Globe -->
-          <div class="skills-globe-column">
-            <div class="globe-glass-card">
-              <canvas id="skills-globe-canvas"></canvas>
-            </div>
-          </div>
-
-          <!-- Right Column: Skills & Technology List -->
-          <div class="skills-stacks-column">
-            <div class="skills-stacks-list" id="skills-stacks-container">
-              <!-- Rendered dynamically by skill-stacks.js -->
-            </div>
-            <!-- Transition Button: Switch to Hardware & Self-Hosting -->
-            <div class="skills-switch-prompt-wrap">
-              <button type="button" class="skills-switch-prompt" id="btn-switch-to-hardware">
-                <span data-i18n="skills.switchToHardware">Donanım & Öz Sunucu Altyapısını İncele →</span>
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Hardware & Self-Hosting Bento Panel -->
-        <div class="hardware-bento" id="hardware-bento">
-          <div class="hardware-header">
-            <div class="hardware-title-group">
-              <div class="detail-icon-wrap" style="width: 40px; height: 40px;">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-              </div>
-              <div>
-                <span class="hero-chip" style="font-size: 0.72rem; padding: 0.15rem 0.6rem;" data-i18n="skills.hardwareBadge">DONANIM & SELF-HOSTING</span>
-                <h3 style="font-size: 1.4rem; font-weight: 600; margin-top: 0.2rem;" data-i18n="skills.hardwareTitle">
-                  Kendi Sunucumda Yerel Yapay Zeka & Yayın Altyapısı
-                </h3>
-              </div>
-            </div>
-            <span class="hero-chip" style="color: #7FA36B; border-color: rgba(127, 163, 107, 0.35);">
-              <span class="status-indicator" style="width: 7px; height: 7px; margin-right: 5px;"></span>
-              rorcun.com · SSL Active
-            </span>
-          </div>
-
-          <!-- Two-Column Layout: Left = Specs List, Right = Main Description & Architecture Details -->
-          <div class="hardware-content-row">
-            <!-- Left Column: Specs List -->
-            <div class="hardware-specs-col">
-              <div class="hardware-specs-grid hardware-specs-list">
-                <!-- CPU -->
-                <div class="spec-item">
-                  <div class="spec-item-info">
-                    <div class="spec-item-main">
-                      <span class="spec-item-val" data-i18n="skills.specCpuVal">Intel Core i7-14700F</span>
-                      <span class="spec-item-label" data-i18n="skills.specCpuLabel">İŞLEMCİ</span>
-                    </div>
-                    <div class="spec-item-detail" data-i18n="skills.specCpuSub">20 Çekirdek / 28 İzlek</div>
-                  </div>
-                  <div class="spec-item-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-                  </div>
-                </div>
-
-                <!-- GPU -->
-                <div class="spec-item">
-                  <div class="spec-item-info">
-                    <div class="spec-item-main">
-                      <span class="spec-item-val" data-i18n="skills.specGpuVal">RTX 4070 Ti Super 16GB</span>
-                      <span class="spec-item-label" data-i18n="skills.specGpuLabel">GRAFİK KARTI</span>
-                    </div>
-                    <div class="spec-item-detail" data-i18n="skills.specGpuSub">16 GB VRAM · CUDA ile yerel LLM çıkarımı</div>
-                  </div>
-                  <div class="spec-item-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M3 10h18"/><circle cx="8" cy="14" r="1.5"/><circle cx="16" cy="14" r="1.5"/></svg>
-                  </div>
-                </div>
-
-                <!-- RAM -->
-                <div class="spec-item">
-                  <div class="spec-item-info">
-                    <div class="spec-item-main">
-                      <span class="spec-item-val" data-i18n="skills.specRamVal">80GB DDR5 RAM</span>
-                      <span class="spec-item-label" data-i18n="skills.specRamLabel">SİSTEM BELLEĞİ</span>
-                    </div>
-                    <div class="spec-item-detail" data-i18n="skills.specRamSub">Büyük modellerde CPU'ya taşan katmanlar için</div>
-                  </div>
-                  <div class="spec-item-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="8" rx="1"/><path d="M6 8v-2M10 8v-2M14 8v-2M18 8v-2M6 16v2M10 16v2M14 16v2M18 16v2"/></svg>
-                  </div>
-                </div>
-
-                <!-- Networking & OS -->
-                <div class="spec-item">
-                  <div class="spec-item-info">
-                    <div class="spec-item-main">
-                      <span class="spec-item-val" data-i18n="skills.specNetVal">Caddy + rorcun.com</span>
-                      <span class="spec-item-label" data-i18n="skills.specNetLabel">AĞ & GÜVENLİK</span>
-                    </div>
-                    <div class="spec-item-detail" data-i18n="skills.specNetSub">Sabit IP · Windows sunucu + Docker</div>
-                  </div>
-                  <div class="spec-item-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Column: Main Description & Architecture Highlights -->
-            <div class="hardware-desc-col">
-              <p class="detail-text hardware-main-desc" data-i18n="skills.hardwareDesc">
-                Ollama ile açık kaynak dil modellerini kendi GPU'mda çalıştırıyorum. rorcun.com altındaki servisler (agent, api, kitap ve bu portfolyo) Docker konteynerlerinde çalışıyor; önlerinde otomatik HTTPS sağlayan Caddy ters vekil sunucusu var.
-              </p>
-              <div class="hardware-tags-row">
-                <span class="hardware-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                  Ollama LLM Runtime
-                </span>
-                <span class="hardware-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
-                  Docker Compose
-                </span>
-                <span class="hardware-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                  Caddy Automated SSL
-                </span>
-                <span class="hardware-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
-                  Static IP Host
-                </span>
-              </div>
-
-              <!-- Transition Button: Switch back to Skills & 3D Globe -->
-              <div class="skills-switch-prompt-wrap" style="margin-top: 1.25rem;">
-                <button type="button" class="skills-switch-prompt" id="btn-switch-to-software">
-                  <span data-i18n="skills.switchToSoftware">← Yazılım & Teknolojilere Geri Dön</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         SECTION 4: PROJECTS (Projelerim - Terminal Icon)
-         ==================================================================== -->
-    <section id="projects" class="section-wrapper">
-      <div class="section-header">
-        <div class="section-badge" data-i18n="projects.badge">GELİŞTİRİLEN PROJELER</div>
-        <h2 class="section-title" data-i18n="projects.title">Projelerim</h2>
-        <p class="section-subtitle" data-i18n="projects.subtitle">
-          Staj, bitirme ve kişisel projelerimden seçtiklerim. Hepsinin kaynak kodu GitHub'da; ikisi kendi sunucumda yayında.
-        </p>
-      </div>
-
-      <!-- Bento Grid: Left Column 4-Item Navigation List, Right Column 3D Pyramid Rotating Cards -->
-      <div class="projects-bento" id="projects-bento">
-
-        <!-- Left Column: 4-Item Project Selection Panel -->
-        <div class="projects-nav-panel">
-          <div class="projects-nav-content">
-            <div class="projects-nav-header">
-              <span class="projects-nav-badge" data-i18n="projects.listHeader">PROJE SEÇİMİ</span>
-              <span class="projects-nav-count" data-i18n="projects.listCount">4 Proje</span>
-            </div>
-
-            <!-- Topic list: Click/Hover to rotate the 3D pyramid to that card -->
-            <div class="projects-topic-list" role="tablist" aria-label="Projelerim Listesi">
-              <!-- Item 0: Kitapla -->
-              <button class="project-topic-item active" data-index="0" role="tab" aria-selected="true" tabindex="0">
-                <span class="project-item-num">01</span>
-                <div class="project-item-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                    <path d="M6 6h10M6 10h10"/>
-                  </svg>
-                </div>
-                <div class="project-item-info">
-                  <span class="project-item-title" data-i18n="projects.proj1Short">Kitapla</span>
-                  <span class="project-item-tag" data-i18n="projects.proj1Sub">Kitap Bağış & Takas Platformu</span>
-                </div>
-                <div class="project-item-arrow">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-              </button>
-
-              <!-- Item 1: TurkishIME -->
-              <button class="project-topic-item" data-index="1" role="tab" aria-selected="false" tabindex="-1">
-                <span class="project-item-num">02</span>
-                <div class="project-item-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="20" height="16" x="2" y="4" rx="2" ry="2"/>
-                    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
-                  </svg>
-                </div>
-                <div class="project-item-info">
-                  <span class="project-item-title" data-i18n="projects.proj2Short">TurkishIME</span>
-                  <span class="project-item-tag" data-i18n="projects.proj2Sub">Türkçe Morfoloji Android Klavye</span>
-                </div>
-                <div class="project-item-arrow">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-              </button>
-
-              <!-- Item 2: LocalAgentApi-WebUI -->
-              <button class="project-topic-item" data-index="2" role="tab" aria-selected="false" tabindex="-1">
-                <span class="project-item-num">03</span>
-                <div class="project-item-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
-                  </svg>
-                </div>
-                <div class="project-item-info">
-                  <span class="project-item-title" data-i18n="projects.proj3Short">LocalAgentApi-WebUI</span>
-                  <span class="project-item-tag" data-i18n="projects.proj3Sub">Öz Sunucu LLM Arayüzü & API</span>
-                </div>
-                <div class="project-item-arrow">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-              </button>
-
-              <!-- Item 3: Production-Tracker-OCR -->
-              <button class="project-topic-item" data-index="3" role="tab" aria-selected="false" tabindex="-1">
-                <span class="project-item-num">04</span>
-                <div class="project-item-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-                    <circle cx="12" cy="13" r="3"/>
-                  </svg>
-                </div>
-                <div class="project-item-info">
-                  <span class="project-item-title" data-i18n="projects.proj4Short">Production-Tracker-OCR</span>
-                  <span class="project-item-tag" data-i18n="projects.proj4Sub">Görüntü İşleme ile Üretim Takibi</span>
-                </div>
-                <div class="project-item-arrow">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-              </button>
-            </div>
-
-            <!-- Integrated Deck Controls in Navigation Panel -->
-            <div class="projects-panel-controls">
-              <span class="deck-counter" id="deck-counter" aria-hidden="true">01 <i>/</i> 04</span>
-              <div class="deck-dots" id="deck-dots" role="tablist" aria-label="Projeler"></div>
-              <div class="deck-arrows">
-                <button type="button" class="deck-arrow" id="deck-prev"
-                        data-i18n-aria="projects.prev" aria-label="Önceki proje">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <button type="button" class="deck-arrow" id="deck-next"
-                        data-i18n-aria="projects.next" aria-label="Sonraki proje">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column: 3D Pyramid Stage with 4 Project Cards -->
-        <div class="projects-pyramid-stage" id="projects-pyramid-stage">
-          <div class="projects-viewport" id="projects-viewport">
-            <div class="projects-track projects-pyramid" id="projects-track">
-
-              <!-- Real 3D Triangular Pyramid Geometry (Invisible wireframe/faces, truly exists in 3D coordinate space) -->
-              <div class="pyramid-mesh" id="pyramid-mesh" aria-hidden="true">
-                <div class="pyramid-edge edge-1"></div>
-                <div class="pyramid-edge edge-2"></div>
-                <div class="pyramid-edge edge-3"></div>
-                <div class="pyramid-edge edge-4"></div>
-                <div class="pyramid-edge edge-5"></div>
-                <div class="pyramid-edge edge-6"></div>
-                <div class="pyramid-face-mesh mesh-face-0"></div>
-                <div class="pyramid-face-mesh mesh-face-1"></div>
-                <div class="pyramid-face-mesh mesh-face-2"></div>
-                <div class="pyramid-face-mesh mesh-face-3"></div>
-              </div>
-
-              <!-- Project 1: Kitapla - Web & Android App (Face 0) -->
-              <article class="project-card project-slide project-face face-0" data-index="0">
-                <div class="card-ambient-glow"></div>
-                <div>
-                  <div class="project-header">
-                    <div class="project-icon-box">
-                      <!-- Book / Shopping Device SVG -->
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                        <path d="M6 6h10M6 10h10"/>
-                      </svg>
-                    </div>
-                    <span class="project-type-badge" data-i18n="projects.proj1Type">Web & Android · Yayında</span>
-                  </div>
-
-                  <h3 class="project-title" data-i18n="projects.proj1Title">Kitapla — Kitap Bağış & Takas Platformu</h3>
-                  <p class="project-desc" data-i18n="projects.proj1Desc">
-                    Öğrencilere öncelik veren kitap bağış ve takas platformu. Java 21 ve Spring Boot ile Thymeleaf sayfaları sunucu tarafında üretilir; Spring Security, PostgreSQL ve Flyway kullanır. Aynı backend'in /api/v1 uçlarıyla konuşan Jetpack Compose Android istemcisi, kampüs içi teslim akışı, eşleşen taraflar arası mesajlaşma ve yönetim paneli içerir.
-                  </p>
-
-                  <!-- Tech Tags -->
-                  <div class="tech-tags-list">
-                    <span class="tech-tag">Java 21</span>
-                    <span class="tech-tag">Spring Boot</span>
-                    <span class="tech-tag">Spring Security</span>
-                    <span class="tech-tag">Thymeleaf</span>
-                    <span class="tech-tag">PostgreSQL</span>
-                    <span class="tech-tag">Flyway</span>
-                    <span class="tech-tag">Jetpack Compose</span>
-                    <span class="tech-tag">Docker</span>
-                  </div>
-                </div>
-
-                <!-- Links: Frontend/Backend Repo, Android Repo, Live URL -->
-                <div class="project-actions">
-                  <a href="https://kitap.rorcun.com" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-primary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
-                    <span>kitap.rorcun.com</span>
-                  </a>
-                  <a href="https://github.com/rusenorcun/kitap" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                    <span data-i18n="projects.btnRepoFrontBack">Web & Backend Repo</span>
-                  </a>
-                  <a href="https://github.com/rusenorcun/kitap-androidapp" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-                    <span data-i18n="projects.btnRepoAndroid">Android Repo</span>
-                  </a>
-                </div>
-              </article>
-
-              <!-- Project 2: TurkishIME - Turkish NLP Android Keyboard (Face 1) -->
-              <article class="project-card project-slide project-face face-1" data-index="1">
-                <div class="card-ambient-glow"></div>
-                <div>
-                  <div class="project-header">
-                    <div class="project-icon-box">
-                      <!-- Keyboard / NLP Icon -->
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect width="20" height="16" x="2" y="4" rx="2" ry="2"/>
-                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
-                      </svg>
-                    </div>
-                    <span class="project-type-badge" data-i18n="projects.proj2Type">Bitirme Projesi · NLP</span>
-                  </div>
-
-                  <h3 class="project-title" data-i18n="projects.proj2Title">TurkishIME — Türkçe Morfoloji Tabanlı Android Klavye</h3>
-                  <p class="project-desc" data-i18n="projects.proj2Desc">
-                    Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli. Kelime havuzunu daraltarak hesaplama maliyetini düşürür. Model eğitimi Python ile, kural tabanlı kelime üretimi Java ve Zemberek ile, uçtan uca klavye Kotlin ile geliştirildi; OSCAR, WikiTR ve OpenSubtitles derlemleriyle çalışıldı.
-                  </p>
-
-                  <!-- Tech Tags -->
-                  <div class="tech-tags-list">
-                    <span class="tech-tag">Zemberek</span>
-                    <span class="tech-tag">NLP</span>
-                    <span class="tech-tag">Android</span>
-                    <span class="tech-tag">Java</span>
-                    <span class="tech-tag">Kotlin</span>
-                    <span class="tech-tag">Python</span>
-                  </div>
-                </div>
-
-                <!-- Links -->
-                <div class="project-actions">
-                  <a href="https://github.com/rusenorcun/TurkishIME" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                    <span data-i18n="projects.btnGithub">GitHub Kodu</span>
-                  </a>
-                </div>
-              </article>
-
-              <!-- Project 3: LocalAgentApi-WebUI (Face 2) -->
-              <article class="project-card project-slide project-face face-2" data-index="2">
-                <div class="card-ambient-glow"></div>
-                <div>
-                  <div class="project-header">
-                    <div class="project-icon-box">
-                      <!-- AI Agent / Brain Terminal SVG -->
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>
-                      </svg>
-                    </div>
-                    <span class="project-type-badge" data-i18n="projects.proj3Type">Kişisel Proje · Yayında</span>
-                  </div>
-
-                  <h3 class="project-title" data-i18n="projects.proj3Title">LocalAgentApi-WebUI — Öz Sunucu LLM Arayüzü & API</h3>
-                  <p class="project-desc" data-i18n="projects.proj3Desc">
-                    Ollama ile kendi GPU'mda çalışan açık kaynak dil modellerini FastAPI tabanlı bir web arayüzü ve API olarak sunar: JWT oturumları, tek GPU için istek kuyruğu, SSE ile token akışı, PDF/Office/görsel dosya analizi ve OpenAI uyumlu /v1 uçları. Docker'da çalışır, Caddy arkasında HTTPS ile yayındadır.
-                  </p>
-
-                  <!-- Tech Tags -->
-                  <div class="tech-tags-list">
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">FastAPI</span>
-                    <span class="tech-tag">Ollama</span>
-                    <span class="tech-tag">SSE</span>
-                    <span class="tech-tag">JWT</span>
-                    <span class="tech-tag">MCP</span>
-                    <span class="tech-tag">Docker</span>
-                    <span class="tech-tag">Caddy</span>
-                  </div>
-                </div>
-
-                <!-- Links: agent.rorcun.com, GitHub & api.rorcun.com (OpenAPI) -->
-                <div class="project-actions">
-                  <a href="https://agent.rorcun.com" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-primary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    <span>agent.rorcun.com</span>
-                  </a>
-                  <a href="https://github.com/rusenorcun/LocalAgentApi-WebU" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                    <span data-i18n="projects.btnGithub">GitHub Kodu</span>
-                  </a>
-                  <a href="https://api.rorcun.com" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary" title="OpenAI uyumlu API (/v1)">
-                    <!-- Key (API Key) Icon -->
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>
-                    <span data-i18n="projects.btnApi">api.rorcun.com · OpenAI uyumlu API</span>
-                  </a>
-                </div>
-              </article>
-
-              <!-- Project 4: Production-Tracker-OCR (Face 3) -->
-              <article class="project-card project-slide project-face face-3" data-index="3">
-                <div class="card-ambient-glow"></div>
-                <div>
-                  <div class="project-header">
-                    <div class="project-icon-box">
-                      <!-- Camera / OCR Vision SVG -->
-                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-                        <circle cx="12" cy="13" r="3"/>
-                      </svg>
-                    </div>
-                    <span class="project-type-badge" data-i18n="projects.proj4Type">İsdemir Staj Projesi</span>
-                  </div>
-
-                  <h3 class="project-title" data-i18n="projects.proj4Title">Production-Tracker-OCR — Görüntü İşleme ile Üretim Takibi</h3>
-                  <p class="project-desc" data-i18n="projects.proj4Desc">
-                    Üretim hattı görüntülerinden slab numaralarını otomatik okuyan sistem. YOLOv8s ile bölge ve rakam tespiti yapan Python/FastAPI OCR servisi, sonuçları Spring Boot (WebClient) ve MySQL 8 tabanlı yönetim uygulamasına aktarır; rol tabanlı yetkilendirme (ADMIN/OPERATOR/USER) ve elle veri girişi de desteklenir.
-                  </p>
-
-                  <!-- Tech Tags -->
-                  <div class="tech-tags-list">
-                    <span class="tech-tag">YOLOv8</span>
-                    <span class="tech-tag">OCR</span>
-                    <span class="tech-tag">Python</span>
-                    <span class="tech-tag">FastAPI</span>
-                    <span class="tech-tag">Spring Boot</span>
-                    <span class="tech-tag">MySQL</span>
-                  </div>
-                </div>
-
-                <!-- Link -->
-                <div class="project-actions">
-                  <a href="https://github.com/rusenorcun/production-tracker-ocr" target="_blank" rel="noopener noreferrer" class="btn-project-link btn-project-secondary">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
-                    <span data-i18n="projects.btnGithub">GitHub Kodu</span>
-                  </a>
-                </div>
-              </article>
-
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ====================================================================
          SECTION 5: CONTACT & FOOTER (İletişim - Letter Icon)
          ==================================================================== -->
     <section id="contact" class="section-wrapper">
       <div class="section-header">
-        <div class="section-badge" data-i18n="contact.badge">BAĞLANTI</div>
         <h2 class="section-title" data-i18n="contact.title">İletişime Geçin</h2>
         <p class="section-subtitle" data-i18n="contact.subtitle">
           Yeni projeler, staj/iş fırsatları veya teknik iş birlikleri için bana dilediğiniz zaman ulaşabilirsiniz.

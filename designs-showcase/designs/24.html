@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruşen Orçun Koçer — Game Boy 4-Renkli Piksel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gb-0: #0F380F; /* darkest */
+    --gb-1: #306230; /* dark */
+    --gb-2: #8BAC0F; /* light */
+    --gb-3: #9BBC0F; /* lightest */
+    --shell: #C8C4B8;
+    --shell-shade: #9E998D;
+    --bezel: #5A5C68;
+    --btn-red: #8B1E4F;
+  }
+  html, body {
+    min-height: 100vh;
+    background: var(--gb-1);
+    background-image:
+      linear-gradient(rgba(15, 56, 15, 0.25) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(15, 56, 15, 0.25) 2px, transparent 2px);
+    background-size: 16px 16px;
+    color: var(--gb-0);
+    font-family: 'VT323', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px 60px;
+  }
+
+  /* Handheld Console Frame */
+  .handheld {
+    width: 100%;
+    max-width: 720px;
+    background: var(--shell);
+    border: 6px solid var(--gb-0);
+    border-radius: 18px 18px 56px 18px;
+    box-shadow:
+      inset -8px -8px 0 var(--shell-shade),
+      inset 6px 6px 0 #E4E1D6,
+      10px 10px 0 var(--gb-0);
+    padding: clamp(16px, 3vw, 28px);
+  }
+
+  .bezel {
+    background: var(--bezel);
+    border: 4px solid var(--gb-0);
+    border-radius: 10px 10px 28px 10px;
+    padding: 14px clamp(14px, 3vw, 26px) 22px;
+  }
+  .bezel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: #D8DBE6;
+    margin-bottom: 10px;
+    letter-spacing: 0.06em;
+  }
+  .power-led {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .power-led i {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #E11D48;
+    border: 2px solid var(--gb-0);
+    display: inline-block;
+  }
+
+  /* DMG-01 LCD Screen */
+  .lcd {
+    background: var(--gb-3);
+    border: 5px solid var(--gb-0);
+    box-shadow: inset 4px 4px 0 var(--gb-2), inset -4px -4px 0 var(--gb-1);
+    padding: clamp(14px, 2.8vw, 22px);
+    position: relative;
+    background-image:
+      linear-gradient(rgba(15, 56, 15, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 56, 15, 0.08) 1px, transparent 1px);
+    background-size: 4px 4px;
+  }
+
+  .lcd-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--gb-0);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lcd-hero h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(16px, 3vw, 24px);
+    line-height: 1.4;
+    color: var(--gb-0);
+    margin-bottom: 8px;
+  }
+  .lcd-hero p {
+    font-size: clamp(18px, 2.6vw, 22px);
+    line-height: 1.15;
+    color: var(--gb-1);
+    margin-bottom: 16px;
+  }
+
+  /* Pixel Project Cartridge Slots */
+  .cart-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cart {
+    display: block;
+    text-decoration: none;
+    color: var(--gb-0);
+    background: var(--gb-2);
+    border: 4px solid var(--gb-0);
+    padding: 12px;
+    box-shadow: 4px 4px 0 var(--gb-0);
+    transition: transform 0.1s, background 0.1s;
+  }
+  .cart:hover, .cart.active {
+    background: var(--gb-0);
+    color: var(--gb-3);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--gb-1);
+  }
+  .cart .slot {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .cart h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(11px, 1.8vw, 13px);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .cart p {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+
+  /* Console Controls */
+  .controls {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+    gap: 16px;
+  }
+  .dpad {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+  }
+  .dpad button {
+    position: absolute;
+    background: #23252A;
+    border: 3px solid var(--gb-0);
+    color: var(--shell);
+    cursor: pointer;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+  }
+  .dpad .center { left: 32px; top: 32px; width: 32px; height: 32px; border: none; pointer-events: none; }
+  .dpad .up { left: 32px; top: 0; width: 32px; height: 34px; }
+  .dpad .down { left: 32px; bottom: 0; width: 32px; height: 34px; }
+  .dpad .left { left: 0; top: 32px; width: 34px; height: 32px; }
+  .dpad .right { right: 0; top: 32px; width: 34px; height: 32px; }
+
+  .brand-stamp {
+    text-align: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gb-0);
+    line-height: 1.8;
+  }
+  .brand-stamp a {
+    color: var(--gb-0);
+    text-decoration: underline;
+  }
+
+  .ab-btns {
+    display: flex;
+    gap: 14px;
+    transform: rotate(-16deg);
+    flex-shrink: 0;
+  }
+  .ab-btns a {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--btn-red);
+    border: 4px solid var(--gb-0);
+    box-shadow: 3px 3px 0 var(--gb-0);
+    color: #F4ECEF;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 0.1s;
+  }
+  .ab-btns a:hover { transform: translateY(2px); }
+
+  .nav-pill {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: var(--gb-3);
+    border: 3px solid var(--gb-0);
+    box-shadow: 3px 3px 0 var(--gb-0);
+    color: var(--gb-0);
+  }
+  .nav-pill a, .nav-pill span { color: var(--gb-0); text-decoration: none; padding: 2px 3px; font-size: 9px; }
+  .nav-pill a:hover { background: var(--gb-0); color: var(--gb-3); }
+
+  @media (max-width: 600px) {
+    .cart-list { grid-template-columns: 1fr; }
+    .controls { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+  <main class="handheld">
+    <section class="bezel">
+      <div class="bezel-top">
+        <span class="power-led"><i></i> POWER</span>
+        <span>DMG-01 // RORCUN.COM</span>
+      </div>
+      <div class="lcd">
+        <div class="lcd-header">
+          <span>LVL 99 · DEV</span>
+          <span>HP ████████</span>
+        </div>
+        <div class="lcd-hero">
+          <h1>Ruşen Orçun Koçer</h1>
+          <p>Bilgisayar Mühendisi · Açık Kaynak Geliştirici</p>
+        </div>
+
+        <div class="cart-list">
+          <a id="proj-a" class="cart active" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">
+            <span class="slot">[BTN A] SLOT 01</span>
+            <h2>Solovix</h2>
+            <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod</p>
+          </a>
+          <a id="proj-b" class="cart" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">
+            <span class="slot">[BTN B] SLOT 02</span>
+            <h2>PollingRate Test</h2>
+            <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="dpad" aria-label="Proje seçici yön tuşları">
+        <button class="up" type="button" onclick="selectSlot(0)" title="Solovix">▲</button>
+        <button class="down" type="button" onclick="selectSlot(1)" title="PollingRate Test">▼</button>
+        <button class="left" type="button" onclick="selectSlot(0)" title="Solovix">◄</button>
+        <button class="right" type="button" onclick="selectSlot(1)" title="PollingRate Test">►</button>
+        <div class="center"></div>
+      </div>
+
+      <div class="brand-stamp">
+        <div>GAME DEV BOY™</div>
+        <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">GITHUB.COM/RUSENORCUN</a>
+      </div>
+
+      <div class="ab-btns">
+        <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer" title="PollingRate Test'i aç">B</a>
+        <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" title="Solovix'i aç">A</a>
+      </div>
+    </div>
+  </main>
+
+  <nav class="nav-pill" aria-label="Tasarım navigasyonu">
+    <a href="23.html" title="Önceki tasarım">←</a>
+    <span>#24</span>
+    <a href="../index.html">Galeri</a>
+    <a href="25.html" title="Sonraki tasarım">→</a>
+  </nav>
+
+  <script>
+    const carts = [document.getElementById('proj-a'), document.getElementById('proj-b')];
+    function selectSlot(i) {
+      carts.forEach((el, idx) => el.classList.toggle('active', idx === i));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruşen Orçun Koçer — #47 Command Palette Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0C0D12;
+    --panel: rgba(23, 25, 34, 0.84);
+    --border: rgba(255, 255, 255, 0.11);
+    --active: rgba(255, 99, 99, 0.14);
+    --accent: #FF6363;
+    --text: #F4F5F8;
+    --muted: #9398A8;
+    --dim: #626778;
+  }
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px 80px;
+    background-image:
+      radial-gradient(640px circle at 25% 20%, rgba(255, 99, 99, 0.14), transparent 60%),
+      radial-gradient(580px circle at 80% 80%, rgba(99, 102, 241, 0.14), transparent 60%);
+  }
+  .intro {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .intro h1 {
+    font-size: clamp(24px, 3.6vw, 34px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+  .intro p {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .palette {
+    width: 100%;
+    max-width: 660px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.1);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    overflow: hidden;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+  }
+  .search-row input::placeholder { color: var(--dim); }
+  .kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--muted);
+  }
+  .group-label {
+    padding: 12px 20px 6px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .list { padding: 4px 10px 10px; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: background .12s;
+    border: 1px solid transparent;
+  }
+  .item:hover, .item.selected {
+    background: var(--active);
+    border-color: rgba(255, 99, 99, 0.25);
+  }
+  .item-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  .item-body { flex: 1; min-width: 0; }
+  .item-title {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .item-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .item-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    flex-shrink: 0;
+  }
+  .empty {
+    display: none;
+    padding: 28px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 18px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+    font-size: 11.5px;
+    color: var(--dim);
+  }
+  .foot-keys { display: flex; align-items: center; gap: 12px; }
+  .foot-keys span { display: inline-flex; align-items: center; gap: 5px; }
+  .mini-nav {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    background: rgba(23,25,34,0.9);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .mini-nav a, .mini-nav span {
+    color: inherit;
+    text-decoration: none;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+  .mini-nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .mini-nav .cur { color: var(--accent); font-weight: 500; }
+  @media (max-width: 560px) {
+    .item-meta { display: none; }
+    .foot-keys { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Ruşen Orçun Koçer</h1>
+    <p>Bilgisayar Mühendisi · Açık Kaynak Geliştirici</p>
+  </div>
+
+  <section class="palette" role="dialog" aria-label="Hızlı Komut Paleti">
+    <div class="search-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9398A8" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+      </svg>
+      <input id="q" type="text" placeholder="Proje veya bağlantı ara... (örn: Solovix, PollingRate, GitHub)" autocomplete="off" autofocus>
+      <span class="kbd">⌘K</span>
+    </div>
+
+    <div class="group-label">Projeler &amp; Bağlantılar</div>
+    <div class="list" id="list">
+      <a class="item selected" data-key="solovix acik kaynak github proje" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+        <div class="item-icon">◆</div>
+        <div class="item-body">
+          <div class="item-title">Solovix</div>
+          <div class="item-desc">Açık kaynak GitHub projesi · Detaylar ve kaynak kod</div>
+        </div>
+        <div class="item-meta">Proje</div>
+      </a>
+
+      <a class="item" data-key="pollingrate test c 8000 hz raw input windows fare klavye" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener">
+        <div class="item-icon">⚡</div>
+        <div class="item-body">
+          <div class="item-title">PollingRate Test</div>
+          <div class="item-desc">Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</div>
+        </div>
+        <div class="item-meta">Saf C</div>
+      </a>
+
+      <a class="item" data-key="github profil rusenorcun depo" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+        <div class="item-icon">⌥</div>
+        <div class="item-body">
+          <div class="item-title">GitHub Profili</div>
+          <div class="item-desc">github.com/rusenorcun — Tüm açık kaynak depolar</div>
+        </div>
+        <div class="item-meta">Profil</div>
+      </a>
+
+      <a class="item" data-key="rorcun.com web site portfolyo rusen orcun kocer" href="https://rorcun.com" target="_blank" rel="noopener">
+        <div class="item-icon">◎</div>
+        <div class="item-body">
+          <div class="item-title">rorcun.com</div>
+          <div class="item-desc">Ruşen Orçun Koçer — Ana web sitesi</div>
+        </div>
+        <div class="item-meta">Domain</div>
+      </a>
+    </div>
+    <div class="empty" id="empty">Eşleşen sonuç bulunamadı.</div>
+
+    <div class="foot">
+      <span>Yazarak filtrele, Enter ile aç</span>
+      <div class="foot-keys">
+        <span><span class="kbd">↑</span><span class="kbd">↓</span> seç</span>
+        <span><span class="kbd">↵</span> aç</span>
+        <span><span class="kbd">ESC</span> temizle</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="mini-nav">
+    <a href="46.html" title="Önceki">←</a>
+    <span class="cur">#47</span>
+    <a href="../index.html">Galeri</a>
+    <a href="48.html" title="Sonraki">→</a>
+  </div>
+
+<script>
+  const input = document.getElementById('q');
+  const items = Array.from(document.querySelectorAll('.item'));
+  const empty = document.getElementById('empty');
+  let activeIdx = 0;
+
+  function visibleItems() {
+    return items.filter(el => el.style.display !== 'none');
+  }
+  function updateSelection() {
+    const vis = visibleItems();
+    items.forEach(el => el.classList.remove('selected'));
+    if (vis.length === 0) return;
+    activeIdx = Math.max(0, Math.min(activeIdx, vis.length - 1));
+    vis[activeIdx].classList.add('selected');
+  }
+  function filter() {
+    const term = input.value.trim().toLowerCase();
+    let count = 0;
+    items.forEach(el => {
+      const hay = (el.textContent + ' ' + (el.dataset.key || '')).toLowerCase();
+      const show = !term || hay.includes(term);
+      el.style.display = show ? 'flex' : 'none';
+      if (show) count++;
+    });
+    empty.style.display = count === 0 ? 'block' : 'none';
+    activeIdx = 0;
+    updateSelection();
+  }
+  input.addEventListener('input', filter);
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      input.focus();
+      input.select();
+      return;
+    }
+    const vis = visibleItems();
+    if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx++; updateSelection(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx--; updateSelection(); }
+    else if (e.key === 'Enter' && vis[activeIdx]) {
+      window.open(vis[activeIdx].href, '_blank', 'noopener');
+    } else if (e.key === 'Escape') {
+      input.value = '';
+      filter();
+    }
+  });
+</script>
+</body>
+</html>

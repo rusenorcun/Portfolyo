@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruşen Orçun Koçer — Holografik Prizma &amp; Iridescent Cam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #101018;
+    --glass: rgba(255, 255, 255, 0.045);
+    --text: #F7F7FC;
+    --muted: #B6B8CC;
+  }
+  @property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  @keyframes rotateHue {
+    to { --angle: 360deg; }
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Ambient Prism Light Orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: 0.34;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    width: 46vw; height: 46vw;
+    top: -14vw; left: -8vw;
+    background: radial-gradient(circle, #A855F7, #3B82F6);
+  }
+  .orb-2 {
+    width: 42vw; height: 42vw;
+    bottom: -14vw; right: -8vw;
+    background: radial-gradient(circle, #2DD4BF, #F472B6);
+  }
+  .orb-3 {
+    width: 28vw; height: 28vw;
+    top: 38%; left: 40%;
+    background: radial-gradient(circle, #FDE047, transparent);
+    opacity: 0.14;
+  }
+
+  .stage {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: clamp(28px, 5vw, 56px) clamp(18px, 4vw, 36px) 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 36px;
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .top .brand {
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+  .top a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    transition: background 0.2s;
+  }
+  .top a:hover { background: rgba(255, 255, 255, 0.16); }
+
+  .hero {
+    text-align: center;
+    padding: clamp(16px, 3vw, 32px) 0;
+  }
+  .chip {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #F2F4FF;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 6.2vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    background: linear-gradient(120deg, #FFFFFF 12%, #C4B5FD 38%, #67E8F9 62%, #FBCFE8 86%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p {
+    margin-top: 16px;
+    font-size: clamp(16px, 2vw, 21px);
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* Iridescent Spatial Glass Cards */
+  .prism-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .prism-border {
+    padding: 1.5px;
+    border-radius: 24px;
+    background: conic-gradient(
+      from var(--angle),
+      #67E8F9,
+      #A855F7,
+      #F472B6,
+      #FDE68A,
+      #5EEAD4,
+      #67E8F9
+    );
+    animation: rotateHue 9s linear infinite;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s ease;
+  }
+  .prism-border:hover { transform: translateY(-6px); }
+  .prism-card {
+    height: 100%;
+    padding: 30px;
+    border-radius: 22.5px;
+    background: linear-gradient(145deg, rgba(20, 20, 32, 0.88), rgba(14, 14, 24, 0.94));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-index {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #93C5FD;
+  }
+  .prism-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    color: #fff;
+  }
+  .prism-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .prism-cta {
+    margin-top: auto;
+    padding-top: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    background: linear-gradient(90deg, #67E8F9, #F9A8D4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .nav-pill {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(16, 16, 24, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    backdrop-filter: blur(12px);
+  }
+  .nav-pill a, .nav-pill span { color: var(--text); text-decoration: none; padding: 2px 4px; }
+  .nav-pill a:hover { color: #67E8F9; }
+  .nav-pill .idx { color: #C4B5FD; font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .prism-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <main class="stage">
+    <header class="top">
+      <span class="brand">RORCUN.COM</span>
+      <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </header>
+
+    <section class="hero">
+      <span class="chip">Açık Kaynak &amp; Sistem Mühendisliği</span>
+      <h1>Ruşen Orçun Koçer</h1>
+      <p>Bilgisayar Mühendisi · Açık Kaynak Geliştirici</p>
+    </section>
+
+    <section class="prism-grid" aria-label="Öne çıkan projeler">
+      <a class="prism-border" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">
+        <div class="prism-card">
+          <span class="card-index">01 · Açık Kaynak Proje</span>
+          <h2>Solovix</h2>
+          <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod</p>
+          <span class="prism-cta">GitHub'da görüntüle ↗</span>
+        </div>
+      </a>
+
+      <a class="prism-border" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">
+        <div class="prism-card">
+          <span class="card-index">02 · Saf C · Windows Raw Input</span>
+          <h2>PollingRate Test</h2>
+          <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</p>
+          <span class="prism-cta">Kaynak koda git ↗</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <nav class="nav-pill" aria-label="Tasarım navigasyonu">
+    <a href="26.html" title="Önceki tasarım">←</a>
+    <span class="idx">#27</span>
+    <a href="../index.html">Galeri</a>
+    <a href="28.html" title="Sonraki tasarım">→</a>
+  </nav>
+</body>
+</html>

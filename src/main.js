@@ -4,15 +4,17 @@
  */
 
 import './styles/main.css';
+import './styles/redesign.css';
 import { initLanguage, setLanguage, getLanguage, t } from './scripts/i18n.js';
 import { initBackgroundAnimation } from './scripts/background.js';
 import { initNavigation, updateStackingEffect } from './scripts/navigation.js';
 import { initSkillsAnimation } from './scripts/skills-animation.js';
 import { initCvHandler } from './scripts/cv-handler.js';
 import { initContactForm } from './scripts/contact.js';
-import { initProjectsDeck } from './scripts/projects-deck.js';
 import { initReveal } from './scripts/reveal.js';
 import { initEasterEgg } from './scripts/easter-egg.js';
+import { initHeroProjectsMenu } from './scripts/hero-projects-menu.js';
+import { initWin11Desktop } from './scripts/win11-desktop.js';
 
 // Theme Management
 function initTheme() {
@@ -37,7 +39,7 @@ function initTheme() {
     localStorage.setItem('portfolio_theme', theme);
 
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'light' ? '#F4F1EA' : '#15131A');
+      metaThemeColor.setAttribute('content', theme === 'light' ? '#EEF1F3' : '#08090A');
     }
 
     if (sunIcon && moonIcon) {
@@ -329,17 +331,17 @@ function initAboutInteractivePreview() {
 // Global initialization on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
-  initSeason();
   initLanguage();
   setupLanguageSwitchers();
   initBackgroundAnimation();
   initNavigation();
   initHeroTypewriter();
+  initHeroProjectsMenu();
   initAboutInteractivePreview();
   initSkillsAnimation();
   initCvHandler();
   initContactForm();
-  initProjectsDeck();
+  initWin11Desktop();
   initReveal();
   initEasterEgg();
 

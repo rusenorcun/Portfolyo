@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruşen Orçun Koçer — Vinyl Sleeve Hi-Fi (#36)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #D95D39;
+    --orange-dark: #B54323;
+    --cream: #F4EDE1;
+    --vinyl: #191614;
+    --mustard: #E6A940;
+    --ink: #231C18;
+    --muted: #5C4E45;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* 70s horizontal color stripes along top */
+  .stripe-header {
+    height: 18px;
+    background: linear-gradient(
+      to bottom,
+      var(--orange) 0 6px,
+      var(--mustard) 6px 12px,
+      var(--ink) 12px 18px
+    );
+  }
+
+  .wrap {
+    max-width: 1040px;
+    min-height: calc(100vh - 18px);
+    margin: 0 auto;
+    padding: 40px 26px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 40px;
+  }
+
+  .hifi-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .stereo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--mustard);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--orange-dark);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: clamp(2.7rem, 5.4vw, 4.4rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  h1 span { color: var(--orange); }
+
+  .lead {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 48ch;
+    margin-bottom: 22px;
+    line-height: 1.6;
+  }
+
+  .btn-play {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--cream);
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .btn-play:hover { background: var(--orange); transform: translateY(-2px); }
+
+  /* Decorative hero turntable disc */
+  .turntable-hero {
+    justify-self: end;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--cream) 0 10px, var(--orange) 10px 44px, var(--vinyl) 45px 47px, transparent 47px),
+      repeating-radial-gradient(circle, #1E1A18 0px, #1E1A18 3px, #2A2420 3px, #2A2420 5px);
+    box-shadow: 0 18px 36px rgba(35, 28, 24, 0.28);
+    position: relative;
+    display: grid;
+    place-items: center;
+    animation: slowspin 18s linear infinite;
+  }
+  .turntable-hero span {
+    position: absolute;
+    bottom: 66px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--cream);
+    letter-spacing: 0.14em;
+  }
+  @keyframes slowspin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Album Sleeve Cards with peeking vinyl on hover */
+  .sleeves {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 54px;
+    padding-right: 46px;
+  }
+
+  .sleeve-wrap {
+    position: relative;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .vinyl-disc {
+    position: absolute;
+    top: 10px;
+    right: -34px;
+    bottom: 10px;
+    width: 190px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--cream) 0 8px, var(--mustard) 8px 34px, #161311 35px 37px, transparent 37px),
+      repeating-radial-gradient(circle, #171412 0px, #171412 3px, #2B2521 3px, #2B2521 5px);
+    box-shadow: 0 12px 26px rgba(0,0,0,0.28);
+    z-index: 0;
+    transition: transform 0.45s cubic-bezier(.22,.68,0,1.2);
+  }
+  .sleeve-wrap.v2 .vinyl-disc {
+    background:
+      radial-gradient(circle, var(--cream) 0 8px, var(--orange) 8px 34px, #161311 35px 37px, transparent 37px),
+      repeating-radial-gradient(circle, #171412 0px, #171412 3px, #2B2521 3px, #2B2521 5px);
+  }
+
+  .sleeve-wrap:hover .vinyl-disc {
+    transform: translateX(48px) rotate(120deg);
+  }
+
+  .sleeve-card {
+    position: relative;
+    z-index: 2;
+    min-height: 228px;
+    padding: 26px 26px 22px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 16px 32px rgba(35, 28, 24, 0.18);
+    border: 2px solid var(--ink);
+    transition: transform 0.3s ease;
+  }
+  .sleeve-wrap:hover .sleeve-card { transform: translateY(-3px); }
+
+  .sleeve-card.side-a {
+    background: var(--orange);
+    color: var(--cream);
+  }
+  .sleeve-card.side-b {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .side-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.9;
+    margin-bottom: 14px;
+  }
+
+  .sleeve-card h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 10px;
+  }
+
+  .sleeve-card p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    opacity: 0.92;
+    margin-bottom: 18px;
+  }
+
+  .sleeve-foot {
+    padding-top: 12px;
+    border-top: 1px solid rgba(244, 237, 225, 0.32);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+
+  .mini-nav {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(244, 237, 225, 0.94);
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+  }
+  .mini-nav a { color: var(--orange-dark); text-decoration: none; font-weight: 500; }
+  .mini-nav a:hover { color: var(--ink); }
+  .mini-nav .sep { opacity: 0.35; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; }
+    .turntable-hero { justify-self: start; width: 148px; height: 148px; }
+    .turntable-hero span { bottom: 42px; font-size: 8px; }
+    .sleeves { grid-template-columns: 1fr; gap: 30px; padding-right: 26px; }
+    .vinyl-disc { width: 150px; right: -22px; }
+    .sleeve-wrap:hover .vinyl-disc { transform: translateX(26px) rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="stripe-header" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <header class="hifi-bar">
+      <span>LP-036 · RORCUN.COM RECORDS</span>
+      <span class="stereo-pill">● 33⅓ RPM · STEREO</span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Bilgisayar Mühendisi · Açık Kaynak Geliştirici</div>
+        <h1>Ruşen Orçun <span>Koçer</span></h1>
+        <p class="lead">Sıcak analog tonlarda açık kaynak projeler. Plak kapağının üzerine gelerek diski çıkar ve GitHub depolarını keşfet.</p>
+        <a class="btn-play" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+          <span>▶ GitHub / rusenorcun</span>
+        </a>
+      </div>
+
+      <div class="turntable-hero" aria-hidden="true">
+        <span>RORCUN</span>
+      </div>
+    </section>
+
+    <section class="sleeves">
+      <a class="sleeve-wrap v1" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+        <div class="vinyl-disc" aria-hidden="true"></div>
+        <div class="sleeve-card side-a">
+          <div>
+            <div class="side-label">
+              <span>Yüz A · Parça 01</span>
+              <span>LP</span>
+            </div>
+            <h2>Solovix</h2>
+            <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod.</p>
+          </div>
+          <div class="sleeve-foot">
+            <span>github.com/rusenorcun</span>
+            <span>Çal →</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="sleeve-wrap v2" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener">
+        <div class="vinyl-disc" aria-hidden="true"></div>
+        <div class="sleeve-card side-b">
+          <div>
+            <div class="side-label">
+              <span>Yüz B · 8000 Hz</span>
+              <span>SAF C</span>
+            </div>
+            <h2>PollingRate Test</h2>
+            <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı.</p>
+          </div>
+          <div class="sleeve-foot">
+            <span>/PollingRateTest</span>
+            <span>Çal →</span>
+          </div>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <nav class="mini-nav" aria-label="Tasarım Gezintisi">
+    <a href="35.html" title="Önceki tasarım">←</a>
+    <span class="sep">|</span>
+    <span>#36</span>
+    <span class="sep">|</span>
+    <a href="../index.html">Galeri</a>
+    <span class="sep">|</span>
+    <a href="37.html" title="Sonraki tasarım">→</a>
+  </nav>
+</body>
+</html>

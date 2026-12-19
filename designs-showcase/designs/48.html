@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruşen Orçun Koçer — #48 Vertical Accordion Panels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: #111;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  .accordion {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+  }
+  .panel {
+    position: relative;
+    flex: 1;
+    min-width: 72px;
+    padding: 36px 30px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transition: flex 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    border-right: 1px solid rgba(255,255,255,0.14);
+  }
+  .panel:last-child { border-right: none; }
+  .panel.p1 { background: #14181F; color: #F5F7FA; flex: 1.5; }
+  .panel.p2 { background: #1B3B36; color: #F0F7F4; }
+  .panel.p3 { background: #2D2338; color: #F6F1FA; }
+  .panel.p4 { background: #2A211A; color: #FAF4EC; }
+  .accordion:hover .panel { flex: 0.78; }
+  .accordion .panel:hover { flex: 2.4; }
+  .idx {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    opacity: 0.6;
+    font-weight: 500;
+  }
+  .vertical-title {
+    position: absolute;
+    left: 26px;
+    bottom: 90px;
+    transform-origin: left bottom;
+    transform: rotate(-90deg);
+    white-space: nowrap;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 26px;
+    opacity: 0.45;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .panel:hover .vertical-title,
+  .panel.p1 .vertical-title { opacity: 0; }
+  .accordion:hover .panel.p1:not(:hover) .vertical-title { opacity: 0.45; }
+  .content {
+    max-width: 440px;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease 0.08s, transform 0.35s ease;
+  }
+  .accordion:hover .panel:not(:hover) .content {
+    opacity: 0.08;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+  .panel:not(.p1) .content {
+    opacity: 0.25;
+  }
+  .accordion .panel:hover .content,
+  .panel.p1:hover .content {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  h1, h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(34px, 4.4vw, 56px); }
+  h2 { font-size: clamp(30px, 3.6vw, 46px); }
+  p {
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 0.82;
+    margin-bottom: 24px;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.5);
+    color: #fff;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background .2s, color .2s;
+  }
+  .cta:hover { background: #fff; color: #111; }
+  .mini-nav {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    background: rgba(17,17,17,0.88);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 999px;
+    color: rgba(255,255,255,0.8);
+    backdrop-filter: blur(8px);
+  }
+  .mini-nav a, .mini-nav span {
+    color: inherit;
+    text-decoration: none;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+  .mini-nav a:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .mini-nav .cur { color: #9DE8D6; font-weight: 700; }
+  @media (max-width: 820px) {
+    .accordion { flex-direction: column; min-height: auto; }
+    .panel, .accordion:hover .panel, .accordion .panel:hover {
+      flex: none;
+      min-height: 220px;
+      border-right: none;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .vertical-title { display: none; }
+    .panel:not(.p1) .content,
+    .accordion:hover .panel:not(:hover) .content {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="accordion">
+    <section class="panel p1">
+      <div class="idx">01 · KİMLİK</div>
+      <div class="vertical-title">Kimlik</div>
+      <div class="content">
+        <h1>Ruşen Orçun Koçer</h1>
+        <p>Bilgisayar Mühendisi · Açık Kaynak Geliştirici. rorcun.com üzerinde performans odaklı ve yalın yazılım projeleri.</p>
+        <a class="cta" href="https://github.com/rusenorcun" target="_blank" rel="noopener">GitHub'a Git ↗</a>
+      </div>
+    </section>
+
+    <section class="panel p2">
+      <div class="idx">02 · PROJE</div>
+      <div class="vertical-title">Solovix</div>
+      <div class="content">
+        <h2>Solovix</h2>
+        <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod</p>
+        <a class="cta" href="https://github.com/rusenorcun" target="_blank" rel="noopener">Solovix'i İncele ↗</a>
+      </div>
+    </section>
+
+    <section class="panel p3">
+      <div class="idx">03 · PROJE</div>
+      <div class="vertical-title">PollingRate Test</div>
+      <div class="content">
+        <h2>PollingRate Test</h2>
+        <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</p>
+        <a class="cta" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener">Kaynak Kod ↗</a>
+      </div>
+    </section>
+
+    <section class="panel p4">
+      <div class="idx">04 · PROFİL</div>
+      <div class="vertical-title">GitHub</div>
+      <div class="content">
+        <h2>GitHub</h2>
+        <p>Tüm açık kaynak depolar, güncellemeler ve teknik detaylar tek adreste.</p>
+        <a class="cta" href="https://github.com/rusenorcun" target="_blank" rel="noopener">@rusenorcun ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="mini-nav">
+    <a href="47.html" title="Önceki">←</a>
+    <span class="cur">#48</span>
+    <a href="../index.html">Galeri</a>
+    <a href="49.html" title="Sonraki">→</a>
+  </div>
+</body>
+</html>

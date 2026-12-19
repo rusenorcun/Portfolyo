@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruşen Orçun Koçer — HN Saf Link Ağacı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Verdana&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F6EF;
+      --orange: #FF6600;
+      --ink: #000000;
+      --muted: #828282;
+      --line: #E0E0D2;
+      --card: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: Verdana, Geneva, 'IBM Plex Sans', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    body {
+      padding: 12px 12px 64px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hn-shell {
+      width: 100%;
+      max-width: 850px;
+      background: var(--bg);
+      min-height: calc(100vh - 80px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hn-bar {
+      background: var(--orange);
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hn-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .hn-logo {
+      width: 20px;
+      height: 20px;
+      border: 1px solid #FFFFFF;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+    }
+
+    .hn-brand {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #000000;
+      text-decoration: none;
+    }
+
+    .hn-nav {
+      display: flex;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #000000;
+    }
+
+    .hn-nav a { color: #000000; text-decoration: none; }
+    .hn-nav a:hover { text-decoration: underline; }
+
+    .hn-domain {
+      font-size: 12px;
+      color: #000000;
+      font-weight: 500;
+    }
+
+    .intro-strip {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .intro-strip h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .intro-strip p {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .rank-list {
+      list-style: none;
+      padding: 10px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: 28px 16px 1fr;
+      gap: 4px 6px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .rank-item:last-child { border-bottom: none; }
+
+    .rank-num {
+      color: var(--muted);
+      text-align: right;
+      font-size: 13.5px;
+      padding-top: 1px;
+    }
+
+    .upvote {
+      color: var(--muted);
+      font-size: 10px;
+      padding-top: 4px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .upvote.voted { color: var(--orange); }
+
+    .item-title {
+      font-size: 14.5px;
+      line-height: 1.35;
+    }
+
+    .item-title a {
+      color: #000000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .item-title a:visited { color: #555555; }
+    .item-title a:hover { text-decoration: underline; }
+
+    .sitebit {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .item-desc {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: #333333;
+      max-width: 660px;
+    }
+
+    .item-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .item-meta a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .item-meta a:hover { text-decoration: underline; }
+
+    .hn-footer {
+      margin-top: auto;
+      border-top: 2px solid var(--orange);
+      padding: 16px 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hn-footer a { color: #000000; text-decoration: none; margin: 0 6px; }
+    .hn-footer a:hover { text-decoration: underline; }
+
+    /* Subtle fixed bottom-right mini navigation pill */
+    .showcase-nav {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 9999;
+      font-size: 11px;
+      font-family: Verdana, sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #F6F6EF;
+      border: 1px solid #FF6600;
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: #000000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .showcase-nav a { color: #FF6600; text-decoration: none; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .showcase-nav a:hover { background: #FF6600; color: #FFFFFF; }
+    .showcase-nav .sep { opacity: 0.4; }
+    .showcase-nav .num { font-weight: 700; }
+
+    @media (max-width: 600px) {
+      body { padding: 0 0 64px; }
+      .rank-list { padding: 10px 12px 18px; }
+      .intro-strip { padding: 14px 12px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hn-shell">
+    <header class="hn-bar">
+      <div class="hn-left">
+        <a class="hn-logo" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">R</a>
+        <a class="hn-brand" href="#top">Ruşen Orçun Koçer</a>
+        <nav class="hn-nav" aria-label="Hızlı bağlantılar">
+          <span>|</span>
+          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">solovix</a>
+          <span>|</span>
+          <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">pollingrate</a>
+          <span>|</span>
+          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">github</a>
+        </nav>
+      </div>
+      <span class="hn-domain">rorcun.com</span>
+    </header>
+
+    <section class="intro-strip" id="top">
+      <h1>Ruşen Orçun Koçer</h1>
+      <p>Bilgisayar Mühendisi · Açık Kaynak Geliştirici — Hızlı, sade, doğrudan kaynak kod bağlantıları.</p>
+    </section>
+
+    <ol class="rank-list">
+      <li class="rank-item">
+        <span class="rank-num">1.</span>
+        <span class="upvote" role="button" tabindex="0" aria-label="Oy ver" onclick="vote(this, 'p1')">▲</span>
+        <div>
+          <div class="item-title">
+            <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">Solovix</a>
+            <span class="sitebit">(github.com/rusenorcun)</span>
+          </div>
+          <p class="item-desc">Açık kaynak GitHub projesi · Detaylar ve kaynak kod</p>
+          <div class="item-meta">
+            <span id="p1">142</span> puan · rusenorcun · açık kaynak | <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">depoyu aç</a>
+          </div>
+        </div>
+      </li>
+
+      <li class="rank-item">
+        <span class="rank-num">2.</span>
+        <span class="upvote" role="button" tabindex="0" aria-label="Oy ver" onclick="vote(this, 'p2')">▲</span>
+        <div>
+          <div class="item-title">
+            <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">PollingRate Test — 8000 Hz Fare &amp; Klavye Ölçüm Aracı</a>
+            <span class="sitebit">(github.com/rusenorcun/PollingRateTest)</span>
+          </div>
+          <p class="item-desc">Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</p>
+          <div class="item-meta">
+            <span id="p2">289</span> puan · rusenorcun · saf C · sıfır bağımlılık | <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">kaynak kodu aç</a>
+          </div>
+        </div>
+      </li>
+
+      <li class="rank-item">
+        <span class="rank-num">3.</span>
+        <span class="upvote" role="button" tabindex="0" aria-label="Oy ver" onclick="vote(this, 'p3')">▲</span>
+        <div>
+          <div class="item-title">
+            <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">GitHub Profili — Tüm Açık Kaynak Depolar</a>
+            <span class="sitebit">(github.com)</span>
+          </div>
+          <p class="item-desc">Bilgisayar Mühendisi · Açık Kaynak Geliştirici. Güncel depolar, sürümler ve katkılar.</p>
+          <div class="item-meta">
+            <span id="p3">98</span> puan · @rusenorcun | <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">profili ziyaret et</a>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <footer class="hn-footer">
+      <div>rorcun.com · Sıfır gereksiz efekt, maksimum hız.</div>
+      <div style="margin-top:6px;">
+        <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">GitHub</a> |
+        <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">PollingRateTest</a>
+      </div>
+    </footer>
+  </main>
+
+  <nav class="showcase-nav" aria-label="Tasarım gezinme">
+    <a href="16.html" title="Önceki tasarım">←</a>
+    <span class="sep">|</span>
+    <span class="num">#17</span>
+    <span class="sep">|</span>
+    <a href="../index.html">Galeri</a>
+    <span class="sep">|</span>
+    <a href="18.html" title="Sonraki tasarım">→</a>
+  </nav>
+
+  <script>
+    function vote(el, id) {
+      const n = document.getElementById(id);
+      if (el.classList.toggle('voted')) {
+        n.textContent = Number(n.textContent) + 1;
+      } else {
+        n.textContent = Number(n.textContent) - 1;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruşen Orçun Koçer — PCB Bakır İzleri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pcb: #0A2618;
+      --pcb-dark: #061A10;
+      --copper: #D4A843;
+      --copper-bright: #F0CA6C;
+      --copper-dim: rgba(212, 168, 67, 0.35);
+      --silk: #EAF2E6;
+      --silk-muted: #A4B8AA;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--pcb);
+      color: var(--silk);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% 42%, #0F3723 0%, #0A2618 62%, #05160E 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 68px;
+      position: relative;
+    }
+
+    /* Subtle solder-mask dot texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(212, 168, 67, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .board {
+      width: 100%;
+      max-width: 980px;
+      border: 2px solid var(--copper-dim);
+      border-radius: 14px;
+      background: rgba(6, 26, 16, 0.56);
+      padding: 26px 26px 30px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255,255,255,0.04);
+    }
+
+    /* Mounting holes */
+    .hole {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--pcb-dark);
+      border: 2px solid var(--copper);
+    }
+    .h-tl { top: 12px; left: 12px; }
+    .h-tr { top: 12px; right: 12px; }
+    .h-bl { bottom: 12px; left: 12px; }
+    .h-br { bottom: 12px; right: 12px; }
+
+    .silk-top {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--copper);
+      text-transform: uppercase;
+      margin: 0 16px 18px;
+    }
+
+    /* Central CPU Die */
+    .cpu-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cpu-chip {
+      background: #0D1410;
+      border: 2px solid var(--copper);
+      border-radius: 10px;
+      padding: 22px 34px;
+      box-shadow: 0 0 0 6px rgba(212, 168, 67, 0.08), 0 16px 34px rgba(0,0,0,0.5);
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .chip-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--copper-bright);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--silk);
+    }
+
+    .role {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      color: var(--silk-muted);
+      margin-top: 6px;
+    }
+
+    /* SVG Copper Traces */
+    .trace-svg {
+      width: 100%;
+      max-width: 760px;
+      height: 88px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* IC Pads / Project Cards */
+    .ic-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ic-pad {
+      background: #0A1D13;
+      border: 2px solid var(--copper);
+      border-radius: 10px;
+      padding: 20px 22px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+
+    .ic-pad:hover {
+      transform: translateY(-3px);
+      border-color: var(--copper-bright);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 18px rgba(212, 168, 67, 0.22);
+    }
+
+    .pin-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--copper);
+      letter-spacing: 0.1em;
+    }
+
+    .ic-pad h2 {
+      font-size: 22px;
+      color: var(--silk);
+      margin-top: 4px;
+    }
+
+    .ic-pad p {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--silk-muted);
+    }
+
+    .ic-foot {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--copper-bright);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed var(--copper-dim);
+      padding-top: 10px;
+    }
+
+    .silk-bottom {
+      margin-top: 22px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .gh-trace-link {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      color: var(--pcb-dark);
+      background: var(--copper);
+      text-decoration: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .gh-trace-link:hover { background: var(--copper-bright); }
+
+    /* Subtle fixed bottom-right mini navigation pill */
+    .showcase-nav {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 9999;
+      font-size: 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 26, 16, 0.94);
+      border: 1px solid #D4A843;
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: #EAF2E6;
+    }
+    .showcase-nav a { color: #F0CA6C; text-decoration: none; padding: 1px 4px; border-radius: 4px; }
+    .showcase-nav a:hover { background: #D4A843; color: #061A10; }
+    .showcase-nav .sep { opacity: 0.4; }
+    .showcase-nav .num { opacity: 0.85; font-weight: 600; }
+
+    @media (max-width: 720px) {
+      .ic-row { grid-template-columns: 1fr; }
+      .trace-svg { height: 52px; }
+      .board { padding: 20px 16px 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <span class="hole h-tl" aria-hidden="true"></span>
+    <span class="hole h-tr" aria-hidden="true"></span>
+    <span class="hole h-bl" aria-hidden="true"></span>
+    <span class="hole h-br" aria-hidden="true"></span>
+
+    <div class="silk-top">
+      <span>PCB-REV 2.6 // rorcun.com</span>
+      <span>EMERALD-GOLD · OPEN SOURCE</span>
+    </div>
+
+    <section class="cpu-zone">
+      <div class="cpu-chip">
+        <div class="chip-code">U1 · RORCUN · 8000Hz CORE</div>
+        <h1>Ruşen Orçun Koçer</h1>
+        <p class="role">Bilgisayar Mühendisi · Açık Kaynak Geliştirici</p>
+      </div>
+    </section>
+
+    <svg class="trace-svg" viewBox="0 0 760 88" fill="none" aria-hidden="true">
+      <!-- Left trace to SOLOVIX -->
+      <path d="M350 0 V30 L185 62 V88" stroke="#D4A843" stroke-width="3"/>
+      <path d="M362 0 V36 L205 66 V88" stroke="#D4A843" stroke-width="1.5" stroke-opacity="0.55"/>
+      <!-- Center via -->
+      <circle cx="380" cy="40" r="5" fill="#061A10" stroke="#F0CA6C" stroke-width="2.5"/>
+      <path d="M380 0 V35" stroke="#D4A843" stroke-width="2"/>
+      <!-- Right trace to POLLINGRATE -->
+      <path d="M410 0 V30 L575 62 V88" stroke="#D4A843" stroke-width="3"/>
+      <path d="M398 0 V36 L555 66 V88" stroke="#D4A843" stroke-width="1.5" stroke-opacity="0.55"/>
+      <!-- Solder pads -->
+      <circle cx="185" cy="84" r="4" fill="#F0CA6C"/>
+      <circle cx="575" cy="84" r="4" fill="#F0CA6C"/>
+    </svg>
+
+    <nav class="ic-row" aria-label="Proje devre modülleri">
+      <a class="ic-pad" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="pin-label">IC1 // SOLOVIX</div>
+          <h2>Solovix</h2>
+          <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod</p>
+        </div>
+        <div class="ic-foot">
+          <span>github.com/rusenorcun</span>
+          <span>BAĞLAN →</span>
+        </div>
+      </a>
+
+      <a class="ic-pad" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="pin-label">IC2 // POLLINGRATE · 8000 HZ</div>
+          <h2>PollingRate Test</h2>
+          <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</p>
+        </div>
+        <div class="ic-foot">
+          <span>PollingRateTest</span>
+          <span>BAĞLAN →</span>
+        </div>
+      </a>
+    </nav>
+
+    <div class="silk-bottom">
+      <a class="gh-trace-link" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">
+        J1 · github.com/rusenorcun ↗
+      </a>
+    </div>
+  </main>
+
+  <nav class="showcase-nav" aria-label="Tasarım gezinme">
+    <a href="18.html" title="Önceki tasarım">←</a>
+    <span class="sep">|</span>
+    <span class="num">#19</span>
+    <span class="sep">|</span>
+    <a href="../index.html">Galeri</a>
+    <span class="sep">|</span>
+    <a href="20.html" title="Sonraki tasarım">→</a>
+  </nav>
+</body>
+</html>

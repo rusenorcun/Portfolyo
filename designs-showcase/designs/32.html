@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruşen Orçun Koçer — Polaroid Masası (#32)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #D9CBB8;
+    --desk-dark: #C3B29B;
+    --paper: #FBF8F2;
+    --ink: #2A241E;
+    --ink-soft: #63574B;
+    --tape: rgba(240, 229, 194, 0.72);
+    --stamp: #A8382B;
+    --blue-pen: #254E70;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--desk);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(102, 82, 56, 0.04) 0px, rgba(102, 82, 56, 0.04) 1px, transparent 1px, transparent 6px),
+      repeating-linear-gradient(90deg, rgba(102, 82, 56, 0.04) 0px, rgba(102, 82, 56, 0.04) 1px, transparent 1px, transparent 6px),
+      radial-gradient(ellipse at 50% 40%, rgba(255,250,240,0.45), rgba(145,122,95,0.28));
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Subtle 35mm film strip along top edge */
+  .film-bar {
+    height: 22px;
+    background: #1C1917;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  }
+  .film-bar span {
+    width: 14px;
+    height: 9px;
+    border-radius: 2px;
+    background: var(--desk);
+    opacity: 0.9;
+  }
+
+  .desk-canvas {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 44px 24px 92px;
+    min-height: calc(100vh - 22px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 36px;
+  }
+
+  .desk-top {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  /* Index card profile note */
+  .index-card {
+    position: relative;
+    background: var(--paper);
+    padding: 30px 32px 26px;
+    border-radius: 4px;
+    box-shadow:
+      0 14px 30px rgba(56, 43, 28, 0.18),
+      0 2px 4px rgba(56, 43, 28, 0.1);
+    transform: rotate(-1.1deg);
+    background-image:
+      linear-gradient(to bottom, transparent 29px, rgba(114, 154, 189, 0.22) 30px);
+    background-size: 100% 30px;
+    background-position: 0 42px;
+    transition: transform 0.3s ease;
+  }
+  .index-card:hover { transform: rotate(0deg); }
+
+  .tape {
+    position: absolute;
+    height: 26px;
+    width: 96px;
+    background: var(--tape);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    border-left: 1px dotted rgba(120,100,70,0.28);
+    border-right: 1px dotted rgba(120,100,70,0.28);
+    backdrop-filter: blur(1px);
+  }
+  .tape-tl { top: -12px; left: 26px; transform: rotate(-7deg); }
+  .tape-tr { top: -11px; right: 24px; transform: rotate(6deg); }
+  .tape-top-center { top: -13px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 104px; }
+
+  .kicker {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-pen);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 8px;
+  }
+
+  .hand-role {
+    font-family: 'Caveat', cursive;
+    font-size: 27px;
+    color: var(--stamp);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .bio {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    max-width: 48ch;
+  }
+
+  .stamp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    border-radius: 4px;
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transform: rotate(-1.5deg);
+    transition: all 0.2s ease;
+    background: rgba(168, 56, 43, 0.05);
+  }
+  .stamp-btn:hover {
+    background: var(--stamp);
+    color: var(--paper);
+    transform: rotate(0deg) translateY(-2px);
+  }
+
+  /* Camera & sticky note cluster */
+  .note-cluster {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .sticky-note {
+    background: #F4E08C;
+    color: #3B3117;
+    padding: 16px 20px;
+    width: 210px;
+    transform: rotate(3.2deg);
+    box-shadow: 0 10px 22px rgba(56,43,28,0.16);
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    line-height: 1.2;
+    position: relative;
+  }
+  .sticky-note small {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    margin-top: 8px;
+    opacity: 0.72;
+  }
+
+  /* Polaroid grid */
+  .polaroids {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px;
+    align-items: start;
+  }
+
+  .polaroid {
+    position: relative;
+    display: block;
+    background: var(--paper);
+    padding: 16px 16px 20px;
+    border-radius: 3px;
+    text-decoration: none;
+    color: var(--ink);
+    box-shadow:
+      0 18px 36px rgba(45, 34, 22, 0.22),
+      0 3px 6px rgba(45, 34, 22, 0.12);
+    transition: transform 0.3s cubic-bezier(.22,.68,0,1.2), box-shadow 0.3s ease;
+  }
+  .polaroid.p1 { transform: rotate(-2.4deg); }
+  .polaroid.p2 { transform: rotate(2.1deg); margin-top: 12px; }
+  .polaroid:hover {
+    transform: rotate(0deg) translateY(-8px) scale(1.015);
+    box-shadow: 0 26px 48px rgba(45, 34, 22, 0.28);
+    z-index: 5;
+  }
+
+  .photo-frame {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 14px;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .photo-frame.solovix-art {
+    background: linear-gradient(135deg, #253C4B 0%, #3E606F 55%, #8B6E52 100%);
+  }
+  .photo-frame.poll-art {
+    background: linear-gradient(135deg, #1E1C1A 0%, #372D25 60%, #7C3F2C 100%);
+  }
+  .photo-frame svg { width: 100%; height: 100%; display: block; }
+
+  .caption {
+    font-family: 'Caveat', cursive;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: #201C18;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .caption span.num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  .caption-desc {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  .polaroid-foot {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(0,0,0,0.12);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--blue-pen);
+  }
+
+  /* Mini nav pill */
+  .mini-nav {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(251, 248, 242, 0.92);
+    border: 1px solid rgba(42, 36, 30, 0.25);
+    color: var(--ink);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+  }
+  .mini-nav a { color: var(--stamp); text-decoration: none; font-weight: 700; }
+  .mini-nav a:hover { text-decoration: underline; }
+  .mini-nav .sep { opacity: 0.35; }
+
+  @media (max-width: 760px) {
+    .desk-top { grid-template-columns: 1fr; }
+    .polaroids { grid-template-columns: 1fr; gap: 28px; }
+    .polaroid.p1, .polaroid.p2 { margin-top: 0; }
+    .index-card { padding: 24px 22px; }
+    .note-cluster { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+  <div class="film-bar" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <main class="desk-canvas">
+    <section class="desk-top">
+      <div class="index-card">
+        <div class="tape tape-tl" aria-hidden="true"></div>
+        <div class="tape tape-tr" aria-hidden="true"></div>
+        <div class="kicker">RORCUN.COM · 35MM ARŞİV #32</div>
+        <h1>Ruşen Orçun Koçer</h1>
+        <div class="hand-role">Bilgisayar Mühendisi · Açık Kaynak Geliştirici</div>
+        <p class="bio">Masaüstümde biriken deneyler, saf C araçları ve açık kaynak GitHub projeleri. Hızlıca incelemek için aşağıdaki Polaroid karelere tıkla.</p>
+        <a class="stamp-btn" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+          <span>★ GitHub / rusenorcun</span>
+        </a>
+      </div>
+
+      <div class="note-cluster">
+        <div class="sticky-note">
+          <div class="tape tape-top-center" style="width:68px;height:20px;top:-10px;" aria-hidden="true"></div>
+          “Az bağımlılık,<br>yüksek netlik,<br>gerçek performans.”
+          <small>— NOT // 8000 HZ</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="polaroids">
+      <a class="polaroid p1" href="https://github.com/rusenorcun" target="_blank" rel="noopener">
+        <div class="tape tape-top-center" aria-hidden="true"></div>
+        <div class="photo-frame solovix-art">
+          <svg viewBox="0 0 400 250" fill="none" aria-hidden="true">
+            <rect width="400" height="250" fill="url(#g1)" opacity="0.25"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="400" y2="250">
+                <stop stop-color="#FBF8F2" stop-opacity="0.3"/>
+                <stop offset="1" stop-color="#000" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <circle cx="290" cy="70" r="46" fill="#E9CFA2" opacity="0.82"/>
+            <path d="M0 190 Q100 130 200 175 T400 140 V250 H0 Z" fill="#1C2E3A" opacity="0.72"/>
+            <rect x="34" y="42" width="150" height="92" rx="6" fill="rgba(251,248,242,0.14)" stroke="rgba(251,248,242,0.55)" stroke-width="1.5"/>
+            <path d="M52 68h60M52 86h96M52 104h74" stroke="#FBF8F2" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+            <text x="36" y="218" fill="#FBF8F2" font-family="Space Mono, monospace" font-size="16" letter-spacing="3" opacity="0.85">OPEN SOURCE</text>
+          </svg>
+        </div>
+        <div class="caption">
+          <span>Solovix</span>
+          <span class="num">KARE 01</span>
+        </div>
+        <p class="caption-desc">Açık kaynak GitHub projesi · Detaylar ve kaynak kod.</p>
+        <div class="polaroid-foot">
+          <span>github.com/rusenorcun</span>
+          <span>Aç ↗</span>
+        </div>
+      </a>
+
+      <a class="polaroid p2" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener">
+        <div class="tape tape-top-center" style="transform:translateX(-50%) rotate(3deg);" aria-hidden="true"></div>
+        <div class="photo-frame poll-art">
+          <svg viewBox="0 0 400 250" fill="none" aria-hidden="true">
+            <g opacity="0.16" stroke="#FBF8F2" stroke-width="1">
+              <line x1="0" y1="62" x2="400" y2="62"/>
+              <line x1="0" y1="125" x2="400" y2="125"/>
+              <line x1="0" y1="188" x2="400" y2="188"/>
+              <line x1="100" y1="0" x2="100" y2="250"/>
+              <line x1="200" y1="0" x2="200" y2="250"/>
+              <line x1="300" y1="0" x2="300" y2="250"/>
+            </g>
+            <polyline points="10,165 65,165 92,130 118,175 152,70 185,180 218,55 252,165 288,105 322,165 390,165" stroke="#F4A261" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="218" cy="55" r="7" fill="#FBF8F2"/>
+            <text x="26" y="46" fill="#FBF8F2" font-family="Space Mono, monospace" font-size="18" font-weight="700">8000 Hz</text>
+            <text x="26" y="220" fill="#F4A261" font-family="Space Mono, monospace" font-size="13" letter-spacing="2">PURE C · RAW INPUT API</text>
+          </svg>
+        </div>
+        <div class="caption">
+          <span>PollingRate Test</span>
+          <span class="num">KARE 02</span>
+        </div>
+        <p class="caption-desc">Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı.</p>
+        <div class="polaroid-foot">
+          <span>/PollingRateTest</span>
+          <span>Aç ↗</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <nav class="mini-nav" aria-label="Tasarım Gezintisi">
+    <a href="31.html" title="Önceki tasarım">←</a>
+    <span class="sep">|</span>
+    <span>#32</span>
+    <span class="sep">|</span>
+    <a href="../index.html">Galeri</a>
+    <span class="sep">|</span>
+    <a href="33.html" title="Sonraki tasarım">→</a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruşen Orçun Koçer — Matriks Dijital Yağmur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #020603;
+    --emerald: #10B981;
+    --neon: #34D399;
+    --bright: #A7F3D0;
+    --text: #ECFFF5;
+    --muted: #86B39A;
+    --glass: rgba(4, 16, 9, 0.72);
+    --border: rgba(52, 211, 153, 0.28);
+  }
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  #rain {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.42;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1060px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: clamp(24px, 5vw, 56px) clamp(18px, 4vw, 36px) 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .panel {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(167, 243, 208, 0.14);
+  }
+
+  .hero-panel {
+    padding: clamp(26px, 4vw, 44px);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+  .prompt {
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .prompt span { color: var(--muted); }
+  h1 {
+    font-size: clamp(32px, 5.4vw, 58px);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: #fff;
+    text-shadow: 0 0 28px rgba(16, 185, 129, 0.28);
+  }
+  .role {
+    margin-top: 10px;
+    font-size: clamp(15px, 2vw, 19px);
+    color: var(--muted);
+  }
+  .gh-btn {
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    text-decoration: none;
+    color: #021208;
+    background: var(--neon);
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 0 22px rgba(52, 211, 153, 0.35);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .gh-btn:hover {
+    background: var(--bright);
+    transform: translateY(-2px);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .proj {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .proj:hover {
+    border-color: var(--neon);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7), 0 0 26px rgba(16, 185, 129, 0.25);
+  }
+  .proj-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    color: var(--neon);
+  }
+  .proj h2 {
+    font-size: clamp(22px, 2.8vw, 28px);
+    font-weight: 600;
+    color: #fff;
+  }
+  .proj p {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .proj-link {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid rgba(52, 211, 153, 0.16);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    color: var(--bright);
+    text-shadow: 0 0 10px rgba(52, 211, 153, 0.4);
+  }
+
+  .nav-pill {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'Fira Code', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(2, 6, 3, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+  }
+  .nav-pill a, .nav-pill span { color: var(--text); text-decoration: none; padding: 2px 4px; }
+  .nav-pill a:hover { color: var(--neon); }
+  .nav-pill .idx { color: var(--neon); font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="rain" aria-hidden="true"></canvas>
+
+  <main class="wrap">
+    <section class="panel hero-panel">
+      <div>
+        <div class="prompt"><span>root@rorcun.com:~$</span> whoami</div>
+        <h1>Ruşen Orçun Koçer</h1>
+        <p class="role">Bilgisayar Mühendisi · Açık Kaynak Geliştirici</p>
+      </div>
+      <a class="gh-btn" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">github.com/rusenorcun ↗</a>
+    </section>
+
+    <section class="grid" aria-label="Açık Kaynak Projeler">
+      <a class="panel proj" href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">
+        <div class="proj-top">
+          <span>[0x01] // AÇIK KAYNAK</span>
+          <span>ACTIVE</span>
+        </div>
+        <h2>Solovix</h2>
+        <p>Açık kaynak GitHub projesi · Detaylar ve kaynak kod</p>
+        <div class="proj-link">→ ./github/rusenorcun</div>
+      </a>
+
+      <a class="panel proj" href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer">
+        <div class="proj-top">
+          <span>[0x02] // SAF C · 8000 HZ</span>
+          <span>WIN32 API</span>
+        </div>
+        <h2>PollingRate Test</h2>
+        <p>Saf C, sıfır bağımlılık, Windows Raw Input API ile 8000 Hz'e kadar fare &amp; klavye polling rate ölçüm aracı</p>
+        <div class="proj-link">→ ./PollingRateTest</div>
+      </a>
+    </section>
+  </main>
+
+  <nav class="nav-pill" aria-label="Tasarım navigasyonu">
+    <a href="25.html" title="Önceki tasarım">←</a>
+    <span class="idx">#26</span>
+    <a href="../index.html">Galeri</a>
+    <a href="27.html" title="Sonraki tasarım">→</a>
+  </nav>
+
+  <script>
+    const canvas = document.getElementById('rain');
+    const ctx = canvas.getContext('2d');
+    const glyphs = 'アイウエオカキクケコサシスセソ01011001ABCDEF'.split('');
+    const fontSize = 15;
+    let columns = 0;
+    let drops = [];
+
+    function setup() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array.from({ length: columns }, () => Math.random() * -40);
+    }
+
+    function render() {
+      ctx.fillStyle = 'rgba(2, 6, 3, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.font = `${fontSize}px "Fira Code", monospace`;
+      for (let i = 0; i < drops.length; i++) {
+        const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+        ctx.fillStyle = Math.random() > 0.94 ? '#A7F3D0' : '#10B981';
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i] += 0.55;
+      }
+      requestAnimationFrame(render);
+    }
+    setup();
+    window.addEventListener('resize', setup);
+    render();
+  </script>
+</body>
+</html>

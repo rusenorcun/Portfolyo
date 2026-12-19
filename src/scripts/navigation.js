@@ -53,7 +53,7 @@ function cubicBezier(x1, y1, x2, y2) {
 
 const customEasing = cubicBezier(0.22, 1.0, 0.36, 1.0);
 
-export const SECTION_IDS = ['hero', 'about', 'skills', 'projects', 'contact'];
+export const SECTION_IDS = ['hero', 'projects', 'contact'];
 let currentIndex = 0;
 let isAnimating = false;
 let scrollAnimFrameId = null;
@@ -156,9 +156,17 @@ export function updateNavIndicator(index) {
   const nav = document.getElementById('sticky-nav');
   const indicator = document.getElementById('nav-indicator');
   const items = document.querySelectorAll('.nav-item');
-  if (!nav || !indicator || !items[index]) return;
+  // Map compact SECTION_IDS indices (['hero','projects','contact']) onto the 5 visual nav icons:
+  // 0: hero, 1: projects (desk 1), 2: skills (desk 2), 3: about (desk 3), 4: contact
+  let visualIndex = index;
+  if (items.length === 5 && SECTION_IDS.length === 3) {
+    if (index === 0) visualIndex = 0;
+    else if (index === 1) visualIndex = (window.__win11Desktop && window.__win11Desktop.getActiveDesk) ? window.__win11Desktop.getActiveDesk() : 1;
+    else if (index === 2) visualIndex = 4;
+  }
+  if (!nav || !indicator || !items[visualIndex]) return;
 
-  const targetItem = items[index];
+  const targetItem = items[visualIndex];
   const isMobile = window.innerWidth <= 768;
 
   if (isMobile) {
@@ -170,7 +178,7 @@ export function updateNavIndicator(index) {
   }
 
   items.forEach((item, i) => {
-    if (i === index) {
+    if (i === visualIndex) {
       item.classList.add('active');
     } else {
       item.classList.remove('active');
@@ -486,6 +494,16 @@ export function initNavigation() {
       return;
     }
 
+    // If mouse is over the interactive Win11 laptop screen, keep scrolling inside the laptop ONLY
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('#win11-screen')) {
+      return;
+    }
+
+    // Also allow fullscreen Win11 desktop to own scrolling completely
+    if (document.body.classList.contains('win11-fullscreen-active')) {
+      return;
+    }
+
     // Allow natural wheel scrolling inside textarea or scrollable inputs
     if (e.target && typeof e.target.closest === 'function') {
       const scrollableField = e.target.closest('textarea, input, select');
@@ -494,13 +512,13 @@ export function initNavigation() {
       }
     }
 
-    // Safety guard: if current section is taller than viewport (e.g. low-height screen or zoom),
-    // let user scroll inside the section before transitioning
+    // Keep single-flick section jumping reliable across all 5 sections.
+    // Only allow internal scroll if a section is significantly taller (>180px) than the viewport.
     const currentEl = document.getElementById(SECTION_IDS[currentIndex]);
     const scrollY = window.pageYOffset || document.documentElement.scrollTop;
     const vh = window.innerHeight;
 
-    if (!isAnimating && currentEl && currentEl.offsetHeight > vh + 24) {
+    if (!isAnimating && currentEl && currentEl.offsetHeight > vh + 180) {
       const elTop = getElementDocumentTop(currentEl);
       const elBottom = elTop + currentEl.offsetHeight;
 
@@ -521,13 +539,31 @@ export function initNavigation() {
     if (now - lastWheelTime < WHEEL_DEBOUNCE) return;
 
     if (e.deltaY > 0) {
-      // Scroll Down -> Next Section
+      // Scroll Down -> Walk through Win11 virtual desktops: 1 (Projelerim) -> 2 (Yeteneklerim) -> 3 (Hakkımda)
+      if (SECTION_IDS[currentIndex] === 'projects' && window.__win11Desktop) {
+        const curDesk = window.__win11Desktop.getActiveDesk();
+        if (curDesk < 3) {
+          lastWheelTime = now;
+          window.__win11Desktop.switchDesk(curDesk + 1);
+          updateNavIndicator(1); // Automatically maps to active desktop icon (2=Yeteneklerim, 3=Hakkımda)
+          return;
+        }
+      }
       if (currentIndex < SECTION_IDS.length - 1) {
         lastWheelTime = now;
         goToSection(currentIndex + 1);
       }
     } else if (e.deltaY < 0) {
-      // Scroll Up -> Previous Section
+      // Scroll Up -> Walk back through Win11 virtual desktops: 3 -> 2 -> 1 -> #hero
+      if (SECTION_IDS[currentIndex] === 'projects' && window.__win11Desktop) {
+        const curDesk = window.__win11Desktop.getActiveDesk();
+        if (curDesk > 1) {
+          lastWheelTime = now;
+          window.__win11Desktop.switchDesk(curDesk - 1);
+          updateNavIndicator(1);
+          return;
+        }
+      }
       if (currentIndex > 0) {
         lastWheelTime = now;
         goToSection(currentIndex - 1);
