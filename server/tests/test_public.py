@@ -35,6 +35,17 @@ def test_csp_frame_src_allows_only_listed_project_sites(site_client):
     ]
 
 
+def test_index_304_not_modified_still_sends_csp_and_no_cache(site_client):
+    first = site_client.get("/")
+    assert first.status_code == 200
+    etag = first.headers["etag"]
+
+    revalidated = site_client.get("/", headers={"If-None-Match": etag})
+    assert revalidated.status_code == 304
+    assert revalidated.headers["content-security-policy"] == first.headers["content-security-policy"]
+    assert revalidated.headers["cache-control"] == "no-cache"
+
+
 def test_unhandled_exception_returns_500_without_leak(settings, monkeypatch):
     from fastapi.testclient import TestClient
     from app import public

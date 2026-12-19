@@ -172,7 +172,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if path.startswith("/assets/") and response.status_code == 200:
             # Vite dosya adlarına içerik özeti koyar; sonsuza dek önbelleklenebilir.
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-        elif response.headers.get("content-type", "").startswith("text/html"):
+        elif (
+            response.headers.get("content-type", "").startswith("text/html")
+            # 304 Not Modified yanıtları Content-Type taşımaz; CSP ve Cache-Control
+            # yine de gönderilmezse tarayıcı önbellekteki eski CSP başlığını korur.
+            or (response.status_code == 304 and (path.endswith("/") or path.endswith(".html")))
+        ):
             response.headers["Content-Security-Policy"] = SITE_CSP
             response.headers.setdefault("Cache-Control", "no-cache")
         if path.startswith("/api/"):
