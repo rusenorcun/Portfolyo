@@ -751,10 +751,10 @@ export function initWin11Desktop() {
     });
   }
 
-  // Intercept sidebar / Start Menu clicks to #skills, #about, or #projects so they land on the right virtual desktop!
+  // Intercept non-nav Start Menu / in-page links to #skills, #about, or #projects so they land on the right virtual desktop!
   document.addEventListener('click', (e) => {
     const link = e.target.closest && e.target.closest('a[href="#skills"], a[href="#about"], a[href="#projects"]');
-    if (!link) return;
+    if (!link || link.classList.contains('nav-link')) return;
     const href = link.getAttribute('href');
     if (href === '#skills') {
       e.preventDefault();
@@ -867,10 +867,16 @@ export function initWin11Desktop() {
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting && !hasAutoOpened) {
-          hasAutoOpened = true;
-          playOpenSequence(true);
-          io.unobserve(stage);
+        if (entry.isIntersecting) {
+          if (!lidIsOpen) {
+            hasAutoOpened = true;
+            playOpenSequence(true);
+          }
+        } else {
+          closePopovers();
+          if (lidIsOpen) {
+            closeLid();
+          }
         }
       });
     }, { threshold: 0.25 });

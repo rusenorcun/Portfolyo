@@ -432,17 +432,42 @@ export function initNavigation() {
     updateStackingEffect();
   });
 
-  // 2. Click Navigation on Navbar Items
-  navItems.forEach((item, index) => {
+  // 2. Click Navigation on Navbar Items (mapped by data-target so all 5 icons work with 3 sections + 3 Win11 desktops)
+  navItems.forEach((item) => {
     item.addEventListener('click', (e) => {
       e.preventDefault();
-      goToSection(index);
+      const target = item.getAttribute('data-target');
+      if (target === 'hero') {
+        goToSection(0);
+      } else if (target === 'projects') {
+        if (window.__win11Desktop) window.__win11Desktop.switchDesk(1);
+        goToSection(1);
+        updateNavIndicator(1);
+      } else if (target === 'skills') {
+        if (window.__win11Desktop) window.__win11Desktop.switchDesk(2);
+        goToSection(1);
+        updateNavIndicator(1);
+      } else if (target === 'about') {
+        if (window.__win11Desktop) window.__win11Desktop.switchDesk(3);
+        goToSection(1);
+        updateNavIndicator(1);
+      } else if (target === 'contact') {
+        goToSection(2);
+      }
     });
     const link = item.querySelector('a');
     if (link) {
       link.addEventListener('click', (e) => {
         e.preventDefault();
       });
+    }
+  });
+
+  // Always keep sticky nav indicator synced when Win11 virtual desktop switches
+  // (via Task View, Start Menu Settings, scroll, or nav click)
+  document.addEventListener('win11DeskChanged', () => {
+    if (SECTION_IDS[currentIndex] === 'projects') {
+      updateNavIndicator(1);
     }
   });
 
