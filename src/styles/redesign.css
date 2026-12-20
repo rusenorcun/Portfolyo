@@ -3129,11 +3129,105 @@ body.win11-fullscreen-active .sticky-nav {
 .wset-spec-key { opacity: 0.68; }
 .wset-spec-val { font-weight: 600; text-align: right; }
 
-@media (max-width: 720px) {
+/* --------------------------------------------------------------------------
+   MOBILE VIEW — Vertical Windows 11 Tablet (No Laptop Base / No Lid Hinge)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .laptop-toolbar {
+    display: none;
+  }
+
+  .laptop-stage {
+    perspective: none;
+    max-width: 460px;
+  }
+
+  .laptop-assembly,
+  .laptop-lid,
+  .laptop-stage.is-closed .laptop-lid,
+  .laptop-stage.is-open .laptop-lid {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .laptop-base,
+  .laptop-lid-back,
+  .laptop-lid-edge {
+    display: none !important;
+  }
+
+  /* Sleek portrait tablet bezel (Silver in Dark mode, Ponder Blue in Light mode) */
+  .laptop-bezel {
+    border-radius: 26px;
+    padding: 16px 10px 12px;
+  }
+
+  .laptop-camera {
+    top: 6px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .win11-screen {
+    height: min(620px, calc(100svh - 190px));
+    min-height: 460px;
+    border-radius: 16px;
+  }
+
+  /* Compact tablet boot screen & taskbar so every icon fits cleanly on narrow phones */
+  .win11-taskbar {
+    padding: 0 6px;
+  }
+
+  .win11-tb-spacer {
+    display: none;
+  }
+
+  .win11-tb-center {
+    position: static;
+    transform: none;
+    gap: 2px;
+  }
+
+  .win11-tb-btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .win11-search-input {
+    width: 76px;
+    padding: 0 6px 0 20px;
+    font-size: 0.62rem;
+  }
+
+  .win11-search-icon {
+    left: 6px;
+    font-size: 0.6rem;
+  }
+
+  .win11-tray-wrap {
+    gap: 2px;
+  }
+
+  .win11-tray {
+    padding: 2px 4px;
+    font-size: 0.56rem;
+  }
+
+  #win11-date {
+    display: none;
+  }
+
+  .win11-shortcut {
+    width: 74px;
+    height: 76px;
+  }
+
   .wset-body { grid-template-columns: 1fr; }
   .wset-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   .wset-profile { display: none; }
 }
+
 
 [data-theme="light"] .tv-mini-win {
   background: rgba(255, 255, 255, 0.9);
