@@ -376,6 +376,7 @@ export function goToSection(targetIndex) {
   // Persist active section in session storage and keep address bar clean
   saveActiveSection(SECTION_IDS[currentIndex]);
   cleanUrlHash();
+  document.dispatchEvent(new CustomEvent('sectionChanged', { detail: { id: SECTION_IDS[currentIndex] } }));
 
   const targetEl = document.getElementById(SECTION_IDS[currentIndex]);
   if (!targetEl) {
@@ -415,6 +416,7 @@ export function initNavigation() {
     updateStackingEffect();
     saveActiveSection(SECTION_IDS[currentIndex]);
     cleanUrlHash();
+    document.dispatchEvent(new CustomEvent('sectionChanged', { detail: { id: SECTION_IDS[currentIndex] } }));
   }
 
   syncToCurrentSection(true);

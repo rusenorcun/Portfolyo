@@ -864,19 +864,29 @@ export function initWin11Desktop() {
 
   updateLidToggleLabel();
 
+  // React deterministically to sectionChanged (works even with 3D scroll-stacking overlap!)
+  // so the lid smoothly closes when leaving to #hero OR #contact and re-opens on return.
+  document.addEventListener('sectionChanged', (e) => {
+    const id = e.detail?.id;
+    if (id === 'projects') {
+      if (!lidIsOpen) {
+        hasAutoOpened = true;
+        playOpenSequence(true);
+      }
+    } else {
+      closePopovers();
+      if (lidIsOpen) {
+        closeLid();
+      }
+    }
+  });
+
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          if (!lidIsOpen) {
-            hasAutoOpened = true;
-            playOpenSequence(true);
-          }
-        } else {
-          closePopovers();
-          if (lidIsOpen) {
-            closeLid();
-          }
+        if (entry.isIntersecting && !hasAutoOpened) {
+          hasAutoOpened = true;
+          playOpenSequence(true);
         }
       });
     }, { threshold: 0.25 });
