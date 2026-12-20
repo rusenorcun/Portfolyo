@@ -1030,12 +1030,13 @@ body.win11-fullscreen-active .sticky-nav {
   display: none;
 }
 
-/* Windows 11 Screen & Bloom Wallpaper */
+/* Windows 11 Screen & Bloom Wallpaper — True 16:9 Aspect Ratio on Desktop */
 .win11-screen {
   position: relative;
   width: 100%;
-  height: min(600px, calc(100vh - 235px));
-  min-height: 440px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 360px;
   border-radius: 10px;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -3170,6 +3171,7 @@ body.win11-fullscreen-active .sticky-nav {
   }
 
   .win11-screen {
+    aspect-ratio: auto;
     height: min(620px, calc(100svh - 190px));
     min-height: 460px;
     border-radius: 16px;
