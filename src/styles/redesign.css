@@ -2721,10 +2721,11 @@ body.win11-fullscreen-active .sticky-nav {
 }
 
 #projects-dynamic-subtitle {
-  min-height: 2.1em;
+  min-height: 3.1em;
   line-height: 1.5;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
 /* Blur desktop background when Win + Tab Task View is open */
@@ -3226,6 +3227,94 @@ body.win11-fullscreen-active .sticky-nav {
   .wset-body { grid-template-columns: 1fr; }
   .wset-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   .wset-profile { display: none; }
+
+  /* Mobile Start Menu — fit strictly inside the vertical tablet screen */
+  .win11-start-menu {
+    bottom: 42px;
+    width: calc(100% - 14px);
+    max-height: calc(100% - 54px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    grid-template-columns: 1fr;
+  }
+
+  .sm-main {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .sm-pinned-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .sm-pin-btn {
+    padding: 5px 2px;
+    font-size: 0.63rem;
+    gap: 3px;
+  }
+
+  .sm-rec-link {
+    padding: 5px 6px;
+    font-size: 0.66rem;
+  }
+
+  .sm-side {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .sm-side .sm-sec-title {
+    width: 100%;
+    margin-bottom: 2px;
+    padding: 0 4px !important;
+  }
+
+  .sm-nav-link {
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+
+  #sm-settings-btn {
+    width: auto !important;
+    margin-top: 0 !important;
+  }
+
+  /* Mobile Task View & Notifications proportional sizing */
+  .win11-taskview-bar {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+
+  .tv-desk-card {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .tv-thumb {
+    width: 96px;
+    height: 58px;
+  }
+
+  .tv-desk-name {
+    font-size: 0.6rem;
+    text-align: center;
+  }
+
+  .win11-notif-panel {
+    width: calc(100% - 16px);
+    right: 8px;
+    bottom: 42px;
+  }
+
+  #projects-dynamic-subtitle {
+    min-height: 3.3em;
+  }
 }
 
 
