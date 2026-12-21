@@ -578,7 +578,11 @@ export function initNavigation() {
       }
       if (currentIndex < SECTION_IDS.length - 1) {
         lastWheelTime = now;
-        goToSection(currentIndex + 1);
+        const nextIdx = currentIndex + 1;
+        if (nextIdx === 1 && window.__win11Desktop) {
+          window.__win11Desktop.switchDesk(1);
+        }
+        goToSection(nextIdx);
       }
     } else if (e.deltaY < 0) {
       // Scroll Up -> Walk back through Win11 virtual desktops: 3 -> 2 -> 1 -> #hero
@@ -593,7 +597,11 @@ export function initNavigation() {
       }
       if (currentIndex > 0) {
         lastWheelTime = now;
-        goToSection(currentIndex - 1);
+        const prevIdx = currentIndex - 1;
+        if (prevIdx === 1 && window.__win11Desktop) {
+          window.__win11Desktop.switchDesk(3);
+        }
+        goToSection(prevIdx);
       }
     }
   }, { passive: false });
@@ -611,13 +619,37 @@ export function initNavigation() {
 
     if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
       e.preventDefault();
+      if (SECTION_IDS[currentIndex] === 'projects' && window.__win11Desktop) {
+        const curDesk = window.__win11Desktop.getActiveDesk();
+        if (curDesk < 3) {
+          window.__win11Desktop.switchDesk(curDesk + 1);
+          updateNavIndicator(1);
+          return;
+        }
+      }
       if (currentIndex < SECTION_IDS.length - 1) {
-        goToSection(currentIndex + 1);
+        const nextIdx = currentIndex + 1;
+        if (nextIdx === 1 && window.__win11Desktop) {
+          window.__win11Desktop.switchDesk(1);
+        }
+        goToSection(nextIdx);
       }
     } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
       e.preventDefault();
+      if (SECTION_IDS[currentIndex] === 'projects' && window.__win11Desktop) {
+        const curDesk = window.__win11Desktop.getActiveDesk();
+        if (curDesk > 1) {
+          window.__win11Desktop.switchDesk(curDesk - 1);
+          updateNavIndicator(1);
+          return;
+        }
+      }
       if (currentIndex > 0) {
-        goToSection(currentIndex - 1);
+        const prevIdx = currentIndex - 1;
+        if (prevIdx === 1 && window.__win11Desktop) {
+          window.__win11Desktop.switchDesk(3);
+        }
+        goToSection(prevIdx);
       }
     } else if (e.key === 'Home') {
       e.preventDefault();
@@ -656,9 +688,17 @@ export function initNavigation() {
 
     if (Math.abs(diffY) > 38) {
       if (diffY > 0 && currentIndex < SECTION_IDS.length - 1) {
-        goToSection(currentIndex + 1);
+        const nextIdx = currentIndex + 1;
+        if (nextIdx === 1 && window.__win11Desktop) {
+          window.__win11Desktop.switchDesk(1);
+        }
+        goToSection(nextIdx);
       } else if (diffY < 0 && currentIndex > 0) {
-        goToSection(currentIndex - 1);
+        const prevIdx = currentIndex - 1;
+        if (prevIdx === 1 && window.__win11Desktop) {
+          window.__win11Desktop.switchDesk(3);
+        }
+        goToSection(prevIdx);
       }
     }
   }, { passive: true });
@@ -669,7 +709,12 @@ export function initNavigation() {
       updateStackingEffect();
       const activeIdx = detectCurrentSectionIndex(false);
       if (activeIdx !== currentIndex) {
+        const prevIdx = currentIndex;
         currentIndex = activeIdx;
+        if (currentIndex === 1 && window.__win11Desktop) {
+          if (prevIdx === 2) window.__win11Desktop.switchDesk(3);
+          else if (prevIdx === 0) window.__win11Desktop.switchDesk(1);
+        }
         updateNavIndicator(currentIndex);
         saveActiveSection(SECTION_IDS[currentIndex]);
         cleanUrlHash();

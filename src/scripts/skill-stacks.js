@@ -1,4 +1,5 @@
 import { getLanguage, t } from './i18n.js';
+import { highlightCodeLine } from './win11/syntax-highlight.js';
 
 /*
  * Logos: Simple Icons 13.21 (CC0; Git excluded). Java has no Simple Icons entry
@@ -73,23 +74,48 @@ const SKILLS = [
     filename: "OcrService.java",
     repo: "production-tracker-ocr",
     codeLines: [
+      `package com.isdemir.tracker.service;`,
+      ``,
+      `// Slab görüntüsünü Python OCR mikroservisine ileten istemci katmanı`,
       `@Service`,
       `@RequiredArgsConstructor`,
+      `@Slf4j`,
       `public class OcrService {`,
-      `    private final WebClient pythonClient;`,
+      `    private static final int MAX_RETRIES = 2;`,
+      `    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(18);`,
       ``,
-      `    public OcrApiResponse recognize(MultipartFile file) {`,
+      `    private final WebClient pythonClient;`,
+      `    private final SlabRecordRepository recordRepository;`,
+      ``,
+      `    public OcrApiResponse recognize(MultipartFile file, String lineCode) {`,
+      `        // Boş veya desteklenmeyen dosyaları servise göndermeden önce reddet`,
+      `        if (file == null || file.isEmpty()) {`,
+      `            throw new IllegalArgumentException("Görüntü dosyası boş olamaz");`,
+      `        }`,
+      ``,
       `        MultipartBodyBuilder mb = new MultipartBodyBuilder();`,
       `        mb.part("file", file.getResource())`,
       `          .filename(file.getOriginalFilename());`,
+      `        mb.part("line_code", lineCode);`,
       ``,
-      `        return pythonClient.post()`,
+      `        OcrApiResponse response = pythonClient.post()`,
       `                .uri("/process")`,
       `                .contentType(MediaType.MULTIPART_FORM_DATA)`,
       `                .body(BodyInserters.fromMultipartData(mb.build()))`,
       `                .retrieve()`,
+      `                .onStatus(HttpStatusCode::isError, res ->`,
+      `                    res.createException().map(OcrRemoteException::new))`,
       `                .bodyToMono(OcrApiResponse.class)`,
+      `                .retry(MAX_RETRIES)`,
+      `                .timeout(REQUEST_TIMEOUT)`,
       `                .block();`,
+      ``,
+      `        // Okunan slab numarasını ve güven skorunu MySQL'e kaydet`,
+      `        if (response != null && response.confidence() >= 0.72) {`,
+      `            log.info("Slab okundu: {} ({}%)", response.slabId(), Math.round(response.confidence() * 100));`,
+      `            recordRepository.save(SlabRecord.from(response, lineCode));`,
+      `        }`,
+      `        return response;`,
       `    }`,
       `}`
     ]
@@ -101,24 +127,45 @@ const SKILLS = [
     filename: "BookApiController.java",
     repo: "kitap",
     codeLines: [
+      `package com.kitapla.api.controller;`,
+      ``,
+      `// Kitapla mobil ve web istemcilerinin konuştuğu REST API uçları`,
       `@RestController`,
       `@RequestMapping("/api/v1/books")`,
+      `@RequiredArgsConstructor`,
       `public class BookApiController {`,
       `    private final BookService bookService;`,
       `    private final OpenGraphService openGraphService;`,
+      `    private final DonationRepository donationRepository;`,
       ``,
+      `    // Arama sorgusuna ve kampüs filtresine göre kitap listesi döner`,
       `    @GetMapping`,
-      `    public ResponseEntity<List<BookDto>> searchBooks(@RequestParam(required = false) String q) {`,
-      `        List<Book> books = bookService.search(q);`,
-      `        List<BookDto> dtos = books.stream().map(ApiDtoMapper::toBookDto).toList();`,
+      `    public ResponseEntity<List<BookDto>> searchBooks(`,
+      `            @RequestParam(required = false) String q,`,
+      `            @RequestParam(defaultValue = "20") int limit) {`,
+      `        int safeLimit = Math.min(Math.max(limit, 1), 50);`,
+      `        List<Book> books = bookService.search(q, safeLimit);`,
+      `        List<BookDto> dtos = books.stream()`,
+      `                .map(ApiDtoMapper::toBookDto)`,
+      `                .toList();`,
       `        return ResponseEntity.ok(dtos);`,
       `    }`,
       ``,
+      `    // Verilen satış bağlantısından OpenGraph kapak ve başlık bilgisini çeker`,
       `    @PostMapping("/preview")`,
       `    public ResponseEntity<BookMetadataDto> previewBook(@Valid @RequestBody PreviewBody body) {`,
       `        BookMetadata meta = openGraphService.fetch(body.purchaseLink());`,
       `        boolean found = meta != null && (meta.title() != null || meta.imageUrl() != null);`,
       `        return ResponseEntity.ok(ApiDtoMapper.toBookMetadataDto(meta, found));`,
+      `    }`,
+      ``,
+      `    // Belirli bir kitabın aktif bağış kayıtlarını döndürür`,
+      `    @GetMapping("/{id}/donations")`,
+      `    public ResponseEntity<List<DonationDto>> listDonations(@PathVariable Long id) {`,
+      `        List<DonationDto> items = donationRepository.findActiveByBookId(id).stream()`,
+      `                .map(ApiDtoMapper::toDonationDto)`,
+      `                .toList();`,
+      `        return ResponseEntity.ok(items);`,
       `    }`,
       `}`
     ]
@@ -130,24 +177,46 @@ const SKILLS = [
     filename: "SuffixPredictor.kt",
     repo: "TurkishIME",
     codeLines: [
-      `fun suggest(root: String, pos: String, topK: Int = 25,`,
-      `            prefix: String = ""): List<SuffixSuggestion> {`,
-      `    val realPos  = if (pos in listOf("isim", "fiil", "sifat", "zarf")) pos else "isim"`,
-      `    val forms    = TurkishMorphology.generateForms(root, realPos)`,
-      `    val priority = if (realPos == "fiil") FIIL_PRIORITY else ISIM_PRIORITY`,
+      `package com.turkishime.nlp`,
       ``,
-      `    val seen    = mutableSetOf<String>()`,
-      `    val results = mutableListOf<SuffixSuggestion>()`,
+      `// Sondan eklemeli Türkçe için kök ve tür bazlı ek öneri motoru`,
+      `class SuffixPredictor(private val lm: BigramScorer) {`,
+      `    private val validPos = setOf("isim", "fiil", "sifat", "zarf")`,
       ``,
-      `    for (sid in priority) {`,
-      `        val form = forms[sid] ?: continue`,
-      `        if (form in seen) continue`,
-      `        if (prefix.isNotEmpty() && !form.startsWith(prefix)) continue`,
-      `        seen += form`,
-      `        results += SuffixSuggestion(form, sid, realPos)`,
-      `        if (results.size >= topK) break`,
+      `    fun suggest(`,
+      `        root: String,`,
+      `        pos: String,`,
+      `        topK: Int = 25,`,
+      `        prefix: String = "",`,
+      `        prevWord: String = ""`,
+      `    ): List<SuffixSuggestion> {`,
+      `        val realPos  = if (pos in validPos) pos else "isim"`,
+      `        val forms    = TurkishMorphology.generateForms(root, realPos)`,
+      `        val priority = if (realPos == "fiil") FIIL_PRIORITY else ISIM_PRIORITY`,
+      ``,
+      `        val seen    = mutableSetOf<String>()`,
+      `        val results = mutableListOf<SuffixSuggestion>()`,
+      ``,
+      `        // Önce en sık kullanılan ek dizilerini gez ve önek filtresi uygula`,
+      `        for (sid in priority) {`,
+      `            val form = forms[sid] ?: continue`,
+      `            if (form in seen) continue`,
+      `            if (prefix.isNotEmpty() && !form.startsWith(prefix)) continue`,
+      ``,
+      `            // Önceki kelime biliniyorsa bağlam skorunu ağırlıklandır`,
+      `            val score = lm.score(prevWord, form) * posWeight(realPos, sid)`,
+      `            seen += form`,
+      `            results += SuffixSuggestion(form, sid, realPos, score)`,
+      `            if (results.size >= topK * 2) break`,
+      `        }`,
+      ``,
+      `        // Skor sırasına göre en güçlü ilk topK öneriyi döndür`,
+      `        return results.sortedByDescending { it.score }.take(topK)`,
       `    }`,
-      `    return results`,
+      ``,
+      `    private fun posWeight(pos: String, suffixId: String): Double {`,
+      `        return if (pos == "fiil" && suffixId.startsWith("ZAMAN_")) 1.25 else 1.0`,
+      `    }`,
       `}`
     ]
   },
@@ -158,24 +227,44 @@ const SKILLS = [
     filename: "ocr/server.py",
     repo: "production-tracker-ocr",
     codeLines: [
+      `# İsdemir üretim hattı YOLOv8s + OCR FastAPI servisi`,
+      `from pathlib import Path`,
+      `import time`,
+      `import uuid`,
+      `from fastapi import Depends, FastAPI, File, HTTPException, UploadFile`,
+      ``,
       `app = FastAPI(title="Slab OCR Service", version="1.0.0")`,
+      `ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}`,
+      `OUTPUT_ROOT = Path("/var/data/ocr_jobs")`,
+      ``,
+      `@app.get("/health")`,
+      `async def health_check():`,
+      `    return {"status": "ok", "model": "yolov8s-slab-v3"}`,
       ``,
       `@app.post("/process")`,
       `async def process_image(`,
       `    file: UploadFile = File(...),`,
+      `    line_code: str = "HOT_STRIP_1",`,
       `    api_key: str = Depends(get_api_key) if API_TOKEN else None,`,
       `):`,
+      `    # Yalnızca desteklenen görsel türlerini kabul et`,
+      `    if file.content_type not in ALLOWED_TYPES:`,
+      `        raise HTTPException(status_code=415, detail="Desteklenmeyen dosya tipi")`,
+      ``,
       `    job_id = f"{int(time.time())}_{uuid.uuid4().hex[:8]}"`,
       `    job_dir = OUTPUT_ROOT / job_id`,
       `    job_dir.mkdir(parents=True, exist_ok=True)`,
       ``,
       `    in_path = job_dir / file.filename`,
+      `    payload = await file.read()`,
       `    with in_path.open("wb") as f:`,
-      `        f.write(await file.read())`,
+      `        f.write(payload)`,
       ``,
-      `    # pipeline çalıştır → job_dir/results.csv + debug görseli`,
+      `    # YOLOv8s tespit + metin okuma hattını çalıştır`,
       `    csv_path, rows = run_single(str(in_path), output_dir=str(job_dir), csv_name="results.csv")`,
-      `    results = csv_to_json(Path(csv_path))`
+      `    results = csv_to_json(Path(csv_path))`,
+      `    best = max(results, key=lambda r: r.get("confidence", 0.0), default={})`,
+      `    return {"job_id": job_id, "line_code": line_code, "count": len(rows), "best": best}`
     ]
   },
   {
@@ -185,18 +274,43 @@ const SKILLS = [
     filename: "V1__init_schema.sql",
     repo: "kitap",
     codeLines: [
-      `-- 4. Bağışlar (donations)`,
+      `-- Kitapla ilişkisel şeması (Flyway V1 migrasyonu)`,
       `CREATE TABLE donations (`,
       `    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,`,
-      `    donor_id BIGINT NOT NULL REFERENCES users(id),`,
+      `    donor_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,`,
       `    book_id BIGINT NOT NULL REFERENCES books(id),`,
       `    description VARCHAR(500),`,
-      `    quantity INTEGER NOT NULL,`,
+      `    quantity INTEGER NOT NULL CHECK (quantity > 0),`,
       `    source VARCHAR(255) NOT NULL DEFAULT 'PURCHASE',`,
       `    target_level VARCHAR(255) NOT NULL DEFAULT 'HEPSI',`,
       `    status VARCHAR(255) NOT NULL DEFAULT 'OPEN',`,
       `    preferred_point_id BIGINT REFERENCES pickup_points(id),`,
       `    preferred_point_note VARCHAR(300),`,
+      `    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,`,
+      `    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP`,
+      `);`,
+      ``,
+      `-- Açık bağışları hızlı listelemek için kısmi indeks`,
+      `CREATE INDEX idx_donations_open_book`,
+      `    ON donations (book_id, created_at DESC)`,
+      `    WHERE status = 'OPEN';`,
+      ``,
+      `-- Kampüs teslim noktaları`,
+      `CREATE TABLE pickup_points (`,
+      `    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,`,
+      `    name VARCHAR(120) NOT NULL,`,
+      `    campus VARCHAR(120) NOT NULL,`,
+      `    city VARCHAR(80) NOT NULL,`,
+      `    active BOOLEAN NOT NULL DEFAULT TRUE`,
+      `);`,
+      ``,
+      `-- Bağış teslim talepleri`,
+      `CREATE TABLE donation_requests (`,
+      `    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,`,
+      `    donation_id BIGINT NOT NULL REFERENCES donations(id) ON DELETE CASCADE,`,
+      `    requester_id BIGINT NOT NULL REFERENCES users(id),`,
+      `    status VARCHAR(40) NOT NULL DEFAULT 'PENDING',`,
+      `    note VARCHAR(300),`,
       `    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP`,
       `);`
     ]
@@ -208,24 +322,41 @@ const SKILLS = [
     filename: "ddl.sql",
     repo: "production-tracker-ocr",
     codeLines: [
+      `-- İsdemir üretim takip veritabanı tabloları`,
       `CREATE TABLE products (`,
       `  product_id   INT PRIMARY KEY AUTO_INCREMENT,`,
+      `  slab_code    VARCHAR(64) NOT NULL,`,
       `  provider     VARCHAR(255),`,
       `  product_type VARCHAR(255),`,
       `  material     VARCHAR(255),`,
+      `  confidence   DECIMAL(5, 2) DEFAULT 0.00,`,
       `  created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,`,
-      `  status       VARCHAR(255)`,
+      `  status       VARCHAR(64) NOT NULL DEFAULT 'PENDING',`,
+      `  UNIQUE KEY uk_products_slab_code (slab_code)`,
       `) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`,
       ``,
-      `-- COLD_COIL (1-1 products)`,
+      `-- Soğuk haddelenmiş rulo detay tablosu (1-1 ilişki)`,
       `CREATE TABLE cold_coil (`,
       `  product_id  INT PRIMARY KEY,`,
       `  yield_str   INT,`,
       `  elongation  INT,`,
-      `  thickness   INT,`,
+      `  thickness   DECIMAL(6, 2),`,
       `  CONSTRAINT fk_cold_coil_product`,
       `    FOREIGN KEY (product_id) REFERENCES products(product_id)`,
       `    ON DELETE CASCADE ON UPDATE CASCADE`,
+      `) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`,
+      ``,
+      `-- Operatör ve rol denetim kayıtları`,
+      `CREATE TABLE audit_logs (`,
+      `  log_id     BIGINT PRIMARY KEY AUTO_INCREMENT,`,
+      `  product_id INT NOT NULL,`,
+      `  actor_name VARCHAR(120) NOT NULL,`,
+      `  actor_role VARCHAR(32) NOT NULL,`,
+      `  action     VARCHAR(80) NOT NULL,`,
+      `  logged_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,`,
+      `  CONSTRAINT fk_audit_product`,
+      `    FOREIGN KEY (product_id) REFERENCES products(product_id)`,
+      `    ON DELETE CASCADE`,
       `) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;`
     ]
   },
@@ -236,25 +367,47 @@ const SKILLS = [
     filename: "docker-compose.yml",
     repo: "kitap",
     codeLines: [
+      `# Kitapla canlı konteyner yığını`,
       `services:`,
       `  postgres:`,
       `    image: postgres:16-alpine`,
       `    container_name: kitapla-db`,
       `    restart: unless-stopped`,
+      `    volumes:`,
+      `      - kitapla_pgdata:/var/lib/postgresql/data`,
+      `    environment:`,
+      `      POSTGRES_DB: \${KITAPLA_DB_NAME:-kitapla}`,
+      `      POSTGRES_USER: \${POSTGRES_USER}`,
+      `      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}`,
       `    healthcheck:`,
-      `      test: ["CMD-SHELL", "pg_isready -U $\${POSTGRES_USER} -d $\${POSTGRES_DB}"]`,
+      `      test: ["CMD-SHELL", "pg_isready -U \${POSTGRES_USER} -d \${POSTGRES_DB}"]`,
+      `      interval: 10s`,
+      `      timeout: 5s`,
+      `      retries: 5`,
       ``,
       `  kitapla:`,
       `    build: ./kitapla`,
       `    container_name: kitapla`,
       `    restart: unless-stopped`,
+      `    # Veritabanı sağlıklı olmadan uygulamayı başlatma`,
       `    depends_on:`,
       `      postgres:`,
       `        condition: service_healthy`,
       `    environment:`,
       `      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/\${KITAPLA_DB_NAME:-kitapla}`,
       `      SPRING_FLYWAY_ENABLED: "true"`,
-      `      SPRING_JPA_HIBERNATE_DDL_AUTO: validate`
+      `      SPRING_JPA_HIBERNATE_DDL_AUTO: validate`,
+      `    ports:`,
+      `      - "127.0.0.1:8080:8080"`,
+      `    networks:`,
+      `      - internal`,
+      ``,
+      `volumes:`,
+      `  kitapla_pgdata:`,
+      ``,
+      `networks:`,
+      `  internal:`,
+      `    driver: bridge`
     ]
   },
   {
@@ -264,25 +417,44 @@ const SKILLS = [
     filename: "Caddyfile",
     repo: null,
     codeLines: [
+      `# Kitapla ters vekil ve otomatik HTTPS yapılandırması`,
       `kitap.rorcun.com {`,
       `  encode zstd gzip`,
       ``,
+      `  # Güvenlik başlıkları`,
+      `  header {`,
+      `    Strict-Transport-Security "max-age=31536000; includeSubDomains"`,
+      `    X-Content-Type-Options "nosniff"`,
+      `    X-Frame-Options "SAMEORIGIN"`,
+      `    Referrer-Policy "strict-origin-when-cross-origin"`,
+      `  }`,
+      ``,
+      `  # Otomatik tarama isteklerini doğrudan 404 ile kes`,
       `  @scanners path /wp-admin* /wp-login* /.env* /.git* /phpmyadmin*`,
       `  handle @scanners {`,
       `    respond 404`,
       `  }`,
       ``,
+      `  # Uygulama konteynerine ters vekil`,
       `  handle {`,
       `    reverse_proxy 127.0.0.1:8080 {`,
       `      header_up X-Real-IP {remote_host}`,
+      `      health_uri /actuator/health`,
+      `      health_interval 30s`,
       `    }`,
       `  }`,
       ``,
+      `  # Bakım / kesinti durumunda statik sayfa göster`,
       `  handle_errors 502 503 504 {`,
       `    rewrite * /index.html`,
       `    file_server {`,
       `      status 503`,
       `    }`,
+      `  }`,
+      ``,
+      `  log {`,
+      `    output file /var/log/caddy/kitap.log`,
+      `    format json`,
       `  }`,
       `}`
     ]
@@ -294,24 +466,47 @@ const SKILLS = [
     filename: "server/chat.py",
     repo: "LocalAgentApi-WebU",
     codeLines: [
-      `payload = {`,
-      `    "model": model_name,`,
-      `    "messages": messages,`,
-      `    "stream": True,`,
-      `    "options": options,`,
-      `    "keep_alive": config.KEEP_ALIVE,`,
-      `}`,
-      `url = f"{config.OLLAMA_HOST}/api/chat"`,
-      `timeout = httpx.Timeout(connect=10.0, read=600.0, write=30.0, pool=10.0)`,
-      `async with httpx.AsyncClient(timeout=timeout) as client:`,
-      `    async with client.stream("POST", url, json=payload) as resp:`,
-      `        async for line in resp.aiter_lines():`,
-      `            line = line.strip()`,
-      `            if not line:`,
-      `                continue`,
-      `            chunk = json.loads(line)`,
-      `            if "error" in chunk:`,
-      `                raise OllamaError(str(chunk["error"]))`
+      `# Yerel GPU üzerinde Ollama SSE akışlı çıkarım istemcisi`,
+      `import json`,
+      `from collections.abc import AsyncIterator`,
+      `import httpx`,
+      ``,
+      `async def stream_chat(`,
+      `    model_name: str,`,
+      `    messages: list[dict],`,
+      `    options: dict | None = None,`,
+      `) -> AsyncIterator[str]:`,
+      `    payload = {`,
+      `        "model": model_name,`,
+      `        "messages": messages,`,
+      `        "stream": True,`,
+      `        "options": options or {"temperature": 0.4},`,
+      `        "keep_alive": config.KEEP_ALIVE,`,
+      `    }`,
+      ``,
+      `    url = f"{config.OLLAMA_HOST}/api/chat"`,
+      `    timeout = httpx.Timeout(connect=10.0, read=600.0, write=30.0, pool=10.0)`,
+      ``,
+      `    # Uzun bağlam yanıtlarında kopma olmaması için streaming oturum aç`,
+      `    async with httpx.AsyncClient(timeout=timeout) as client:`,
+      `        async with client.stream("POST", url, json=payload) as resp:`,
+      `            if resp.status_code >= 400:`,
+      `                body = await resp.aread()`,
+      `                raise OllamaError(f"HTTP {resp.status_code}: {body.decode()}")`,
+      ``,
+      `            async for line in resp.aiter_lines():`,
+      `                raw = line.strip()`,
+      `                if not raw:`,
+      `                    continue`,
+      `                chunk = json.loads(raw)`,
+      `                if "error" in chunk:`,
+      `                    raise OllamaError(str(chunk["error"]))`,
+      ``,
+      `                token = chunk.get("message", {}).get("content", "")`,
+      `                if token:`,
+      `                    yield token`,
+      `                if chunk.get("done"):`,
+      `                    break`
     ]
   }
 ];
@@ -340,59 +535,10 @@ export function renderSkillStacksGrid(containerId, globeInstance) {
       .replace(/>/g, '&gt;');
   }
 
-  // Rich Multi-Color IDE Syntax Colorizer
+  // Shared VS Code Dark+ Syntax Colorizer
   function colorize(text) {
     if (!text) return '';
-
-    // 1. Preserve comments (only when the marker starts a token, so a
-    //    "jdbc:postgresql://..." URL is not mistaken for one)
-    const comments = [];
-    text = text.replace(/((?:^|(?<=\s))(?:\/\/|#|--).*$)/gm, match => {
-      comments.push(match);
-      return `§§COMMENT_${comments.length - 1}§§`;
-    });
-
-    // 2. Preserve strings
-    const strings = [];
-    text = text.replace(/(".*?"|'.*?'|`.*?`)/g, match => {
-      strings.push(match);
-      return `§§STR_${strings.length - 1}§§`;
-    });
-
-    // 3. Escape HTML special characters for the code syntax
-    text = escapeHtml(text);
-
-    // 4. Annotations (@Service, @RestController, etc.)
-    text = text.replace(/(@[A-Za-z0-9_]+)/g, '<span class="syntax-annotation">$1</span>');
-
-    // 5. Keywords
-    text = text.replace(
-      /\b(public|private|protected|final|class|interface|fun|val|var|override|import|package|return|new|if|else|for|while|in|continue|break|async|await|def|with|as|not|raise|boolean|True|False|None|CREATE|TABLE|PRIMARY|KEY|NOT|NULL|DEFAULT|REFERENCES|CONSTRAINT|FOREIGN|ON|DELETE|UPDATE|CASCADE|GENERATED|BY|AS|IDENTITY|WITH|TIME|ZONE|CURRENT_TIMESTAMP|AUTO_INCREMENT|ENGINE|CHARSET|services|image|container_name|restart|healthcheck|test|build|depends_on|condition|environment|encode|handle|respond|reverse_proxy|header_up|handle_errors|rewrite|file_server|status|path)\b/g,
-      '<span class="syntax-keyword">$1</span>'
-    );
-
-    // 6. Types & Classes
-    text = text.replace(
-      /\b(OcrService|WebClient|OcrApiResponse|MultipartFile|MultipartBodyBuilder|MediaType|BodyInserters|BookApiController|BookService|OpenGraphService|ResponseEntity|List|Book|BookDto|BookMetadata|BookMetadataDto|PreviewBody|ApiDtoMapper|String|Int|SuffixSuggestion|TurkishMorphology|FastAPI|UploadFile|File|Depends|Path|OllamaError|BIGINT|INTEGER|INT|VARCHAR|TIMESTAMP)\b/g,
-      '<span class="syntax-type">$1</span>'
-    );
-
-    // 7. Functions / Method calls (identifier followed by '(')
-    text = text.replace(
-      /\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g,
-      '<span class="syntax-func">$1</span>'
-    );
-
-    // 8. Numbers
-    text = text.replace(/\b([0-9]+(?:\.[0-9]+)?)\b/g, '<span class="syntax-num">$1</span>');
-
-    // 9. Restore strings with mint green styling
-    text = text.replace(/§§STR_(\d+)§§/g, (_, idx) => `<span class="syntax-str">${escapeHtml(strings[idx])}</span>`);
-
-    // 10. Restore comments with slate styling
-    text = text.replace(/§§COMMENT_(\d+)§§/g, (_, idx) => `<span class="syntax-comment">${escapeHtml(comments[idx])}</span>`);
-
-    return text;
+    return highlightCodeLine(text);
   }
 
   // Reusable Skill Code Preview Modal

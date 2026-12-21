@@ -5,6 +5,7 @@
 
 import './styles/main.css';
 import './styles/redesign.css';
+import './styles/win11-features.css';
 import { initLanguage, setLanguage, getLanguage, t } from './scripts/i18n.js';
 import { initBackgroundAnimation } from './scripts/background.js';
 import { initNavigation, updateStackingEffect } from './scripts/navigation.js';

@@ -12,6 +12,19 @@
 
 import { Globe3D } from './globe-3d.js';
 import { SKILLS_CONFIG, SKILL_CATEGORIES } from './skill-stacks.js';
+import { deleteCookie } from './win11/cookies.js';
+import { initSoundControls, playClick, playNotif } from './win11/sounds.js';
+import { initWallpaper, renderPersonalizationTab, bindPersonalizationTab } from './win11/wallpapers.js';
+import { initStickyNotes } from './win11/sticky-note.js';
+import { attachWindowDragAndSnap, attachWindowResize, toggleMaximizeWindow } from './win11/window-snap.js';
+import { initContextMenu } from './win11/context-menu.js';
+import { createTaskManagerItem, mountTaskManagerApp } from './win11/task-manager.js';
+import { createTerminalItem, mountTerminalApp } from './win11/terminal.js';
+import { initQuickSettings } from './win11/quick-settings.js';
+import { initPowerControls } from './win11/power-lid.js';
+import { createRecycleBinItem, mountRecycleBinApp, RECYCLE_BIN_SVG } from './win11/recycle-bin.js';
+import { createThisPcItem, mountFileExplorerApp } from './win11/file-explorer.js';
+import { highlightCodeLine } from './win11/syntax-highlight.js';
 
 const REPOS = [
   {
@@ -86,7 +99,7 @@ const REPOS = [
   },
   {
     id: 'browser',
-    title: 'Tarayıcı (Edge)',
+    title: 'Tarayıcı',
     short: 'Tarayıcı',
     icon: '🌐',
     bg: 'linear-gradient(135deg, #0284C7, #10B981)',
@@ -116,7 +129,7 @@ const REPOS = [
     bg: 'linear-gradient(135deg, #D97706, #FBBF24)',
     lang: 'Java / Py',
     type: 'web-tab',
-    tabLabel: 'OCR Tracker (GitHub)',
+    tabLabel: 'OCR Tracker',
     isGithubPage: true,
     github: 'https://github.com/rusenorcun/production-tracker-ocr',
     live: 'https://github.com/rusenorcun/production-tracker-ocr',
@@ -135,7 +148,7 @@ const REPOS = [
     bg: 'linear-gradient(135deg, #7C3AED, #6366F1)',
     lang: 'Java',
     type: 'web-tab',
-    tabLabel: 'Kitap Satış (GitHub)',
+    tabLabel: 'Kitap Satış',
     isGithubPage: true,
     github: 'https://github.com/rusenorcun/kitap_satis_sitesi',
     live: 'https://github.com/rusenorcun/kitap_satis_sitesi',
@@ -166,6 +179,10 @@ export function initWin11Desktop() {
   const startMenu = document.getElementById('win11-start-menu');
   const explorerBtn = document.getElementById('win11-explorer-btn');
   const vscodeBtn = document.getElementById('win11-vscode-btn');
+  const terminalBtn = document.getElementById('win11-terminal-btn');
+  const smTerminalBtn = document.getElementById('sm-terminal-btn');
+  const smTaskmgrBtn = document.getElementById('sm-taskmgr-btn');
+  const trayTaskmgrBtn = document.getElementById('win11-tray-taskmgr');
   const tbApps = document.getElementById('win11-tb-apps');
   const searchInput = document.getElementById('win11-search-input');
   const searchResults = document.getElementById('win11-search-results');
@@ -199,7 +216,7 @@ export function initWin11Desktop() {
       desk1Title: 'Projelerim',
       desk1Sub: 'Etkileşimli alan içerisinde geliştirmiş olduğum bazı projeler.',
       desk2Title: 'Yeteneklerim',
-      desk2Sub: 'İlgili olduğum ve aktif olarak kullandığı teknolojiler ve yeteneklerim.',
+      desk2Sub: 'İlgili olduğum ve aktif olarak kullandığım teknolojiler ve yeteneklerim.',
       desk3Title: 'Hakkımda',
       desk3Sub: 'Eğitim, girişimcilik, staj deneyimi ve kişisel bilgilerim.',
       smProjects: 'Projeler',
@@ -210,10 +227,10 @@ export function initWin11Desktop() {
       notifTitle: 'Bildirimler',
       notifClear: 'Tümünü temizle',
       notifEmpty: 'Yeni bildirim yok',
-      skillsTitle: '🧠 Yeteneklerim & Teknoloji Yığını',
+      skillsTitle: '🧠 Yeteneklerim',
       skillsHint: 'Kodu incelemek için dokun',
       settingsTitle: '⚙️ Ayarlar — Hakkımda',
-      settingsNav: ['💻 Genel Bakış', '🎓 Eğitim', '🚀 Girişimcilik', '🏭 Staj Deneyimi'],
+      settingsNav: ['💻 Genel Bakış', '🎓 Eğitim', '🚀 Girişimcilik', '🏭 Staj Deneyimi', '🎨 Kişiselleştirme'],
       cvPreview: 'CV Önizle',
       cvDl: 'CV İndir ↓',
       cvTr: 'TR CV İndir ↓',
@@ -237,10 +254,10 @@ export function initWin11Desktop() {
       notifTitle: 'Notifications',
       notifClear: 'Clear all',
       notifEmpty: 'No new notifications',
-      skillsTitle: '🧠 Skills & Tech Stack',
+      skillsTitle: '🧠 Skills',
       skillsHint: 'Tap to inspect code',
       settingsTitle: '⚙️ Settings — About',
-      settingsNav: ['💻 Overview', '🎓 Education', '🚀 Entrepreneurship', '🏭 Internship'],
+      settingsNav: ['💻 Overview', '🎓 Education', '🚀 Entrepreneurship', '🏭 Internship', '🎨 Personalization'],
       cvPreview: 'Preview CV',
       cvDl: 'Download CV ↓',
       cvTr: 'Download TR CV ↓',
@@ -250,13 +267,52 @@ export function initWin11Desktop() {
 
   const wtr = () => I18N_WIN[curLang()];
 
+  const NOTIFS_I18N = {
+    tr: [
+      { app: 'Solovix', time: 'Az önce', dot: 'ok', text: 'Gateway 127.0.0.1:11111 üzerinde çalışıyor. VRAM: 5 / 16 GB.' },
+      { app: 'PollingRateTest', time: '4 dk önce', dot: 'info', text: 'Raw Input motoru hazır. Fare sekmesinden canlı Hz ölçümü başlatılabilir.' },
+      { app: 'LocalAgent', time: '18 dk önce', dot: 'ok', text: 'Ollama yerel çıkarım hattı çevrimiçi · OpenAI uyumlu /v1 uçları aktif.' },
+      { app: 'Kitapla', time: '1 sa önce', dot: 'warn', text: 'Web ve Android REST API (/api/v1) servisleri senkronize durumda.' },
+      { app: 'Tailscale', time: '2 sa önce', dot: 'ok', text: 'Özel ağ bağlantısı kuruldu. Ubuntu ev sunucusu erişilebilir.' }
+    ],
+    en: [
+      { app: 'Solovix', time: 'Just now', dot: 'ok', text: 'Gateway running on 127.0.0.1:11111. VRAM: 5 / 16 GB.' },
+      { app: 'PollingRateTest', time: '4m ago', dot: 'info', text: 'Raw Input engine ready. Live Hz measurement can start in Mouse tab.' },
+      { app: 'LocalAgent', time: '18m ago', dot: 'ok', text: 'Ollama local inference pipeline online · OpenAI-compatible /v1 active.' },
+      { app: 'Kitapla', time: '1h ago', dot: 'warn', text: 'Web and Android REST API (/api/v1) services are synchronized.' },
+      { app: 'Tailscale', time: '2h ago', dot: 'ok', text: 'Private mesh connected. Ubuntu home server is reachable.' }
+    ]
+  };
+
+  let notifsCleared = false;
+
+  function renderNotifications() {
+    if (!notifList) return;
+    if (notifsCleared) {
+      notifList.innerHTML = `<div style="text-align:center;padding:36px 12px;font-size:.72rem;opacity:.65;">${wtr().notifEmpty}</div>`;
+      return;
+    }
+    const items = NOTIFS_I18N[curLang()];
+    notifList.innerHTML = items.map(n => `
+      <div class="np-item">
+        <div class="np-item-top"><span><strong>${n.app}</strong> · ${n.time}</span><span class="np-dot ${n.dot}"></span></div>
+        <p>${n.text}</p>
+      </div>
+    `).join('');
+  }
+
   let activeDesk = 1;
   let skillsGlobe = null;
   let skillsInitialized = false;
   let aboutInitialized = false;
   let aboutRenderFn = null;
+  let aboutSetTabFn = null;
   let cvFolderRenderFn = null;
   let vscodeCtrl = null;
+  let stickyCtrl = null;
+  let ctxMenuCtrl = null;
+  let powerCtrl = null;
+  let userSlept = false;
 
   function applyWindowLanguage() {
     const t = wtr();
@@ -280,6 +336,21 @@ export function initWin11Desktop() {
     const smLinks = startMenu ? startMenu.querySelectorAll('a.sm-nav-link') : [];
     smLinks.forEach((a, i) => { if (t.smNav[i]) a.textContent = t.smNav[i]; });
     if (settingsBtn) settingsBtn.textContent = t.smSettings;
+    const smTermLbl = document.getElementById('sm-terminal-lbl');
+    if (smTermLbl) smTermLbl.textContent = 'Terminal';
+    const smTmLbl = document.getElementById('sm-taskmgr-lbl');
+    if (smTmLbl) smTmLbl.textContent = curLang() === 'en' ? 'Task Mgr' : 'Görev Yön.';
+
+    // System desktop icon labels (Bu Bilgisayar & Geri Dönüşüm)
+    const isEnLang = curLang() === 'en';
+    const pcSpan = iconsEl ? iconsEl.querySelector('[data-open-id="this-pc"] span') : null;
+    if (pcSpan) pcSpan.textContent = isEnLang ? 'This PC' : 'Bu Bilgisayar';
+    const pcBtn = iconsEl ? iconsEl.querySelector('[data-open-id="this-pc"]') : null;
+    if (pcBtn) pcBtn.title = isEnLang ? 'This PC' : 'Bu Bilgisayar';
+    const rbSpan = iconsEl ? iconsEl.querySelector('[data-open-id="recycle-bin"] span') : null;
+    if (rbSpan) rbSpan.textContent = isEnLang ? 'Recycle Bin' : 'Geri Dönüşüm';
+    const rbBtn = iconsEl ? iconsEl.querySelector('[data-open-id="recycle-bin"]') : null;
+    if (rbBtn) rbBtn.title = isEnLang ? 'Recycle Bin' : 'Geri Dönüşüm';
 
     // Task View labels
     if (taskviewBar) {
@@ -294,7 +365,30 @@ export function initWin11Desktop() {
       const h = notifPanel.querySelector('.np-head strong');
       if (h) h.textContent = t.notifTitle;
       if (notifClear) notifClear.textContent = t.notifClear;
+      notifPanel.setAttribute('aria-label', t.notifTitle);
     }
+    renderNotifications();
+
+    // Taskbar & Tray localized tooltips / aria-labels
+    const isEn = lang === 'en';
+    const setTip = (el, text, aria = text) => {
+      if (!el) return;
+      el.title = text;
+      el.setAttribute('aria-label', aria);
+    };
+    setTip(startBtn, isEn ? 'Start' : 'Başlat', isEn ? 'Start Menu' : 'Başlat Menüsü');
+    if (searchInput) searchInput.setAttribute('aria-label', isEn ? 'Search' : 'Ara');
+    setTip(taskviewBtn, isEn ? 'Task View' : 'Görev Görünümü', isEn ? 'Switch Virtual Desktops' : 'Masaüstlerini Değiştir');
+    setTip(explorerBtn, isEn ? 'File Explorer — CV Folder' : 'Dosya Gezgini — CV Klasörü', isEn ? 'Open CV Folder' : 'CV Klasörünü Aç');
+    setTip(vscodeBtn, 'Visual Studio Code — README.md', isEn ? 'Open VS Code' : 'VS Code Aç');
+    setTip(terminalBtn, 'Windows Terminal', 'Windows Terminal');
+    setTip(trayToggle, isEn ? 'Show hidden icons' : 'Gizli simgeleri göster');
+    setTip(clockBtn, t.notifTitle, isEn ? 'Open Notifications Panel' : 'Bildirim Panelini Aç');
+    setTip(traySolovixBtn, isEn ? 'Solovix — Gateway Active' : 'Solovix — Gateway Aktif', isEn ? 'Open Solovix' : 'Solovix Aç');
+    setTip(trayPacmanBtn, 'Pac-Man', isEn ? 'Open Pac-Man Game' : 'Pac-Man Oyununu Aç');
+    setTip(trayTaskmgrBtn, isEn ? 'Task Manager' : 'Görev Yöneticisi', isEn ? 'Task Manager' : 'Görev Yöneticisi');
+    if (smTerminalBtn) smTerminalBtn.title = 'Windows Terminal';
+    if (smTaskmgrBtn) smTaskmgrBtn.title = isEn ? 'Task Manager' : 'Görev Yöneticisi';
 
     // Desktop 2 (Skills) labels & categories
     if (skillsHost && skillsInitialized) {
@@ -450,28 +544,12 @@ export function initWin11Desktop() {
 
     function renderAbout() {
       const lang = curLang();
-      const cur = TABS_I18N[lang][activeKey];
       const t = wtr();
-      aboutHost.innerHTML = `
-        <div class="wsk-titlebar">
-          <span>${t.settingsTitle}</span>
-          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="win11-tb-link">GitHub ↗</a>
-        </div>
-        <div class="wset-body">
-          <aside class="wset-side">
-            <div class="wset-profile">
-              <div class="wset-avatar">RO</div>
-              <div style="min-width:0;">
-                <div style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ruşen Orçun</div>
-                <div style="font-size:.64rem;opacity:.68;">rorcun.com</div>
-              </div>
-            </div>
-            <button type="button" class="wset-nav-btn ${activeKey === 'overview' ? 'active' : ''}" data-atab="overview">${t.settingsNav[0]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'edu' ? 'active' : ''}" data-atab="edu">${t.settingsNav[1]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'biz' ? 'active' : ''}" data-atab="biz">${t.settingsNav[2]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'exp' ? 'active' : ''}" data-atab="exp">${t.settingsNav[3]}</button>
-          </aside>
-          <div class="wset-main">
+      const isPers = activeKey === 'personalization';
+      const cur = !isPers ? TABS_I18N[lang][activeKey] : null;
+      const mainHtml = isPers
+        ? renderPersonalizationTab(lang)
+        : `
             <div>
               <h3 style="margin:0;font-size:1.1rem;font-weight:700;">${cur.title}</h3>
               <p style="margin:6px 0 0;font-size:.76rem;line-height:1.55;opacity:.85;">${cur.intro}</p>
@@ -488,26 +566,71 @@ export function initWin11Desktop() {
               <button type="button" class="win11-link-btn" id="wset-cv-view">${t.cvPreview}</button>
               <a href="/files/Rusen_Orcun_Kocer_CV_${lang.toUpperCase()}.pdf" download="Rusen_Orcun_Kocer_CV_${lang.toUpperCase()}.pdf" class="win11-link-btn ghost">${t.cvDl}</a>
             </div>
+          `;
+
+      aboutHost.innerHTML = `
+        <div class="wsk-titlebar">
+          <div class="wset-bar-left">
+            <button type="button" class="wset-back-btn" id="wset-back-desk-btn" title="${lang === 'en' ? 'Back to Projects desktop' : 'Projelerim masaüstüne dön'}">
+              ${lang === 'en' ? '← Desktop' : '← Projelerim'}
+            </button>
+            <span>${t.settingsTitle}</span>
           </div>
+          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="win11-tb-link">GitHub ↗</a>
+        </div>
+        <div class="wset-body">
+          <aside class="wset-side">
+            <div class="wset-profile">
+              <div class="wset-avatar">RO</div>
+              <div style="min-width:0;">
+                <div style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ruşen Orçun</div>
+                <div style="font-size:.64rem;opacity:.68;">rorcun.com</div>
+              </div>
+            </div>
+            <button type="button" class="wset-nav-btn ${activeKey === 'overview' ? 'active' : ''}" data-atab="overview">${t.settingsNav[0]}</button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'edu' ? 'active' : ''}" data-atab="edu">${t.settingsNav[1]}</button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'biz' ? 'active' : ''}" data-atab="biz">${t.settingsNav[2]}</button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'exp' ? 'active' : ''}" data-atab="exp">${t.settingsNav[3]}</button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'personalization' ? 'active' : ''}" data-atab="personalization">${t.settingsNav[4]}</button>
+          </aside>
+          <div class="wset-main">${mainHtml}</div>
         </div>
       `;
 
       aboutHost.querySelectorAll('[data-atab]').forEach(btn => {
         btn.addEventListener('click', () => {
           activeKey = btn.dataset.atab;
+          playClick();
           renderAbout();
         });
       });
-      const cvBtn = aboutHost.querySelector('#wset-cv-view');
-      if (cvBtn) {
-        cvBtn.addEventListener('click', () => {
-          const orig = document.getElementById('btn-view-cv');
-          if (orig) orig.click();
+
+      const backDeskBtn = aboutHost.querySelector('#wset-back-desk-btn');
+      if (backDeskBtn) {
+        backDeskBtn.addEventListener('click', () => {
+          playClick();
+          switchDesk(1);
         });
+      }
+
+      if (isPers) {
+        bindPersonalizationTab(aboutHost, renderAbout, () => switchDesk(1));
+      } else {
+        const cvBtn = aboutHost.querySelector('#wset-cv-view');
+        if (cvBtn) {
+          cvBtn.addEventListener('click', () => {
+            const orig = document.getElementById('btn-view-cv');
+            if (orig) orig.click();
+          });
+        }
       }
     }
 
     aboutRenderFn = renderAbout;
+    aboutSetTabFn = (tabKey) => {
+      activeKey = tabKey;
+      renderAbout();
+    };
     renderAbout();
   }
 
@@ -570,9 +693,7 @@ export function initWin11Desktop() {
     }
 
     tvWindowsEl.innerHTML = entries.map(([id]) => {
-      const meta = id === 'cv-folder'
-        ? CV_FOLDER_ITEM
-        : (id === 'vscode' ? VSCODE_ITEM : REPOS.find(r => r.id === id));
+      const meta = getAppMeta(id);
       if (!meta) return '';
       const ic = meta.iconImg
         ? `<img src="${meta.iconImg}" alt="" width="14" height="14" style="border-radius:3px;object-fit:cover;" />`
@@ -628,7 +749,7 @@ export function initWin11Desktop() {
         if (win) {
           win.minimized = false;
           win.el.style.display = 'flex';
-          win.el.style.zIndex = ++zCounter;
+          bringToFront(win.el);
           syncTaskbar();
         }
       });
@@ -778,9 +899,14 @@ export function initWin11Desktop() {
   const traySolovixBtn = document.getElementById('win11-tray-solovix');
   const trayPacmanBtn = document.getElementById('win11-tray-pacman');
 
-  const iconHtml = (repo, size = 40, radius = 10) => repo.iconImg
-    ? `<div class="win11-icon-box" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:transparent;box-shadow:none;overflow:hidden;"><img src="${repo.iconImg}" alt="${repo.short}" draggable="false" /></div>`
-    : `<div class="win11-icon-box" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:${repo.bg};font-size:${Math.round(size * 0.38)}px;">${repo.icon}</div>`;
+  const iconHtml = (repo, size = 40, radius = 10) => {
+    if (repo.iconSvg) {
+      return `<div class="win11-icon-box" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:transparent;box-shadow:none;">${repo.iconSvg}</div>`;
+    }
+    return repo.iconImg
+      ? `<div class="win11-icon-box" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:transparent;box-shadow:none;overflow:hidden;"><img src="${repo.iconImg}" alt="${repo.short}" draggable="false" /></div>`
+      : `<div class="win11-icon-box" style="width:${size}px;height:${size}px;border-radius:${radius}px;background:${repo.bg};font-size:${Math.round(size * 0.38)}px;">${repo.icon}</div>`;
+  };
 
   // Strict scroll isolation: outer page NEVER moves when mouse is inside the laptop screen.
   // Only scrollable inner elements (windows, VS Code, README, etc.) scroll within their bounds.
@@ -806,7 +932,21 @@ export function initWin11Desktop() {
 
   if (!stage || !screen || !iconsEl || !windowsLayer) return;
 
-  let zCounter = 20;
+  function bringToFront(targetEl = null) {
+    const wins = Array.from(screen.querySelectorAll('.win11-window'));
+    wins.sort((a, b) => (parseInt(a.style.zIndex, 10) || 20) - (parseInt(b.style.zIndex, 10) || 20));
+    let next = 20;
+    wins.forEach(w => {
+      if (w === targetEl) return;
+      w.style.zIndex = String(Math.min(34, next++));
+    });
+    const topZ = String(Math.min(36, Math.max(21, next)));
+    if (targetEl) {
+      targetEl.style.zIndex = topZ;
+      return topZ;
+    }
+    return topZ;
+  }
   const openWindows = new Map(); // id -> { el, minimized, cleanup? }
   const isTouch = window.matchMedia('(hover: none)').matches;
 
@@ -869,7 +1009,7 @@ export function initWin11Desktop() {
   document.addEventListener('sectionChanged', (e) => {
     const id = e.detail?.id;
     if (id === 'projects') {
-      if (!lidIsOpen) {
+      if (!lidIsOpen && !userSlept) {
         hasAutoOpened = true;
         playOpenSequence(true);
       }
@@ -911,35 +1051,47 @@ export function initWin11Desktop() {
     // Fullscreen button removed per user request; kept as safe no-op for legacy callers.
   }
 
-  /* 2. Draggable Snap-to-Grid Desktop Shortcut Icons (Cookie Persisted + Visible Grid While Dragging) */
-  const ICON_COOKIE = 'rorcun_win11_icon_grid_v2';
-  const PAD_X = 14, PAD_Y = 14, CELL_W = 90, CELL_H = 88;
+  /* 2. Draggable Snap-to-Grid Desktop Shortcut Icons (Cookie Persisted, Symmetric Full-Width Grid) */
+  const ICON_COOKIE_DESKTOP = 'rorcun_win11_icon_grid_v3';
+  const ICON_COOKIE_MOBILE = 'rorcun_win11_icon_grid_m_v1';
+  const isMobileGrid = () => (iconsEl.clientWidth || screen.clientWidth || window.innerWidth) < 640;
+  const activeIconCookie = () => (isMobileGrid() ? ICON_COOKIE_MOBILE : ICON_COOKIE_DESKTOP);
 
-  function readGridCookie() {
+  function getGridMetrics() {
+    const w = iconsEl.clientWidth || screen.clientWidth || 1080;
+    const h = iconsEl.clientHeight || (screen.clientHeight - 36) || 580;
+    const mobile = w < 640;
+    const padX = mobile ? 8 : 14;
+    const padY = mobile ? 10 : 14;
+    const iconW = mobile ? 72 : 82;
+    const cellH = mobile ? 78 : 88;
+    const cols = Math.max(4, Math.floor((w - padX * 2) / (mobile ? 74 : 90)));
+    const rows = Math.max(2, Math.floor((h - padY * 2) / cellH));
+    // Distribute columns evenly from left padX to right padX so the rightmost column sits flush at the edge
+    const stepX = cols > 1 ? (w - padX * 2 - iconW) / (cols - 1) : 0;
+    return { w, h, mobile, padX, padY, iconW, cellH, cols, rows, stepX };
+  }
+
+  function readGridCookie(key = activeIconCookie()) {
     try {
-      const m = document.cookie.match(new RegExp('(?:^|; )' + ICON_COOKIE + '=([^;]*)'));
+      const m = document.cookie.match(new RegExp('(?:^|; )' + key + '=([^;]*)'));
       return m ? JSON.parse(decodeURIComponent(m[1])) : {};
     } catch {
       return {};
     }
   }
 
-  function saveGridCookie(posMap) {
+  function saveGridCookie(posMap, key = activeIconCookie()) {
     try {
       const encoded = encodeURIComponent(JSON.stringify(posMap));
-      document.cookie = `${ICON_COOKIE}=${encoded}; max-age=31536000; path=/; SameSite=Lax`;
+      document.cookie = `${key}=${encoded}; max-age=31536000; path=/; SameSite=Lax`;
     } catch {
       // Ignore if cookies are disabled
     }
   }
 
   function getGridBounds() {
-    const w = iconsEl.clientWidth || screen.clientWidth || 1080;
-    const h = iconsEl.clientHeight || (screen.clientHeight - 36) || 580;
-    return {
-      cols: Math.max(2, Math.floor((w - PAD_X * 2) / CELL_W)),
-      rows: Math.max(2, Math.floor((h - PAD_Y * 2) / CELL_H))
-    };
+    return getGridMetrics();
   }
 
   function buildGridOverlay() {
@@ -949,11 +1101,11 @@ export function initWin11Desktop() {
       overlay.className = 'win11-grid-overlay';
       iconsEl.insertBefore(overlay, iconsEl.firstChild);
     }
-    const { cols, rows } = getGridBounds();
+    const { cols, rows, padX, padY, stepX, cellH } = getGridMetrics();
     const cells = [];
     for (let c = 0; c < cols; c++) {
       for (let r = 0; r < rows; r++) {
-        cells.push(`<div class="win11-grid-cell" data-col="${c}" data-row="${r}" style="left:${PAD_X + c * CELL_W}px;top:${PAD_Y + r * CELL_H}px;"></div>`);
+        cells.push(`<div class="win11-grid-cell" data-col="${c}" data-row="${r}" style="left:${Math.round(padX + c * stepX)}px;top:${padY + r * cellH}px;"></div>`);
       }
     }
     overlay.innerHTML = cells.join('');
@@ -969,16 +1121,19 @@ export function initWin11Desktop() {
     if (cell) cell.classList.add('target');
   }
 
-  const savedGrid = readGridCookie();
+  let lastIsMobileGrid = isMobileGrid();
   const iconPositions = new Map(); // id -> { col, row }
+  const getDesktopItems = () => [createThisPcItem(curLang()), createRecycleBinItem(curLang()), ...REPOS];
 
-  function initPositions() {
-    const { cols, rows } = getGridBounds();
+  function initPositions(sourceMap = readGridCookie()) {
+    const { cols, rows, mobile } = getGridMetrics();
     const used = new Set();
+    const items = getDesktopItems();
+    iconPositions.clear();
 
     // Restore valid cookie positions first
-    REPOS.forEach(repo => {
-      const saved = savedGrid[repo.id];
+    items.forEach(repo => {
+      const saved = sourceMap[repo.id];
       if (Array.isArray(saved) && saved.length === 2) {
         const col = Math.max(0, Math.min(cols - 1, Math.floor(saved[0])));
         const row = Math.max(0, Math.min(rows - 1, Math.floor(saved[1])));
@@ -990,10 +1145,37 @@ export function initWin11Desktop() {
       }
     });
 
-    // Place any remaining icons in the next free column-first slot
-    REPOS.forEach(repo => {
+    // Pin ONLY This PC (0,0) and Recycle Bin (0,1) on the left edge by default
+    const placeFixed = (id, col, row) => {
+      if (iconPositions.has(id)) return;
+      const cc = Math.max(0, Math.min(cols - 1, col));
+      const rr = Math.max(0, Math.min(rows - 1, row));
+      const key = `${cc},${rr}`;
+      if (!used.has(key)) {
+        used.add(key);
+        iconPositions.set(id, { col: cc, row: rr });
+      }
+    };
+    placeFixed('this-pc', 0, 0);
+    placeFixed('recycle-bin', 0, 1);
+
+    // Stack ALL project shortcuts on the right side (rightmost column inward, top-to-bottom).
+    // On mobile, avoid filling column 0 below row 1 so the bottom-left folded Sticky Note widget stays clear!
+    items.forEach(repo => {
       if (iconPositions.has(repo.id)) return;
-      for (let c = 0; c < cols; c++) {
+      for (let c = cols - 1; c >= 0; c--) {
+        if (mobile && c === 0) continue;
+        for (let r = 0; r < rows; r++) {
+          const key = `${c},${r}`;
+          if (!used.has(key)) {
+            used.add(key);
+            iconPositions.set(repo.id, { col: c, row: r });
+            return;
+          }
+        }
+      }
+      // Fallback if screen is extremely compact
+      for (let c = cols - 1; c >= 0; c--) {
         for (let r = 0; r < rows; r++) {
           const key = `${c},${r}`;
           if (!used.has(key)) {
@@ -1006,6 +1188,18 @@ export function initWin11Desktop() {
     });
   }
 
+  function resetIconGrid() {
+    deleteCookie(activeIconCookie());
+    initPositions({});
+    iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
+      const p = iconPositions.get(btn.dataset.openId);
+      if (p) placeButton(btn, p);
+    });
+    if (stickyCtrl) {
+      stickyCtrl.showToast(curLang() === 'en' ? 'Desktop layout reset' : 'Masaüstü düzeni sıfırlandı');
+    }
+  }
+
   function persistPositions() {
     const out = {};
     iconPositions.forEach((p, id) => { out[id] = [p.col, p.row]; });
@@ -1013,14 +1207,15 @@ export function initWin11Desktop() {
   }
 
   function placeButton(btn, pos) {
-    btn.style.left = `${PAD_X + pos.col * CELL_W}px`;
-    btn.style.top = `${PAD_Y + pos.row * CELL_H}px`;
+    const { padX, padY, stepX, cellH } = getGridMetrics();
+    btn.style.left = `${Math.round(padX + pos.col * stepX)}px`;
+    btn.style.top = `${padY + pos.row * cellH}px`;
   }
 
   initPositions();
 
-  iconsEl.innerHTML = `<div class="win11-grid-overlay"></div>` + REPOS.map(repo => `
-    <button type="button" class="win11-shortcut" data-open-id="${repo.id}" title="${repo.title} (${isTouch ? 'Açmak için dokun' : 'Açmak için çift tıkla · Taşımak için sürükle'})">
+  iconsEl.innerHTML = `<div class="win11-grid-overlay"></div>` + getDesktopItems().map(repo => `
+    <button type="button" class="win11-shortcut" data-open-id="${repo.id}" title="${repo.title}">
       ${iconHtml(repo, 40, 10)}
       <span>${repo.short}</span>
     </button>
@@ -1028,10 +1223,15 @@ export function initWin11Desktop() {
 
   buildGridOverlay();
 
-  // Re-layout icons cleanly inside grid bounds on window resize
+  // Re-layout icons cleanly inside symmetric grid bounds on window resize
   window.addEventListener('resize', () => {
+    const nowMobile = isMobileGrid();
+    if (nowMobile !== lastIsMobileGrid) {
+      lastIsMobileGrid = nowMobile;
+      initPositions(readGridCookie());
+    }
     buildGridOverlay();
-    const { cols, rows } = getGridBounds();
+    const { cols, rows } = getGridMetrics();
     iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
       const p = iconPositions.get(btn.dataset.openId);
       if (!p) return;
@@ -1088,9 +1288,9 @@ export function initWin11Desktop() {
       btn.style.transform = '';
       if (!moved) return;
 
-      const { cols, rows } = getGridBounds();
-      const targetCol = Math.max(0, Math.min(cols - 1, Math.round((lastCurL - PAD_X) / CELL_W)));
-      const targetRow = Math.max(0, Math.min(rows - 1, Math.round((lastCurT - PAD_Y) / CELL_H)));
+      const { cols, rows, padX, padY, stepX, cellH } = getGridMetrics();
+      const targetCol = Math.max(0, Math.min(cols - 1, stepX > 0 ? Math.round((lastCurL - padX) / stepX) : 0));
+      const targetRow = Math.max(0, Math.min(rows - 1, Math.round((lastCurT - padY) / cellH)));
       const oldPos = iconPositions.get(id);
 
       // Swap with occupant so icons NEVER overlap
@@ -1141,6 +1341,8 @@ export function initWin11Desktop() {
       screen.classList.remove('is-taskview');
     }
     if (clockBtn) clockBtn.classList.remove('active');
+    if (ctxMenuCtrl) ctxMenuCtrl.hide();
+    if (powerCtrl) powerCtrl.closePowerMenu();
   }
 
   screen.addEventListener('click', closePopovers);
@@ -1154,6 +1356,7 @@ export function initWin11Desktop() {
         notifPanel.classList.add('open');
         notifPanel.setAttribute('aria-hidden', 'false');
         clockBtn.classList.add('active');
+        playNotif();
       }
     });
     notifPanel.addEventListener('click', (e) => e.stopPropagation());
@@ -1161,7 +1364,9 @@ export function initWin11Desktop() {
 
   if (notifClear && notifList) {
     notifClear.addEventListener('click', () => {
-      notifList.innerHTML = `<div style="text-align:center;padding:36px 12px;font-size:.72rem;opacity:.65;">Yeni bildirim yok</div>`;
+      playClick();
+      notifsCleared = true;
+      renderNotifications();
     });
   }
 
@@ -1233,10 +1438,40 @@ export function initWin11Desktop() {
   if (vscodeBtn) {
     vscodeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (startMenu) startMenu.classList.remove('open');
-      if (trayPopup) trayPopup.classList.remove('open');
-      if (searchResults) searchResults.classList.remove('open');
+      closePopovers();
       openApp('vscode');
+    });
+  }
+
+  if (terminalBtn) {
+    terminalBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closePopovers();
+      openApp('terminal');
+    });
+  }
+
+  if (smTerminalBtn) {
+    smTerminalBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closePopovers();
+      openApp('terminal');
+    });
+  }
+
+  if (smTaskmgrBtn) {
+    smTaskmgrBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closePopovers();
+      openApp('taskmgr');
+    });
+  }
+
+  if (trayTaskmgrBtn) {
+    trayTaskmgrBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closePopovers();
+      openApp('taskmgr');
     });
   }
 
@@ -1244,9 +1479,16 @@ export function initWin11Desktop() {
   if (searchInput && searchResults) {
     function renderSearch(q) {
       const term = q.trim().toLocaleLowerCase('tr');
+      const searchable = [
+        createThisPcItem(curLang()),
+        createRecycleBinItem(curLang()),
+        ...REPOS,
+        createTerminalItem(curLang()),
+        createTaskManagerItem(curLang())
+      ];
       const matches = term
-        ? REPOS.filter(r => `${r.title} ${r.short} ${r.lang} ${r.desc}`.toLocaleLowerCase('tr').includes(term))
-        : REPOS.slice(0, 5);
+        ? searchable.filter(r => `${r.title} ${r.short} ${r.lang} ${r.desc}`.toLocaleLowerCase('tr').includes(term))
+        : searchable.slice(0, 6);
       if (!matches.length) {
         searchResults.innerHTML = `<div style="padding:8px 10px;font-size:.72rem;opacity:.7;">Sonuç bulunamadı.</div>`;
       } else {
@@ -1311,7 +1553,13 @@ export function initWin11Desktop() {
   function updateClock() {
     const loc = curLang() === 'en' ? 'en-US' : 'tr-TR';
     const now = new Date();
-    if (clockEl) clockEl.textContent = now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const compact = window.innerWidth <= 480;
+    if (clockEl) {
+      clockEl.textContent = now.toLocaleTimeString(loc, compact
+        ? { hour: '2-digit', minute: '2-digit', hour12: false }
+        : { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }
+      );
+    }
     if (dateEl) dateEl.textContent = now.toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
     if (notifDateFull) notifDateFull.textContent = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
@@ -1323,19 +1571,24 @@ export function initWin11Desktop() {
   function syncTaskbar() {
     // Highlight pinned taskbar buttons directly (never add duplicate icons!)
     if (explorerBtn) {
-      const cvWin = openWindows.get('cv-folder');
-      explorerBtn.classList.toggle('running', Boolean(cvWin));
-      explorerBtn.classList.toggle('active', Boolean(cvWin && !cvWin.minimized));
+      const expWin = openWindows.get('this-pc') || openWindows.get('cv-folder');
+      explorerBtn.classList.toggle('running', Boolean(expWin));
+      explorerBtn.classList.toggle('active', Boolean(expWin && !expWin.minimized));
     }
     if (vscodeBtn) {
       const vsWin = openWindows.get('vscode');
       vscodeBtn.classList.toggle('running', Boolean(vsWin));
       vscodeBtn.classList.toggle('active', Boolean(vsWin && !vsWin.minimized));
     }
+    if (terminalBtn) {
+      const termWin = openWindows.get('terminal');
+      terminalBtn.classList.toggle('running', Boolean(termWin));
+      terminalBtn.classList.toggle('active', Boolean(termWin && !termWin.minimized));
+    }
 
     if (!tbApps) return;
     const prevIds = new Set(Array.from(tbApps.querySelectorAll('[data-tb-id]')).map(el => el.dataset.tbId));
-    const entries = Array.from(openWindows.entries()).filter(([id]) => id !== 'cv-folder' && id !== 'vscode');
+    const entries = Array.from(openWindows.entries()).filter(([id]) => id !== 'cv-folder' && id !== 'this-pc' && id !== 'vscode' && id !== 'terminal');
 
     // Remove buttons for closed windows
     tbApps.querySelectorAll('[data-tb-id]').forEach(el => {
@@ -1344,7 +1597,7 @@ export function initWin11Desktop() {
 
     // Update or smoothly fade-in open app buttons with REAL icons!
     entries.forEach(([id, w]) => {
-      const r = REPOS.find(x => x.id === id);
+      const r = getAppMeta(id);
       if (!r) return;
       let btn = tbApps.querySelector(`[data-tb-id="${id}"]`);
       if (!btn) {
@@ -1361,7 +1614,7 @@ export function initWin11Desktop() {
           if (!win) return;
           win.minimized = false;
           win.el.style.display = 'flex';
-          win.el.style.zIndex = ++zCounter;
+          bringToFront(win.el);
           syncTaskbar();
         });
         tbApps.appendChild(btn);
@@ -1369,28 +1622,35 @@ export function initWin11Desktop() {
       btn.className = `win11-tb-btn running ${w.minimized ? '' : 'active'}`;
       if (prevIds.has(id)) btn.style.animation = 'none';
     });
+    document.dispatchEvent(new CustomEvent('win11WindowsChanged'));
   }
 
   function makeDraggable(winEl, handle) {
-    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
-    handle.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('button, a') || winEl.classList.contains('maximized')) return;
-      dragging = true;
-      sx = e.clientX;
-      sy = e.clientY;
-      sl = winEl.offsetLeft;
-      st = winEl.offsetTop;
-      winEl.style.zIndex = ++zCounter;
-      handle.setPointerCapture(e.pointerId);
+    attachWindowDragAndSnap(winEl, handle, screen, () => {
+      bringToFront(winEl);
     });
-    handle.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const nx = Math.max(-40, Math.min(windowsLayer.clientWidth - 120, sl + (e.clientX - sx)));
-      const ny = Math.max(0, Math.min(windowsLayer.clientHeight - 40, st + (e.clientY - sy)));
-      winEl.style.left = `${nx}px`;
-      winEl.style.top = `${ny}px`;
-    });
-    handle.addEventListener('pointerup', () => { dragging = false; });
+  }
+
+  function getAppMeta(id) {
+    if (id === 'this-pc') return createThisPcItem(curLang());
+    if (id === 'cv-folder') return CV_FOLDER_ITEM;
+    if (id === 'vscode') return VSCODE_ITEM;
+    if (id === 'terminal') return createTerminalItem(curLang());
+    if (id === 'taskmgr') return createTaskManagerItem(curLang());
+    if (id === 'recycle-bin') return createRecycleBinItem(curLang());
+    return REPOS.find(r => r.id === id) || null;
+  }
+
+  function closeWindowById(id) {
+    const state = openWindows.get(id);
+    if (!state) return;
+    if (state.cleanup) state.cleanup();
+    if (id === 'browser') browserCtrl = null;
+    if (id === 'vscode') vscodeCtrl = null;
+    if (id === 'this-pc' || id === 'cv-folder') explorerCtrl = null;
+    state.el.remove();
+    openWindows.delete(id);
+    syncTaskbar();
   }
 
   const CV_FOLDER_ITEM = {
@@ -1420,6 +1680,7 @@ export function initWin11Desktop() {
   };
 
   let browserCtrl = null;
+  let explorerCtrl = null;
 
   function openBrowserWithTab(tab) {
     if (!openWindows.has('browser')) {
@@ -1428,7 +1689,7 @@ export function initWin11Desktop() {
       const existing = openWindows.get('browser');
       existing.minimized = false;
       existing.el.style.display = 'flex';
-      existing.el.style.zIndex = ++zCounter;
+      bringToFront(existing.el);
       if (tab && browserCtrl) browserCtrl.addOrActivate(tab);
       syncTaskbar();
     }
@@ -1449,7 +1710,7 @@ export function initWin11Desktop() {
       const existing = openWindows.get('vscode');
       existing.minimized = false;
       existing.el.style.display = 'flex';
-      existing.el.style.zIndex = ++zCounter;
+      bringToFront(existing.el);
       if (vscodeCtrl) vscodeCtrl.addOrActivate(tab);
       syncTaskbar();
     }
@@ -1463,10 +1724,9 @@ export function initWin11Desktop() {
   }
 
   function openApp(id, initialTabs = null) {
-    const repo = id === 'cv-folder'
-      ? CV_FOLDER_ITEM
-      : (id === 'vscode' ? VSCODE_ITEM : REPOS.find(r => r.id === id));
+    const repo = getAppMeta(id);
     if (!repo) return;
+    playClick();
 
     // Web projects & kitap_satis_sitesi open inside the shared Browser window!
     if (repo.type === 'web-tab') {
@@ -1484,11 +1744,27 @@ export function initWin11Desktop() {
       return;
     }
 
+    // Unify This PC & CV Folder inside the shared File Explorer window
+    if (id === 'this-pc' || id === 'cv-folder') {
+      const targetView = id === 'cv-folder' ? 'cv' : 'this-pc';
+      const existingExp = openWindows.get('this-pc') || openWindows.get('cv-folder');
+      if (existingExp) {
+        existingExp.minimized = false;
+        existingExp.el.style.display = 'flex';
+        bringToFront(existingExp.el);
+        if (explorerCtrl) explorerCtrl.setView(targetView);
+        syncTaskbar();
+        return;
+      }
+      // Fall through using 'this-pc' as the single Explorer window id
+      id = 'this-pc';
+    }
+
     if (openWindows.has(id)) {
       const existing = openWindows.get(id);
       existing.minimized = false;
       existing.el.style.display = 'flex';
-      existing.el.style.zIndex = ++zCounter;
+      bringToFront(existing.el);
       syncTaskbar();
       return;
     }
@@ -1509,13 +1785,13 @@ export function initWin11Desktop() {
     winEl.style.height = `${height}px`;
     winEl.style.left = `${isPhone ? Math.max(12, Math.round((windowsLayer.clientWidth - width) / 2) + offset - 20) : (isNarrow ? 10 : Math.min(130 + offset, Math.max(12, windowsLayer.clientWidth - width - 12)))}px`;
     winEl.style.top = `${isPhone ? Math.max(6, Math.round((windowsLayer.clientHeight - height) / 2)) : (isNarrow ? 10 : Math.min(28 + offset, Math.max(8, windowsLayer.clientHeight - height - 8)))}px`;
-    winEl.style.zIndex = ++zCounter;
+    bringToFront(winEl);
 
     const titleIcon = repo.iconImg
       ? `<img src="${repo.iconImg}" alt="" width="16" height="16" style="border-radius:4px;object-fit:cover;display:block;flex-shrink:0;" />`
       : `<span style="display:inline-flex;width:18px;height:18px;border-radius:5px;align-items:center;justify-content:center;font-size:.58rem;background:${repo.bg};color:#fff;flex-shrink:0;">${repo.icon}</span>`;
 
-    const titleActions = (repo.type === 'app-browser' || repo.type === 'app-cv-folder' || repo.type === 'app-vscode')
+    const titleActions = (repo.type === 'app-browser' || repo.type === 'app-cv-folder' || repo.type === 'app-explorer' || repo.type === 'app-vscode' || repo.type === 'app-taskmgr' || repo.type === 'app-terminal' || repo.type === 'app-recycle')
       ? ''
       : `${repo.live ? `<a href="${repo.live}" target="_blank" rel="noopener noreferrer" class="win11-tb-link" title="Yeni sekmede aç">↗</a>` : ''}
          ${repo.github ? `<a href="${repo.github}" target="_blank" rel="noopener noreferrer" class="win11-tb-link" title="GitHub">GitHub</a>` : ''}`;
@@ -1549,18 +1825,20 @@ export function initWin11Desktop() {
       winEl.style.left = `${Math.max(24, Math.round((sw - vw) / 2))}px`;
       winEl.style.top = `${Math.max(14, Math.round((sh - 36 - vh) / 2))}px`;
     }
-    if (zCounter >= 34) zCounter = 20;
-    winEl.style.zIndex = ++zCounter;
     hostLayer.appendChild(winEl);
+    bringToFront(winEl);
     winEl.addEventListener('pointerdown', () => {
-      if (zCounter >= 34) zCounter = 20;
-      winEl.style.zIndex = ++zCounter;
+      bringToFront(winEl);
     });
     const titleBarEl = winEl.querySelector('.win11-titlebar');
     makeDraggable(winEl, titleBarEl);
+    attachWindowResize(winEl, screen, {
+      minWidth: isPhone ? 240 : 280,
+      minHeight: isPhone ? 360 : 200
+    });
     titleBarEl.addEventListener('dblclick', (e) => {
       if (e.target.closest('button') || e.target.closest('a')) return;
-      winEl.classList.toggle('maximized');
+      toggleMaximizeWindow(winEl);
     });
 
     const body = winEl.querySelector('.win11-win-body');
@@ -1568,20 +1846,18 @@ export function initWin11Desktop() {
     openWindows.set(id, state);
 
     winEl.querySelector('.min').addEventListener('click', () => {
+      playClick();
       state.minimized = true;
       winEl.style.display = 'none';
       syncTaskbar();
     });
     winEl.querySelector('.max').addEventListener('click', () => {
-      winEl.classList.toggle('maximized');
+      playClick();
+      toggleMaximizeWindow(winEl);
     });
     winEl.querySelector('.close').addEventListener('click', () => {
-      if (state.cleanup) state.cleanup();
-      if (id === 'browser') browserCtrl = null;
-      if (id === 'vscode') vscodeCtrl = null;
-      winEl.remove();
-      openWindows.delete(id);
-      syncTaskbar();
+      playClick();
+      closeWindowById(id);
     });
 
     if (repo.type === 'app-polling') state.cleanup = mountPollingApp(body, repo);
@@ -1589,9 +1865,58 @@ export function initWin11Desktop() {
     else if (repo.type === 'app-turkishime') state.cleanup = mountTurkishImeApp(body, repo);
     else if (repo.type === 'app-kitappla-mobile') state.cleanup = mountKitapplaMobileApp(body, repo);
     else if (repo.type === 'app-browser') browserCtrl = mountBrowserApp(body, initialTabs);
-    else if (repo.type === 'app-cv-folder') mountCvFolderApp(body);
+    else if (repo.type === 'app-cv-folder' || repo.type === 'app-explorer') {
+      const exp = mountFileExplorerApp(body, {
+        screen,
+        getLang: curLang,
+        repos: REPOS,
+        initialView: repo.type === 'app-cv-folder' ? 'cv' : 'this-pc',
+        onOpenApp: (tid) => openApp(tid),
+        onViewCvModal: (isEn) => {
+          const viewBtn = document.getElementById('btn-view-cv');
+          const tabBtn = document.getElementById(isEn ? 'cv-tab-en' : 'cv-tab-tr');
+          if (viewBtn) viewBtn.click();
+          setTimeout(() => { if (tabBtn) tabBtn.click(); }, 60);
+        },
+        onCvDownloadPulse: () => {
+          if (explorerBtn) {
+            explorerBtn.classList.remove('dl-pulse');
+            void explorerBtn.offsetWidth;
+            explorerBtn.classList.add('dl-pulse');
+            setTimeout(() => explorerBtn.classList.remove('dl-pulse'), 1800);
+          }
+        }
+      });
+      explorerCtrl = exp;
+      state.cleanup = exp.cleanup;
+    }
     else if (repo.type === 'app-vscode') vscodeCtrl = mountVsCodeApp(body, initialTabs);
-    else mountInfoApp(body, repo);
+    else if (repo.type === 'app-taskmgr') {
+      state.cleanup = mountTaskManagerApp(body, {
+        getLang: curLang,
+        getOpenProcesses: () => Array.from(openWindows.entries()).map(([wid, st]) => {
+          const m = getAppMeta(wid);
+          return { id: wid, title: m ? m.title : wid, icon: m && !m.iconImg && !m.iconSvg ? m.icon : '◻', minimized: st.minimized };
+        }),
+        closeWindowById
+      });
+    } else if (repo.type === 'app-terminal') {
+      state.cleanup = mountTerminalApp(body, {
+        getLang: curLang,
+        repos: REPOS,
+        onOpenApp: (tid) => openApp(tid),
+        onSwitchDesk: (d) => switchDesk(d),
+        onToggleTheme: toggleSiteTheme,
+        onSetTheme: setSiteTheme,
+        onOpenNote: () => { if (stickyCtrl) stickyCtrl.createNote(); },
+        onScrollContact: () => {
+          const c = document.getElementById('contact');
+          if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    } else if (repo.type === 'app-recycle') {
+      state.cleanup = mountRecycleBinApp(body, screen, curLang);
+    } else mountInfoApp(body, repo);
 
     syncTaskbar();
   }
@@ -1622,7 +1947,7 @@ export function initWin11Desktop() {
           <div class="prt-m"><small>MOD</small><strong id="pr-mode">1000</strong></div>
           <div class="prt-m"><small>RAPOR (μs)</small><strong id="pr-dt">—</strong></div>
         </div>
-        <div class="prt-banner" id="pr-banner">✓ Canlı ölçüm hazır — fareyi aşağıdaki grafik alanında hareket ettirin (Windows .exe sürümü 8000 Hz destekler).</div>
+        <div class="prt-banner" id="pr-banner">✓ Canlı ölçüm hazır — fareyi aşağıdaki grafik alanında hareket ettirin.</div>
         <div class="prt-pad" id="pr-pad">
           <canvas id="pr-canvas"></canvas>
         </div>
@@ -1779,10 +2104,10 @@ export function initWin11Desktop() {
         <div class="svx-card" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;font-size:.72rem;">
             <span style="color:#A6AEBB;">Kullanılan VRAM</span>
-            <strong style="font-family:var(--font-mono);color:#4CC2FF;font-size:.76rem;">5 / 8 GB</strong>
+            <strong style="font-family:var(--font-mono);color:#4CC2FF;font-size:.76rem;">5 / 16 GB</strong>
           </div>
           <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;">
-            <div style="width:62.5%;height:100%;border-radius:999px;background:linear-gradient(90deg,#4CC2FF,#4ADE80);"></div>
+            <div style="width:31.25%;height:100%;border-radius:999px;background:linear-gradient(90deg,#4CC2FF,#4ADE80);"></div>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:.66rem;color:#A6AEBB;padding-top:2px;">
             <span>Akıllı Kuyruk: <strong style="color:#F5F7FA;">Aktif · 2 istek sırada</strong></span>
@@ -1808,7 +2133,7 @@ export function initWin11Desktop() {
       gBtn.textContent = `Oyun Modu: ${gaming ? 'Açık' : 'Kapalı'}`;
       gBtn.style.borderColor = gaming ? '#FBBF24' : 'rgba(76,194,255,.45)';
       gBtn.style.color = gaming ? '#FBBF24' : '#4CC2FF';
-      pill.textContent = gaming ? '● VRAM Koruma (Oyun)' : '● Gateway Çalışıyor';
+      pill.textContent = gaming ? '● Oyun Modu Aktif' : '● Gateway Çalışıyor';
       pill.style.color = gaming ? '#FBBF24' : '#4ADE80';
       pill.style.background = gaming ? 'rgba(251,191,36,.16)' : 'rgba(74,222,128,.16)';
     });
@@ -1816,6 +2141,15 @@ export function initWin11Desktop() {
 
   function mountVsCodeApp(container, initialTabs = null) {
     const readmeTab = { id: 'readme', label: 'README.md', isReadme: true };
+    const workspaceTabs = SKILLS_CONFIG.map(skill => ({
+      id: `skill-${skill.id}`,
+      label: skill.filename || `${skill.name}.txt`,
+      title: `${skill.name} — ${skill.filename || ''}`,
+      repo: skill.repo || '',
+      codeLines: Array.isArray(skill.codeLines) ? skill.codeLines : [],
+      url: skill.repoUrl || (skill.repo ? `https://github.com/rusenorcun/${skill.repo}` : 'https://github.com/rusenorcun')
+    }));
+
     const tabs = [readmeTab];
     if (initialTabs && initialTabs.length) {
       initialTabs.forEach(t => { if (!tabs.some(x => x.id === t.id)) tabs.push(t); });
@@ -1838,20 +2172,21 @@ export function initWin11Desktop() {
 
     function renderReadmeHtml() {
       return `
-        <div style="color:#6A9955;"># Ruşen Orçun Koçer — Açık Kaynak Proje Dizini</div>
+        <div class="vsc-cmt">&lt;!-- Ruşen Orçun Koçer — Açık Kaynak Proje Dizini --&gt;</div>
+        <div><span class="vsc-kw">#</span> <span class="vsc-var" style="font-weight:700;">Ruşen Orçun Koçer</span></div>
         <br/>
-        <div>## Öne Çıkan Projeler</div>
+        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">Öne Çıkan Projeler</span></div>
         ${REPOS.filter(r => r.id !== 'browser').map(r =>
-          `<div>- <strong>${r.title}</strong> (${r.lang}) → <a href="${r.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>${r.live ? ` · <a href="${r.live}" target="_blank" rel="noopener noreferrer">${r.live.replace('https://', '')} ↗</a>` : ''}</div>`
+          `<div><span class="vsc-ctrl">-</span> <strong class="vsc-var">${r.title}</strong> <span class="vsc-str">${r.lang}</span> → <a href="${r.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>${r.live ? ` · <a href="${r.live}" target="_blank" rel="noopener noreferrer">${r.live.replace('https://', '')} ↗</a>` : ''}</div>`
         ).join('')}
         <br/>
-        <div>## Özgeçmiş Dosyaları</div>
-        <div>- <a href="/files/Rusen_Orcun_Kocer_CV_TR.pdf" download="Rusen_Orcun_Kocer_CV_TR.pdf">Rusen_Orcun_Kocer_CV_TR.pdf ↓</a></div>
-        <div>- <a href="/files/Rusen_Orcun_Kocer_CV_EN.pdf" download="Rusen_Orcun_Kocer_CV_EN.pdf">Rusen_Orcun_Kocer_CV_EN.pdf ↓</a></div>
+        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">Özgeçmiş</span></div>
+        <div><span class="vsc-ctrl">-</span> <a href="/files/Rusen_Orcun_Kocer_CV_TR.pdf" download="Rusen_Orcun_Kocer_CV_TR.pdf">Rusen_Orcun_Kocer_CV_TR.pdf ↓</a></div>
+        <div><span class="vsc-ctrl">-</span> <a href="/files/Rusen_Orcun_Kocer_CV_EN.pdf" download="Rusen_Orcun_Kocer_CV_EN.pdf">Rusen_Orcun_Kocer_CV_EN.pdf ↓</a></div>
         <br/>
-        <div>## Bağlantılar</div>
-        <div>- GitHub: <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">github.com/rusenorcun ↗</a></div>
-        <div>- Site: <a href="https://rorcun.com" target="_blank" rel="noopener noreferrer">rorcun.com ↗</a></div>
+        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">Bağlantılar</span></div>
+        <div><span class="vsc-ctrl">-</span> <span class="vsc-var">GitHub:</span> <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">github.com/rusenorcun ↗</a></div>
+        <div><span class="vsc-ctrl">-</span> <span class="vsc-var">Site:</span> <a href="https://rorcun.com" target="_blank" rel="noopener noreferrer">rorcun.com ↗</a></div>
       `;
     }
 
@@ -1861,22 +2196,33 @@ export function initWin11Desktop() {
         : ['// Bu yetenek için kod örneği yakında eklenecek.'];
       return `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333;gap:8px;flex-wrap:wrap;">
-          <span style="color:#9CDCFE;font-size:.7rem;">${escapeHtml(tab.title || tab.label)}${tab.repo ? ` · <span style="color:#858585;">${escapeHtml(tab.repo)}</span>` : ''}</span>
+          <span class="vsc-var" style="font-size:.7rem;">${escapeHtml(tab.title || tab.label)}${tab.repo ? ` · <span style="color:#858585;">${escapeHtml(tab.repo)}</span>` : ''}</span>
           <a href="${tab.url}" target="_blank" rel="noopener noreferrer" style="font-size:.66rem;">GitHub'da Gör ↗</a>
         </div>
         <pre style="margin:0;white-space:pre;overflow-x:auto;font-family:var(--font-mono);font-size:.71rem;line-height:1.6;">${lines.map((ln, idx) =>
-          `<div style="display:flex;gap:14px;"><span style="color:#6E7681;min-width:22px;text-align:right;user-select:none;">${idx + 1}</span><span>${escapeHtml(ln) || ' '}</span></div>`
+          `<div class="vsc-line"><span class="vsc-ln">${idx + 1}</span><span class="vsc-code">${highlightCodeLine(ln, tab.label)}</span></div>`
         ).join('')}</pre>
       `;
+    }
+
+    function openOrFocusTab(tabObj) {
+      if (!tabs.some(t => t.id === tabObj.id)) tabs.push(tabObj);
+      activeId = tabObj.id;
+      render();
     }
 
     function render() {
       const cur = tabs.find(t => t.id === activeId) || tabs[0];
       activeId = cur.id;
 
-      sideEl.innerHTML = `<div class="vscode-side-title">EXPLORER</div>` + tabs.map(t =>
-        `<div class="vscode-file ${t.id === activeId ? 'active' : ''}" data-side-id="${t.id}" style="cursor:pointer;">${t.isReadme ? 'M ' : '⟨⟩ '}${escapeHtml(t.label)}</div>`
-      ).join('') + `<div style="margin-top:8px;padding:0 4px;font-size:.58rem;color:#6E7681;">Yetenekler → tıklayınca sekme açılır</div>`;
+      sideEl.innerHTML = `
+        <div class="vscode-side-title">EXPLORER</div>
+        <div class="vscode-file ${readmeTab.id === activeId ? 'active' : ''}" data-open-side="readme">M README.md</div>
+        <div class="vscode-side-group">SKILLS</div>
+        ${workspaceTabs.map(t =>
+          `<div class="vscode-file ${t.id === activeId ? 'active' : ''}" data-open-side="${t.id}" title="${escapeHtml(t.label)}">⟨⟩ ${escapeHtml(t.label)}</div>`
+        ).join('')}
+      `;
 
       tabsEl.innerHTML = tabs.map(t => `
         <button type="button" class="vscode-tab ${t.id === activeId ? 'active' : ''}" data-tab-id="${t.id}">
@@ -1887,8 +2233,16 @@ export function initWin11Desktop() {
 
       codeEl.innerHTML = cur.isReadme ? renderReadmeHtml() : renderSnippetHtml(cur);
 
-      sideEl.querySelectorAll('[data-side-id]').forEach(el => {
-        el.addEventListener('click', () => { activeId = el.dataset.sideId; render(); });
+      sideEl.querySelectorAll('[data-open-side]').forEach(el => {
+        el.addEventListener('click', () => {
+          const sid = el.dataset.openSide;
+          if (sid === 'readme') {
+            openOrFocusTab(readmeTab);
+            return;
+          }
+          const found = workspaceTabs.find(x => x.id === sid) || tabs.find(x => x.id === sid);
+          if (found) openOrFocusTab(found);
+        });
       });
 
       tabsEl.querySelectorAll('[data-tab-id]').forEach(el => {
@@ -2257,4 +2611,130 @@ export function initWin11Desktop() {
       </div>
     `;
   }
+
+  /* 9. Wire New Modular Features (Sounds, Wallpapers, Quick Settings, Context Menu, Sticky Notes, Power/Lid, Shortcuts) */
+  function toggleSiteTheme() {
+    const btn = document.getElementById('btn-theme-toggle');
+    if (btn) btn.click();
+  }
+
+  function setSiteTheme(target) {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    if (cur !== target) toggleSiteTheme();
+  }
+
+  function toggleSiteLang() {
+    const nextBtn = document.getElementById(curLang() === 'en' ? 'btn-lang-tr' : 'btn-lang-en');
+    if (nextBtn) nextBtn.click();
+  }
+
+  function openSettingsTab(tabKey = 'overview') {
+    switchDesk(3);
+    if (typeof aboutSetTabFn === 'function') aboutSetTabFn(tabKey);
+  }
+
+  initWallpaper();
+  initSoundControls(curLang);
+
+  initQuickSettings({
+    getLang: curLang,
+    onToggleTheme: toggleSiteTheme,
+    onToggleLang: toggleSiteLang,
+    onOpenPersonalization: () => {
+      closePopovers();
+      openSettingsTab('personalization');
+    }
+  });
+
+  stickyCtrl = initStickyNotes({
+    screen,
+    getLang: curLang,
+    nextZIndex: () => bringToFront()
+  });
+
+  ctxMenuCtrl = initContextMenu({
+    screen,
+    desk1El: document.getElementById('win11-desk-1'),
+    getLang: curLang,
+    getRepoById: getAppMeta,
+    onOpenApp: (id) => openApp(id),
+    onResetLayout: resetIconGrid,
+    onOpenWallpaperSettings: () => openSettingsTab('personalization'),
+    onOpenSettings: () => openSettingsTab('overview'),
+    onToggleTheme: toggleSiteTheme,
+    onNewNote: () => {
+      if (activeDesk !== 1) switchDesk(1);
+      stickyCtrl.createNote();
+    },
+    onCloseOtherPopovers: closePopovers
+  });
+
+  powerCtrl = initPowerControls({
+    stage,
+    screen,
+    getLang: curLang,
+    onRestart: () => {
+      userSlept = false;
+      hasAutoOpened = true;
+      clearSeqTimers();
+      // In-screen restart ONLY — keep the physical 3D laptop lid open
+      stage.classList.remove('is-closed', 'is-ready');
+      stage.classList.add('is-open', 'is-booting');
+      seqTimers.push(setTimeout(() => {
+        stage.classList.remove('is-booting');
+        stage.classList.add('is-ready');
+      }, 2000));
+    },
+    onSleepLid: () => {
+      userSlept = true;
+      closeLid();
+    },
+    onWakeLid: () => {
+      userSlept = false;
+      hasAutoOpened = true;
+      playOpenSequence(false);
+    },
+    onClosePopovers: closePopovers
+  });
+
+  // Safe non-conflicting desktop shortcuts (Alt-based + Ctrl+Shift+Esc fallback for Task Manager)
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+
+    if (e.key === 'Escape') {
+      closePopovers();
+      return;
+    }
+
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'escape') {
+      e.preventDefault();
+      openApp('taskmgr');
+      return;
+    }
+
+    if (typing || !e.altKey || e.ctrlKey || e.metaKey) return;
+
+    const k = e.key.toLowerCase();
+    if (k === 'm') {
+      e.preventDefault();
+      openApp('taskmgr');
+    } else if (k === 't') {
+      e.preventDefault();
+      openApp('terminal');
+    } else if (k === 'g') {
+      e.preventDefault();
+      if (taskviewBtn) taskviewBtn.click();
+    } else if (k === '1' || k === '2' || k === '3') {
+      e.preventDefault();
+      switchDesk(Number(k));
+    } else if (k === 'n') {
+      e.preventDefault();
+      if (activeDesk !== 1) switchDesk(1);
+      stickyCtrl.createNote();
+    } else if (k === 'k') {
+      e.preventDefault();
+      if (clockBtn) clockBtn.click();
+    }
+  });
 }
