@@ -9,6 +9,7 @@
  */
 
 import { playClick } from './sounds.js';
+import { icon } from './icons.js';
 
 export function createTaskManagerItem(lang) {
   const isEn = lang === 'en';
@@ -16,15 +17,15 @@ export function createTaskManagerItem(lang) {
     id: 'taskmgr',
     title: isEn ? 'Task Manager' : 'Görev Yöneticisi',
     short: isEn ? 'Task Mgr' : 'Görev Yön.',
-    icon: '📈',
+    icon: icon('chart', '1.3em'),
     bg: 'linear-gradient(135deg, #0EA5E9, #2563EB)',
     lang: 'System',
     type: 'app-taskmgr',
     github: '',
     live: '',
     desc: isEn
-      ? 'Live hardware telemetry and running window processes.'
-      : 'Canlı donanım grafikleri ve açık pencere süreçleri.'
+      ? 'Sample hardware graphs and open windows.'
+      : 'Örnek donanım grafikleri ve açık pencereler.'
   };
 }
 
@@ -136,13 +137,14 @@ export function mountTaskManagerApp(container, { getLang, getOpenProcesses, clos
               <div class="tm-card-head">
                 <div>
                   <div class="tm-label">Solovix Gateway</div>
-                  <div class="tm-sub">127.0.0.1:11111 · <span class="tm-ok">● ${isEn ? 'Online' : 'Çevrimiçi'}</span></div>
+                  <div class="tm-sub">127.0.0.1:11111</div>
                 </div>
                 <strong class="tm-val" id="tm-net-val">-- ms</strong>
               </div>
               <canvas class="tm-canvas" id="tm-net-canvas"></canvas>
             </div>
           </div>
+          <p class="tm-note">${isEn ? 'The graphs show sample data.' : 'Grafikler örnek veri gösterir.'}</p>
         </div>
 
         <div class="tm-proc-wrap" ${activeTab === 'proc' ? '' : 'hidden'}>

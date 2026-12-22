@@ -24,6 +24,8 @@ function initTheme() {
   const moonIcon = document.getElementById('icon-moon');
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
+  let turningTimer = 0;
+
   const savedTheme = localStorage.getItem('portfolio_theme') || 'dark';
   applyTheme(savedTheme);
 
@@ -31,6 +33,11 @@ function initTheme() {
     themeToggleBtn.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
       const nextTheme = current === 'dark' ? 'light' : 'dark';
+      // Lets the colour tokens fade along with the turning sky. Only on a
+      // click: the saved theme must not fade in on every page load.
+      document.documentElement.classList.add('theme-turning');
+      clearTimeout(turningTimer);
+      turningTimer = setTimeout(() => document.documentElement.classList.remove('theme-turning'), 1900);
       applyTheme(nextTheme);
     });
   }
@@ -40,7 +47,7 @@ function initTheme() {
     localStorage.setItem('portfolio_theme', theme);
 
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'light' ? '#EEF1F3' : '#08090A');
+      metaThemeColor.setAttribute('content', theme === 'light' ? '#E1E8DF' : '#03262A');
     }
 
     if (sunIcon && moonIcon) {
@@ -153,12 +160,12 @@ function initSeason() {
     if (metaThemeColor) {
       const theme = document.documentElement.getAttribute('data-theme') || 'dark';
       const themeColors = {
-        spring: { dark: '#15131A', light: '#F4F1EA' },
-        summer: { dark: '#15131A', light: '#F4F1EA' },
-        autumn: { dark: '#15131A', light: '#F4F1EA' },
-        winter: { dark: '#15131A', light: '#F4F1EA' }
+        spring: { dark: '#03262A', light: '#E1E8DF' },
+        summer: { dark: '#03262A', light: '#E1E8DF' },
+        autumn: { dark: '#03262A', light: '#E1E8DF' },
+        winter: { dark: '#03262A', light: '#E1E8DF' }
       };
-      metaThemeColor.setAttribute('content', themeColors[season]?.[theme] || (theme === 'light' ? '#F4F1EA' : '#15131A'));
+      metaThemeColor.setAttribute('content', themeColors[season]?.[theme] || (theme === 'light' ? '#E1E8DF' : '#03262A'));
     }
 
     // Refresh stacking effect with season-appropriate colors

@@ -10,6 +10,7 @@
  */
 
 import { playClick } from './sounds.js';
+import { icon } from './icons.js';
 
 export function initContextMenu({
   screen,
@@ -47,7 +48,6 @@ export function initContextMenu({
         return `<a class="win11-ctx-item" role="menuitem" href="${item.href}" target="_blank" rel="noopener noreferrer" data-ctx-idx="${idx}">
           <span class="win11-ctx-ic">${item.icon || ''}</span>
           <span class="win11-ctx-lbl">${item.label}</span>
-          <span class="win11-ctx-ext">↗</span>
         </a>`;
       }
       return `<button type="button" class="win11-ctx-item" role="menuitem" data-ctx-idx="${idx}">
@@ -94,13 +94,13 @@ export function initContextMenu({
       : (isEn ? 'Switch to light theme' : 'Açık temaya geç');
 
     return [
-      { icon: '↻', label: isEn ? 'Reset layout' : 'Düzeni sıfırla', action: onResetLayout },
-      { icon: '🖼', label: isEn ? 'Change wallpaper' : 'Duvar kâğıdını değiştir', action: onOpenWallpaperSettings },
-      { icon: isLight ? '🌙' : '☀️', label: themeSwitchLabel, action: onToggleTheme },
+      { icon: icon('refresh', 14), label: isEn ? 'Reset layout' : 'Düzeni sıfırla', action: onResetLayout },
+      { icon: icon('image', 14), label: isEn ? 'Change wallpaper' : 'Duvar kâğıdını değiştir', action: onOpenWallpaperSettings },
+      { icon: icon(isLight ? 'moon' : 'sun', 14), label: themeSwitchLabel, action: onToggleTheme },
       { sep: true },
-      { icon: '📝', label: isEn ? 'New sticky note' : 'Yeni hızlı not', action: onNewNote },
+      { icon: icon('note', 14), label: isEn ? 'New sticky note' : 'Yeni hızlı not', action: onNewNote },
       { sep: true },
-      { icon: '⚙️', label: isEn ? 'Properties → Settings' : 'Özellikler → Ayarlar', action: onOpenSettings }
+      { icon: icon('settings', 14), label: isEn ? 'Settings' : 'Ayarlar', action: onOpenSettings }
     ];
   }
 
@@ -110,15 +110,15 @@ export function initContextMenu({
     if (!repo) return buildDesktopItems();
 
     const items = [
-      { icon: '▶', label: isEn ? 'Open' : 'Aç', action: () => onOpenApp(id) }
+      { icon: icon('open', 14), label: isEn ? 'Open' : 'Aç', action: () => onOpenApp(id) }
     ];
     if (repo.live) {
-      items.push({ icon: '↗', label: isEn ? 'Open in new tab' : 'Yeni sekmede aç', href: repo.live });
+      items.push({ icon: icon('external', 14), label: isEn ? 'Open in new tab' : 'Yeni sekmede aç', href: repo.live });
     }
     if (repo.github && repo.github !== repo.live) {
-      items.push({ icon: '⌥', label: 'GitHub', href: repo.github });
+      items.push({ icon: icon('code', 14), label: 'GitHub', href: repo.github });
     } else if (repo.github && !repo.live) {
-      items.push({ icon: '⌥', label: 'GitHub', href: repo.github });
+      items.push({ icon: icon('code', 14), label: 'GitHub', href: repo.github });
     }
     return items;
   }

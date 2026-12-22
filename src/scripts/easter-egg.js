@@ -162,7 +162,7 @@ export function initEasterEgg() {
       }
     } catch (e) {}
 
-    showToast(t('pacman.unlockedToast') || '👾 Gizli Pac-Man oyunu açıldı! Navigasyon barından oynayabilirsiniz.', true);
+    showToast(t('pacman.unlockedToast') , true);
   }
 
   // 3. Victory Handler (Record Achievement)

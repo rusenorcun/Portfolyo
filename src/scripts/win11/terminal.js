@@ -17,7 +17,7 @@ export function createTerminalItem(lang) {
   const isEn = lang === 'en';
   return {
     id: 'terminal',
-    title: 'Windows Terminal — PowerShell',
+    title: 'Windows PowerShell',
     short: 'Terminal',
     icon: '>_',
     bg: 'linear-gradient(135deg, #1E293B, #0F172A)',
@@ -152,8 +152,8 @@ export function mountTerminalApp(container, {
 
       case 'whoami':
         write(isEn
-          ? 'Ruşen Orçun Koçer — Computer Engineer · Backend & AI'
-          : 'Ruşen Orçun Koçer — Bilgisayar Mühendisi · Backend & Yapay Zeka');
+          ? 'Ruşen Orçun Koçer, computer engineer'
+          : 'Ruşen Orçun Koçer, bilgisayar mühendisi');
         break;
 
       case 'neofetch':
@@ -170,7 +170,7 @@ export function mountTerminalApp(container, {
       case 'ls':
       case 'dir':
         write(repos.map(r =>
-          `<div class="term-proj-row"><span class="term-accent">${esc(r.id)}</span> <span class="term-dim">[${esc(r.lang)}]</span> — ${esc(r.title)}</div>`
+          `<div class="term-proj-row"><span class="term-accent">${esc(r.id)}</span> <span class="term-dim">[${esc(r.lang)}]</span> ${esc(r.title)}</div>`
         ).join(''));
         break;
 

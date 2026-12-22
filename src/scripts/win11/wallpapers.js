@@ -1,11 +1,12 @@
 /**
  * Live Pure-CSS Wallpaper Gallery (Feature 5)
- * - 4 animated pure-CSS wallpapers (both Dark & Light + prefers-reduced-motion)
- * - Persisted in cookie: rorcun_win11_wallpaper_v1
+ * - Until the visitor picks one, the wallpaper follows the site theme
+ * - A pick is kept in a cookie (rorcun_win11_wallpaper_v1) and survives theme
+ *   changes until another pick or "Reset layout"
  * - Applied to #win11-screen and Task View preview thumbnails
  */
 
-import { getCookie, setCookie } from './cookies.js';
+import { getCookie, setCookie, deleteCookie } from './cookies.js';
 import { playClick } from './sounds.js';
 
 export const WALLPAPER_COOKIE = 'rorcun_win11_wallpaper_v1';
@@ -17,6 +18,13 @@ export const WALLPAPERS = [
     nameEn: 'Bloom Live',
     descTr: 'Yumuşak mavi-mor Windows 11 ışığı',
     descEn: 'Soft blue-violet Windows 11 glow'
+  },
+  {
+    id: 'hills',
+    nameTr: 'Yeşil Tepeler',
+    nameEn: 'Green Hills',
+    descTr: 'Koyu yeşil sırtlar ve sarı güneş',
+    descEn: 'Deep green ridges and a yellow sun'
   },
   {
     id: 'aurora',
@@ -36,62 +44,75 @@ export const WALLPAPERS = [
     id: 'carbon',
     nameTr: 'Minimal Karbon',
     nameEn: 'Minimal Carbon Pulse',
-    descTr: 'İnce nabızlı koyu/açık karbon doku',
+    descTr: 'İnce nabızlı koyu karbon doku',
     descEn: 'Subtle pulsing minimalist carbon'
   }
 ];
 
 const VALID_IDS = new Set(WALLPAPERS.map(w => w.id));
 
-let currentWallpaper = (() => {
+const THEME_DEFAULTS = { dark: 'bloom', light: 'hills' };
+
+// The visitor's own pick, or null while the theme default applies.
+let picked = (() => {
   const saved = getCookie(WALLPAPER_COOKIE);
-  return saved && VALID_IDS.has(saved) ? saved : 'bloom';
+  return saved && VALID_IDS.has(saved) ? saved : null;
 })();
 
 export function getWallpaper() {
-  return currentWallpaper;
+  const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  return picked || THEME_DEFAULTS[theme];
 }
 
-export function getWallpaperMeta(id = currentWallpaper) {
+export function getWallpaperMeta(id = getWallpaper()) {
   return WALLPAPERS.find(w => w.id === id) || WALLPAPERS[0];
 }
 
-export function applyWallpaperToDom(id = currentWallpaper) {
-  const screen = document.getElementById('win11-screen');
-  if (screen) {
-    screen.setAttribute('data-wallpaper', id);
-  }
-  ['tv-thumb-1', 'tv-thumb-2', 'tv-thumb-3'].forEach(tid => {
-    const el = document.getElementById(tid);
-    if (el) el.setAttribute('data-wallpaper', id);
+function applyWallpaper() {
+  const id = getWallpaper();
+  ['win11-screen', 'tv-thumb-1', 'tv-thumb-2', 'tv-thumb-3'].forEach(elId => {
+    document.getElementById(elId)?.setAttribute('data-wallpaper', id);
   });
+  // Keep an open Personalization tab in step
+  document.querySelectorAll('[data-wp-pick]').forEach(card => {
+    const active = card.dataset.wpPick === id;
+    card.classList.toggle('active', active);
+    card.setAttribute('aria-pressed', String(active));
+  });
+  document.dispatchEvent(new CustomEvent('win11WallpaperChanged', { detail: { id } }));
 }
 
 export function setWallpaper(id) {
-  const next = VALID_IDS.has(id) ? id : 'bloom';
-  currentWallpaper = next;
-  setCookie(WALLPAPER_COOKIE, next);
-  applyWallpaperToDom(next);
+  if (!VALID_IDS.has(id)) return;
+  picked = id;
+  setCookie(WALLPAPER_COOKIE, id);
+  applyWallpaper();
   playClick();
-  document.dispatchEvent(new CustomEvent('win11WallpaperChanged', { detail: { id: next } }));
-  return next;
+}
+
+export function resetWallpaper() {
+  picked = null;
+  deleteCookie(WALLPAPER_COOKIE);
+  applyWallpaper();
 }
 
 export function cycleWallpaper() {
-  const idx = WALLPAPERS.findIndex(w => w.id === currentWallpaper);
-  const next = WALLPAPERS[(idx + 1) % WALLPAPERS.length];
-  return setWallpaper(next.id);
+  const idx = WALLPAPERS.findIndex(w => w.id === getWallpaper());
+  setWallpaper(WALLPAPERS[(idx + 1) % WALLPAPERS.length].id);
 }
 
 export function initWallpaper() {
-  applyWallpaperToDom(currentWallpaper);
+  applyWallpaper();
+  new MutationObserver(() => {
+    if (!picked) applyWallpaper();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
 export function renderPersonalizationTab(lang) {
   const isEn = lang === 'en';
   const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   const cards = WALLPAPERS.map(wp => {
-    const active = wp.id === currentWallpaper;
+    const active = wp.id === getWallpaper();
     return `
       <button type="button" class="wp-card ${active ? 'active' : ''}" data-wp-pick="${wp.id}" aria-pressed="${active ? 'true' : 'false'}">
         <div class="wp-preview" data-wp-preview="${wp.id}">
@@ -102,7 +123,7 @@ export function renderPersonalizationTab(lang) {
           <span class="wp-name">${isEn ? wp.nameEn : wp.nameTr}</span>
           <span class="wp-desc">${isEn ? wp.descEn : wp.descTr}</span>
         </div>
-        ${active ? `<span class="wp-badge">${isEn ? 'Active' : 'Aktif'}</span>` : ''}
+        <span class="wp-badge">${isEn ? 'Active' : 'Aktif'}</span>
       </button>
     `;
   }).join('');
@@ -112,7 +133,7 @@ export function renderPersonalizationTab(lang) {
       <div class="wp-head-row">
         <h3 style="margin:0;font-size:1.1rem;font-weight:700;">${isEn ? 'Personalization' : 'Kişiselleştirme'}</h3>
         <button type="button" class="wset-back-btn wp-back-btn" id="wp-back-desktop-btn">
-          ${isEn ? '← Back to Desktop' : '← Masaüstüne Dön'}
+          ${isEn ? 'Back to Desktop' : 'Masaüstüne Dön'}
         </button>
       </div>
       <p style="margin:6px 0 0;font-size:.76rem;line-height:1.55;opacity:.85;">
@@ -127,8 +148,8 @@ export function renderPersonalizationTab(lang) {
         <span class="wset-spec-key">${isEn ? 'Device Theme' : 'Cihaz Teması'}</span>
         <button type="button" class="win11-link-btn ghost" id="wset-theme-toggle-btn" style="padding:4px 10px;font-size:.7rem;">
           ${theme === 'light'
-            ? (isEn ? 'Midnight Blue → Silver' : 'Gece Mavisi → Gümüş')
-            : (isEn ? 'Silver → Midnight Blue' : 'Gümüş → Gece Mavisi')}
+            ? (isEn ? 'Switch to Midnight Blue' : 'Gece Mavisine geç')
+            : (isEn ? 'Switch to Silver' : 'Gümüşe geç')}
         </button>
       </div>
     </div>

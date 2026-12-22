@@ -6,6 +6,7 @@
  */
 
 import { playError, playClick } from './sounds.js';
+import { icon } from './icons.js';
 
 export const RECYCLE_BIN_SVG = `
   <svg width="36" height="36" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -32,7 +33,7 @@ export function createRecycleBinItem(lang) {
     id: 'recycle-bin',
     title: isEn ? 'Recycle Bin' : 'Geri Dönüşüm',
     short: isEn ? 'Recycle Bin' : 'Geri Dönüşüm',
-    icon: '🗑',
+    icon: icon('trash', '1.3em'),
     iconSvg: RECYCLE_BIN_SVG,
     bg: 'linear-gradient(135deg, #64748B, #334155)',
     lang: isEn ? 'Archive' : 'Arşiv',
@@ -62,20 +63,20 @@ export function mountRecycleBinApp(container, screen, getLang) {
     modalEl.innerHTML = `
       <div class="win11-dialog" role="dialog" aria-modal="true" aria-labelledby="rb-arch-title">
         <div class="win11-dialog-head">
-          <span id="rb-arch-title">📦 biehliyet.com</span>
+          <span id="rb-arch-title">biehliyet.com</span>
           <button type="button" class="win11-ctrl-btn close" data-close-dlg aria-label="${isEn ? 'Close' : 'Kapat'}">✕</button>
         </div>
         <div class="win11-dialog-body">
           <p style="margin:0 0 10px;line-height:1.55;">
             ${isEn
-              ? 'Driving-school workflow digitization startup co-founded in 2024. Actively managed for 1 year with 6 driving-school B2B partnerships; handled full-stack development, product management, and backend API integrations. No longer active today.'
-              : '2024 sürücü kursu dijitalleştirme girişimi; 1 yıl aktif yönetim, 6 sürücü kursu B2B ortaklığı. Full-stack geliştirme, ürün yönetimi ve backend API entegrasyonları üstlenildi. Bugün aktif değil.'}
+              ? 'A startup I co-founded in 2024 to move driving school paperwork online. I ran it for a year, working on the code, the product and the API integrations.'
+              : 'Sürücü kurslarının işlerini dijitale taşımak için 2024\'te ortak kurduğum girişim. Bir yıl boyunca yönettim; yazılımı, ürünü ve API entegrasyonlarını üstlendim.'}
           </p>
           <div class="rb-meta-grid">
             <div><small>${isEn ? 'Status' : 'Durum'}</small><strong>${isEn ? 'Archived' : 'Arşivlendi'}</strong></div>
             <div><small>${isEn ? 'Duration' : 'Süre'}</small><strong>${isEn ? '1 year active' : '1 yıl aktif'}</strong></div>
-            <div><small>${isEn ? 'B2B Partners' : 'B2B Ortaklık'}</small><strong>${isEn ? '6 driving schools' : '6 sürücü kursu'}</strong></div>
-            <div><small>${isEn ? 'Role' : 'Rol'}</small><strong>${isEn ? 'Co-Founder · Full-Stack' : 'Kurucu Ortak · Full-Stack'}</strong></div>
+            <div><small>${isEn ? 'Partners' : 'İş Ortakları'}</small><strong>${isEn ? '6 driving schools' : '6 sürücü kursu'}</strong></div>
+            <div><small>${isEn ? 'Role' : 'Rol'}</small><strong>${isEn ? 'Co-founder, developer' : 'Kurucu ortak, geliştirici'}</strong></div>
           </div>
         </div>
         <div class="win11-dialog-foot">
@@ -128,25 +129,25 @@ export function mountRecycleBinApp(container, screen, getLang) {
     container.innerHTML = `
       <div class="rb-shell">
         <div class="rb-path">
-          <span>🗑</span>
+          ${icon('trash', 14)}
           <span>${isEn ? 'This PC &gt; Recycle Bin' : 'Bu Bilgisayar &gt; Geri Dönüşüm'}</span>
           <span class="rb-count">${isEn ? '2 items' : '2 öğe'}</span>
         </div>
         <div class="rb-list" role="list">
           <button type="button" class="rb-item" data-rb-item="biehliyet">
-            <div class="rb-item-icon archive">📦</div>
+            <div class="rb-item-icon archive">${icon('archive', 20)}</div>
             <div class="rb-item-info">
               <div class="rb-item-name">biehliyet.com</div>
-              <div class="rb-item-sub">${isEn ? 'Driving school startup · 6 B2B partners · Inactive' : 'Sürücü kursu girişimi · 6 B2B ortak · Aktif değil'}</div>
+              <div class="rb-item-sub">${isEn ? 'Driving school startup, no longer active' : 'Sürücü kursu girişimi, artık aktif değil'}</div>
             </div>
             <span class="rb-item-type">${isEn ? 'Archive' : 'Arşiv'}</span>
           </button>
 
           <button type="button" class="rb-item" data-rb-item="homework">
-            <div class="rb-item-icon folder">📁</div>
+            <div class="rb-item-icon folder">${icon('folder', 20)}</div>
             <div class="rb-item-info">
               <div class="rb-item-name">${isEn ? 'University Assignments' : 'Üniversite Ödevleri'}</div>
-              <div class="rb-item-sub">${isEn ? 'File Folder · Deleted' : 'Dosya Klasörü · Silindi'}</div>
+              <div class="rb-item-sub">${isEn ? 'File folder' : 'Dosya klasörü'}</div>
             </div>
             <span class="rb-item-type">4.2 GB</span>
           </button>

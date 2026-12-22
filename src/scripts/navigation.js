@@ -236,8 +236,9 @@ export function updateStackingEffect() {
         const range = nextTop - elTop;
 
         if (range > 0) {
-          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-          const REST_OPACITY = isLight ? 0.025 : 0.06;
+          // A departed section fades out completely; any residue shows through
+          // the transparent headers and cards of the section above it.
+          const REST_OPACITY = 0;
 
           if (scrollY >= elTop && scrollY < nextTop) {
             // Transition in progress between section index and index + 1
@@ -270,41 +271,7 @@ export function updateStackingEffect() {
             el.style.willChange = 'transform, opacity';
             return;
           } else if (scrollY >= nextTop) {
-            // Behind the page that was entered (nextEl).
-            const nextNextId = SECTION_IDS[index + 2];
-            const nextNextEl = nextNextId ? document.getElementById(nextNextId) : null;
-
-            if (nextNextEl) {
-              const nextNextTop = getElementDocumentTop(nextNextEl);
-              const nextRange = nextNextTop - nextTop;
-
-              if (nextRange > 0 && scrollY < nextNextTop) {
-                // Active page is nextEl (or in transition towards nextNextEl).
-                const subLinear = Math.max(0, Math.min(1, (scrollY - nextTop) / nextRange));
-                const subOpacity = REST_OPACITY * (1 - Math.pow(subLinear, 0.75));
-
-                if (subOpacity > 0.005) {
-                  el.style.transform = `translateY(${(vh * 0.62).toFixed(1)}px) scale(0.965)`;
-                  el.style.opacity = subOpacity.toFixed(3);
-                  el.style.visibility = 'visible';
-                  el.style.transformOrigin = 'center 32%';
-                  el.style.pointerEvents = 'none';
-                  el.style.willChange = 'auto';
-                  return;
-                }
-              }
-            } else {
-              // nextEl is the last section (Contact). Section remains subtly visible under it as ambient depth.
-              el.style.transform = `translateY(${(vh * 0.62).toFixed(1)}px) scale(0.965)`;
-              el.style.opacity = REST_OPACITY.toFixed(3);
-              el.style.visibility = 'visible';
-              el.style.transformOrigin = 'center 32%';
-              el.style.pointerEvents = 'none';
-              el.style.willChange = 'auto';
-              return;
-            }
-
-            // More than 1 section behind: hide to avoid multi-layer clutter
+            // Fully behind the current section
             el.style.transform = `translateY(${(vh * 0.62).toFixed(1)}px) scale(0.965)`;
             el.style.opacity = '0';
             el.style.visibility = 'hidden';

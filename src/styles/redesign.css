@@ -1,13 +1,13 @@
 /* ==========================================================================
    Portfolyo Redesign Layer — rorcun.com
-   Recipe:
-     Dark (default): #41 Linear Ultra-Koyu + #44 Akışkan Aurora & Sıvı Cam
-     Light:          #05 İskandinav Fjord + #42 Apple Titanium + #14 macOS Aqua
-     Typography:     #42 Apple Keynote Bento Grid (Inter tight display)
-     Projects UI:    Modern Laptop + Interactive Windows 11 Desktop
+   Both themes show one illustrated valley (landscape.js).
+   Dark:        midnight green night: moon, stars, fireflies. Moon-yellow accent.
+   Light:       morning: sun, clouds, birds. Deep green accent.
+   Typography:  Sofia Sans (body) + Sofia Sans Condensed (headings)
+   Projects UI: laptop + interactive Windows 11 desktop, keeps its own blue
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans:wght@400;500;600;700;800&display=swap');
 
 /* --------------------------------------------------------------------------
    1. DESIGN TOKENS (Dark Default + Light Fjord Override)
@@ -15,123 +15,190 @@
 :root,
 [data-theme="dark"],
 [data-theme="dark"][data-season] {
-  --bg-base: #08090A;
-  --bg-sunken: #050608;
-  --bg-elevated: #0F1117;
-  --bg-surface: rgba(16, 18, 26, 0.66);
-  --bg-surface-hover: rgba(24, 28, 40, 0.84);
-  --bg-card: rgba(15, 17, 25, 0.62);
-  --bg-glass: rgba(14, 16, 24, 0.56);
-  --bg-glass-strong: rgba(14, 16, 24, 0.90);
+  --bg-base: #03262A;
+  --bg-sunken: #021A1E;
+  --bg-elevated: #0A3B3D;
+  --bg-surface: rgba(8, 54, 56, 0.82);
+  --bg-surface-hover: rgba(12, 72, 72, 0.94);
+  --bg-card: rgba(6, 46, 49, 0.82);
+  --bg-glass: rgba(5, 42, 45, 0.78);
+  --bg-glass-strong: rgba(4, 36, 40, 0.96);
 
-  /* Crisp Linear Indigo-Ice Accent */
-  --accent: #7C8CF8;
-  --accent-deep: #5E6AD2;
-  --accent-soft: #B4BEFE;
-  --accent-wash: rgba(124, 140, 248, 0.12);
-  --accent-line: rgba(124, 140, 248, 0.30);
-  --accent-wash-strong: rgba(124, 140, 248, 0.22);
-  --accent-hot: #5E6AD2;
+  /* Moon yellow, always lettered in midnight green */
+  --accent: #F6CB52;
+  --accent-deep: #F6CB52;
+  --accent-soft: #FBE08F;
+  --accent-wash: rgba(246, 203, 82, 0.11);
+  --accent-line: rgba(246, 203, 82, 0.32);
+  --accent-wash-strong: rgba(246, 203, 82, 0.20);
+  --accent-hot: #F6CB52;
 
-  --sand: #2DD4BF;
-  --sand-soft: #7AE8DA;
-  --sand-wash: rgba(45, 212, 191, 0.12);
+  --on-accent: #03262A;
+
+  --sand: #8FDCC0;
+  --sand-soft: #BDEBDA;
+  --sand-wash: rgba(143, 220, 192, 0.12);
 
   --purple-primary: var(--accent);
   --purple-electric: var(--accent-deep);
   --purple-light: var(--accent-soft);
-  --purple-glow: rgba(124, 140, 248, 0.18);
-  --purple-glow-soft: rgba(124, 140, 248, 0.08);
+  --purple-glow: rgba(246, 203, 82, 0.14);
+  --purple-glow-soft: rgba(246, 203, 82, 0.07);
 
-  --text-primary: #F4F6FA;
-  --text-secondary: #A8B0C2;
-  --text-muted: #7B8498;
-  --text-dim: #555E70;
+  --text-primary: #F3F7EC;
+  --text-secondary: #C9DFD6;
+  --text-muted: #B2D0C7;
+  --text-dim: #B2D0C7;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-quiet: rgba(255, 255, 255, 0.05);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-highlight: rgba(180, 190, 254, 0.42);
+  --border-subtle: rgba(190, 240, 222, 0.12);
+  --border-quiet: rgba(190, 240, 222, 0.07);
+  --border-strong: rgba(190, 240, 222, 0.24);
+  --border-highlight: rgba(251, 224, 143, 0.46);
 
-  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  --glass-shadow: 0 2px 6px rgba(0, 0, 0, 0.38), 0 18px 46px rgba(0, 0, 0, 0.48);
-  --glass-shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.45), 0 28px 70px rgba(0, 0, 0, 0.58);
+  --edge-light: inset 0 1px 0 rgba(190, 240, 222, 0.07);
+  --glass-shadow: 0 1px 3px rgba(0, 12, 14, 0.30), 0 10px 26px rgba(0, 12, 14, 0.26);
+  --glass-shadow-lift: 0 3px 8px rgba(0, 12, 14, 0.34), 0 20px 44px rgba(0, 12, 14, 0.36);
   --glass-blur: blur(16px) saturate(1.25);
   --glass-blur-heavy: blur(24px) saturate(1.35);
 
-  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  --font-display: 'Sofia Sans Condensed', 'Sofia Sans', 'Arial Narrow', sans-serif;
+  --font-sans: 'Sofia Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --ls-display: -0.04em;
-  --ls-title: -0.03em;
-  --ls-body: -0.01em;
+  --ls-display: -0.012em;
+  --ls-title: -0.008em;
+  --ls-body: 0;
 
-  --aurora-1: rgba(94, 106, 210, 0.22);
-  --aurora-2: rgba(45, 212, 191, 0.16);
-  --aurora-3: rgba(167, 139, 250, 0.14);
 }
 
 [data-theme="light"],
 [data-theme="light"][data-season] {
-  --bg-base: #EEF1F3;
-  --bg-sunken: #E4E8EC;
-  --bg-elevated: #F5F5F7;
-  --bg-surface: rgba(255, 255, 255, 0.78);
-  --bg-surface-hover: rgba(255, 255, 255, 0.94);
-  --bg-card: rgba(255, 255, 255, 0.74);
-  --bg-glass: rgba(255, 255, 255, 0.66);
-  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+  --bg-base: #E1E8DF;
+  --bg-sunken: #D5DED3;
+  --bg-elevated: #F1F5EF;
+  --bg-surface: rgba(247, 250, 245, 0.86);
+  --bg-surface-hover: rgba(252, 253, 250, 0.96);
+  --bg-card: rgba(247, 250, 245, 0.84);
+  --bg-glass: rgba(247, 250, 245, 0.78);
+  --bg-glass-strong: rgba(247, 250, 245, 0.97);
 
-  /* Nordic Fjord + Apple Blue */
-  --accent: #0071E3;
-  --accent-deep: #005BB5;
-  --accent-soft: #2563EB;
-  --accent-wash: rgba(0, 113, 227, 0.09);
-  --accent-line: rgba(0, 113, 227, 0.24);
-  --accent-wash-strong: rgba(0, 113, 227, 0.16);
-  --accent-hot: #0071E3;
+  /* Deep sign green */
+  --accent: #11402F;
+  --accent-deep: #11402F;
+  --accent-soft: #0D3326;
+  --accent-wash: rgba(17, 64, 47, 0.09);
+  --accent-line: rgba(17, 64, 47, 0.28);
+  --accent-wash-strong: rgba(17, 64, 47, 0.16);
+  --accent-hot: #11402F;
 
-  --sand: #0F766E;
-  --sand-soft: #0D9488;
-  --sand-wash: rgba(15, 118, 110, 0.09);
+  --on-accent: #F7FAF5;
+
+  --sand: #855A00;
+  --sand-soft: #855A00;
+  --sand-wash: rgba(133, 90, 0, 0.09);
 
   --purple-primary: var(--accent);
   --purple-electric: var(--accent-deep);
   --purple-light: var(--accent-soft);
-  --purple-glow: rgba(0, 113, 227, 0.14);
-  --purple-glow-soft: rgba(0, 113, 227, 0.06);
+  --purple-glow: rgba(17, 64, 47, 0.12);
+  --purple-glow-soft: rgba(17, 64, 47, 0.06);
 
-  --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #5B6474;
-  --text-dim: #8B95A5;
+  --text-primary: #14251E;
+  --text-secondary: #2A3E34;
+  --text-muted: #3D5147;
+  --text-dim: #3D5147;
 
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-quiet: rgba(15, 23, 42, 0.05);
-  --border-strong: rgba(15, 23, 42, 0.15);
-  --border-highlight: rgba(0, 113, 227, 0.36);
+  --border-subtle: rgba(20, 37, 30, 0.12);
+  --border-quiet: rgba(20, 37, 30, 0.07);
+  --border-strong: rgba(20, 37, 30, 0.22);
+  --border-highlight: rgba(17, 64, 47, 0.40);
 
   --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 14px 36px rgba(15, 23, 42, 0.07);
-  --glass-shadow-lift: 0 6px 14px rgba(15, 23, 42, 0.06), 0 24px 56px rgba(15, 23, 42, 0.11);
+  --glass-shadow: 0 1px 3px rgba(20, 37, 30, 0.06), 0 10px 26px rgba(20, 37, 30, 0.07);
+  --glass-shadow-lift: 0 4px 10px rgba(20, 37, 30, 0.08), 0 20px 44px rgba(20, 37, 30, 0.12);
 
-  --aurora-1: rgba(56, 189, 248, 0.16);
-  --aurora-2: rgba(99, 102, 241, 0.10);
-  --aurora-3: rgba(45, 212, 191, 0.12);
+}
+
+/* Registered as colours so the theme change can fade them on the root element.
+   Everything that reads a token follows in step; no per-element transitions. */
+@property --bg-base { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-sunken { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-elevated { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-surface { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-surface-hover { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-card { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-glass { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --bg-glass-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-deep { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-soft { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-wash { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-line { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-wash-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --accent-hot { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sand { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sand-soft { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --sand-wash { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --purple-glow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --purple-glow-soft { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-primary { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-secondary { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-muted { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --text-dim { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-subtle { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-quiet { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-strong { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --border-highlight { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-turning {
+    transition-property: --bg-base,
+      --bg-sunken,
+      --bg-elevated,
+      --bg-surface,
+      --bg-surface-hover,
+      --bg-card,
+      --bg-glass,
+      --bg-glass-strong,
+      --accent,
+      --accent-deep,
+      --accent-soft,
+      --accent-wash,
+      --accent-line,
+      --accent-wash-strong,
+      --accent-hot,
+      --on-accent,
+      --sand,
+      --sand-soft,
+      --sand-wash,
+      --purple-glow,
+      --purple-glow-soft,
+      --text-primary,
+      --text-secondary,
+      --text-muted,
+      --text-dim,
+      --border-subtle,
+      --border-quiet,
+      --border-strong,
+      --border-highlight;
+    transition-duration: 0.4s;
+    transition-delay: 0.75s;
+    transition-timing-function: ease-in-out;
+  }
 }
 
 /* Sleek theme-aware global page scrollbar */
 html[data-theme="dark"] {
   color-scheme: dark;
   scrollbar-width: thin;
-  scrollbar-color: rgba(180, 190, 254, 0.28) #08090A;
+  scrollbar-color: rgba(190, 240, 222, 0.28) #03262A;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
   scrollbar-width: thin;
-  scrollbar-color: rgba(15, 23, 42, 0.22) #EEF1F3;
+  scrollbar-color: rgba(20, 37, 30, 0.22) #E1E8DF;
 }
 
 html::-webkit-scrollbar,
@@ -142,40 +209,40 @@ body::-webkit-scrollbar {
 
 html[data-theme="dark"]::-webkit-scrollbar-track,
 html[data-theme="dark"] body::-webkit-scrollbar-track {
-  background: #08090A;
+  background: #03262A;
 }
 
 html[data-theme="dark"]::-webkit-scrollbar-thumb,
 html[data-theme="dark"] body::-webkit-scrollbar-thumb {
-  background: rgba(180, 190, 254, 0.24);
+  background: rgba(190, 240, 222, 0.24);
   border-radius: 999px;
-  border: 2px solid #08090A;
+  border: 2px solid #03262A;
 }
 
 html[data-theme="dark"]::-webkit-scrollbar-thumb:hover,
 html[data-theme="dark"] body::-webkit-scrollbar-thumb:hover {
-  background: rgba(124, 140, 248, 0.55);
+  background: rgba(246, 203, 82, 0.55);
 }
 
 html[data-theme="light"]::-webkit-scrollbar-track,
 html[data-theme="light"] body::-webkit-scrollbar-track {
-  background: #EEF1F3;
+  background: #E1E8DF;
 }
 
 html[data-theme="light"]::-webkit-scrollbar-thumb,
 html[data-theme="light"] body::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.20);
+  background: rgba(20, 37, 30, 0.20);
   border-radius: 999px;
-  border: 2px solid #EEF1F3;
+  border: 2px solid #E1E8DF;
 }
 
 html[data-theme="light"]::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] body::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 113, 227, 0.50);
+  background: rgba(17, 64, 47, 0.50);
 }
 
 /* --------------------------------------------------------------------------
-   2. LIQUID AURORA BACKDROP (#44)
+   2. GROUND AND BROWSER SURFACES
    -------------------------------------------------------------------------- */
 body {
   background: var(--bg-base);
@@ -183,93 +250,30 @@ body {
   overflow-x: hidden;
 }
 
-.aurora-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-.aurora-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.9;
-  will-change: transform;
+input,
+textarea {
+  caret-color: var(--accent);
 }
 
-.aurora-blob.b1 {
-  width: 56vw;
-  height: 56vw;
-  top: -22vw;
-  left: -10vw;
-  background: radial-gradient(circle, var(--aurora-1) 0%, transparent 68%);
-  animation: auroraDrift1 22s ease-in-out infinite alternate;
-}
-
-.aurora-blob.b2 {
-  width: 48vw;
-  height: 48vw;
-  bottom: -18vw;
-  right: -12vw;
-  background: radial-gradient(circle, var(--aurora-2) 0%, transparent 70%);
-  animation: auroraDrift2 26s ease-in-out infinite alternate;
-}
-
-.aurora-blob.b3 {
-  width: 38vw;
-  height: 38vw;
-  top: 32vh;
-  left: 34vw;
-  background: radial-gradient(circle, var(--aurora-3) 0%, transparent 70%);
-  animation: auroraDrift3 19s ease-in-out infinite alternate;
-}
-
-@keyframes auroraDrift1 {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
-}
-
-@keyframes auroraDrift2 {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to   { transform: translate3d(-9vw, -7vh, 0) scale(1.08); }
-}
-
-@keyframes auroraDrift3 {
-  from { transform: translate3d(0, 0, 0) scale(0.95); }
-  to   { transform: translate3d(-6vw, 8vh, 0) scale(1.1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aurora-blob { animation: none; }
-}
-
-/* Linear top spotlight */
-body::after {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(1100px, 100vw);
-  height: 360px;
-  background: radial-gradient(ellipse 60% 100% at 50% 0%, var(--accent-wash-strong), transparent 72%);
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* Apple Keynote Bento typography polish */
+/* Headings are set like sign lettering: condensed, heavy, large */
 .hero-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.045em;
+  font-size: clamp(2.7rem, 7.4vw, 6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--ls-display);
 }
 
 .section-title {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: var(--ls-title);
 }
 
 .section-badge {
@@ -291,6 +295,16 @@ body::after {
   color: var(--accent);
 }
 
+.ctrl-btn.active {
+  background: var(--accent-deep);
+  color: var(--on-accent);
+}
+
+.ui-ic {
+  flex-shrink: 0;
+  vertical-align: -0.15em;
+}
+
 /* Header Controls (Aqua Glass Pill) */
 .header-controls {
   background: var(--bg-glass);
@@ -306,7 +320,6 @@ body::after {
 .about-nav-panel,
 .portrait-card,
 .contact-info-panel .contact-chip,
-.contact-form-card,
 .globe-glass-card,
 .hardware-bento {
   background: var(--bg-card);
@@ -317,19 +330,21 @@ body::after {
   border-radius: 22px;
 }
 
-/* Primary Buttons: Linear / Apple crispness */
+/* Primary Buttons */
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent-deep), var(--accent));
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px var(--accent-wash-strong);
+  background: var(--accent-deep);
+  color: var(--on-accent);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   border-radius: 12px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3), 0 14px 34px var(--accent-wash-strong);
+  background: var(--accent-deep);
+  filter: brightness(1.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .btn-secondary {
@@ -340,18 +355,25 @@ body::after {
   color: var(--text-primary);
 }
 
+/* Copy that sits straight on the hills by day, without a card behind it */
+[data-theme="light"] .form-label,
+[data-theme="light"] .copyright-text {
+  color: var(--text-primary);
+}
+
 /* --------------------------------------------------------------------------
    3. HERO EXPANDABLE PROJECTS DROPDOWN (Overlays without shifting Contact!)
    -------------------------------------------------------------------------- */
 .hero-actions {
   position: relative;
   z-index: 40;
+  align-items: stretch;
 }
 
 .hero-projects-dropdown-wrap {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
 }
 
 .hero-projects-trigger {
@@ -372,8 +394,9 @@ body::after {
   top: calc(100% + 6px);
   left: 0;
   width: min(460px, calc(100vw - 32px));
-  max-height: calc(100vh - 180px);
+  max-height: var(--hpm-max, calc(100vh - 180px)); /* measured on open by hero-projects-menu.js */
   overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 120; /* Strictly overlays "İletişime Geç" without shifting layout */
   background: var(--bg-glass-strong);
   backdrop-filter: var(--glass-blur-heavy);
@@ -397,6 +420,18 @@ body::after {
   visibility: visible;
 }
 
+/* Not enough room below (phones: the bottom nav): open above the button. */
+.hero-projects-dropdown-wrap.opens-up .hero-projects-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* Later sections stack above #hero, so an open menu that reaches past the hero
+   would be drawn under the Projects heading and the device. */
+#hero:has(.hero-projects-dropdown-wrap.open) {
+  z-index: 20;
+}
+
 .hpm-header {
   display: flex;
   align-items: center;
@@ -412,12 +447,6 @@ body::after {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
-}
-
-.hpm-hint {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--text-dim);
 }
 
 .hpm-list {
@@ -461,14 +490,6 @@ body::after {
   display: flex;
   align-items: center;
   gap: 7px;
-}
-
-.hpm-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
 }
 
 .hpm-sub {
@@ -539,7 +560,7 @@ body::after {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-primary);
-  background: linear-gradient(135deg, var(--accent-wash), var(--sand-wash));
+  background: var(--accent-wash);
   border: 1px solid var(--accent-line);
   transition: all 0.18s ease;
 }
@@ -559,12 +580,7 @@ body::after {
     transform: translateX(-50%) translateY(0) scale(1);
   }
   .hpm-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .hpm-btns {
-    width: 100%;
-    justify-content: flex-end;
+    padding-block: 5px;
   }
 }
 
@@ -1041,7 +1057,7 @@ body.win11-fullscreen-active .sticky-nav {
   overflow: hidden;
   overscroll-behavior: contain;
   user-select: none;
-  font-family: 'Segoe UI Variable', 'Inter', -apple-system, sans-serif;
+  font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, sans-serif;
   background:
     radial-gradient(ellipse 68% 58% at 50% 56%, rgba(56, 130, 246, 0.48), transparent 65%),
     radial-gradient(ellipse 46% 44% at 62% 40%, rgba(168, 85, 247, 0.35), transparent 62%),
@@ -1154,8 +1170,9 @@ body.win11-fullscreen-active .sticky-nav {
   word-break: break-word;
 }
 
-[data-theme="light"] .win11-shortcut span {
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
+/* Every wallpaper is dark, so desktop labels stay light in both site themes. */
+[data-theme="light"] .win11-desktop-icons .win11-shortcut {
+  color: #F4F7FC;
 }
 
 .win11-desktop-tip {
@@ -2624,16 +2641,6 @@ body.win11-fullscreen-active .sticky-nav {
 
 .np-item p { margin: 0; opacity: 0.85; }
 
-.np-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.np-dot.ok { background: #22C55E; }
-.np-dot.info { background: #38BDF8; }
-.np-dot.warn { background: #FBBF24; }
-
 /* --------------------------------------------------------------------------
    Windows 11 Dual Virtual Desktops (Win + Tab Slide Transition)
    -------------------------------------------------------------------------- */
@@ -3224,7 +3231,11 @@ body.win11-fullscreen-active .sticky-nav {
   .win11-shortcut {
     width: 74px;
     height: 76px;
+    padding: 4px 0;
   }
+  .win11-shortcut span { flex-shrink: 0; }
+  /* Let the panel scroll instead of squashing (and clipping) its cards */
+  .wset-main > * { flex-shrink: 0; }
 
   .wset-body { grid-template-columns: 1fr; }
   .wset-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }

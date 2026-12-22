@@ -8,6 +8,7 @@
  */
 
 import { playClick, playBoot } from './sounds.js';
+import { icon } from './icons.js';
 
 export function initPowerControls({
   stage,
@@ -33,8 +34,8 @@ export function initPowerControls({
       powerBtn.title = isEn ? 'Power' : 'Güç';
       powerBtn.setAttribute('aria-label', isEn ? 'Power menu' : 'Güç menüsü');
     }
-    if (restartBtn) restartBtn.textContent = isEn ? '↻ Restart' : '↻ Yeniden Başlat';
-    if (sleepBtn) sleepBtn.textContent = isEn ? '☾ Sleep' : '☾ Uyku';
+    if (restartBtn) restartBtn.innerHTML = `${icon('refresh', 14)} ${isEn ? 'Restart' : 'Yeniden Başlat'}`;
+    if (sleepBtn) sleepBtn.innerHTML = `${icon('moon', 14)} ${isEn ? 'Sleep' : 'Uyku'}`;
     const wakeText = isEn ? 'Tap to open' : 'Açmak için dokun';
     if (lidBubble) lidBubble.textContent = wakeText;
     if (sleepText) sleepText.textContent = wakeText;

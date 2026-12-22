@@ -6,6 +6,7 @@
 
 import { isSoundEnabled, toggleSound, speakerSvg } from './sounds.js';
 import { getWallpaperMeta, cycleWallpaper } from './wallpapers.js';
+import { icon } from './icons.js';
 
 export function initQuickSettings({ getLang, onToggleTheme, onToggleLang, onOpenPersonalization }) {
   const host = document.getElementById('win11-quick-settings');
@@ -20,7 +21,7 @@ export function initQuickSettings({ getLang, onToggleTheme, onToggleLang, onOpen
     host.innerHTML = `
       <div class="qs-grid">
         <button type="button" class="qs-tile ${isLight ? '' : 'active'}" id="qs-theme-btn" aria-pressed="${!isLight}">
-          <span class="qs-ic">${isLight ? '☀️' : '🌙'}</span>
+          <span class="qs-ic">${icon(isLight ? 'sun' : 'moon', 16)}</span>
           <span class="qs-meta">
             <strong>${isEn ? 'Theme' : 'Tema'}</strong>
             <small>${isLight ? (isEn ? 'Light' : 'Açık') : (isEn ? 'Dark' : 'Koyu')}</small>
@@ -45,7 +46,7 @@ export function initQuickSettings({ getLang, onToggleTheme, onToggleLang, onOpen
 
         <div class="qs-split-tile active">
           <button type="button" class="qs-split-main" id="qs-wp-btn" title="${isEn ? 'Cycle wallpaper' : 'Duvar kâğıdını değiştir'}">
-            <span class="qs-ic">🖼</span>
+            <span class="qs-ic">${icon('image', 16)}</span>
             <span class="qs-meta">
               <strong>${isEn ? 'Wallpaper' : 'Duvar Kâğıdı'}</strong>
               <small>${isEn ? wp.nameEn : wp.nameTr}</small>

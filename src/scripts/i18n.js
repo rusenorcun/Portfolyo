@@ -24,10 +24,17 @@ export const translations = {
       subtitle: "Full-Stack Developer · Software Engineer",
       chip1: "Atatürk Üniversitesi '26",
       chip2: "Denizli, Türkiye",
-      chip3: "Backend, Yapay Zeka & Öz Sunucu",
+      chip3: "Backend, Yapay Zeka ve Öz Sunucu",
       ctaProjects: "Projelerimi İncele",
       ctaContact: "İletişime Geç",
-      scrollHint: ""
+      menuTitle: "Projeler",
+      menuSolovix: "Yerel LLM yönlendirici",
+      menuIme: "Türkçe Android klavye",
+      menuAgent: "Yerel LLM arayüzü ve API",
+      menuPolling: "Yoklama hızı ölçer",
+      menuSite: "Site",
+      menuView: "İncele",
+      menuAll: "Tüm projeler"
     },
     about: {
       badge: "KİŞİSEL PROFİL",
@@ -48,16 +55,16 @@ export const translations = {
       statsModelsLabel: "Kendi Sunucumda Yayında",
 
       eduTitle: "Eğitim",
-      eduSub: "Atatürk Üniversitesi — Bilgisayar Mühendisliği (Lisans)",
+      eduSub: "Atatürk Üniversitesi, Bilgisayar Mühendisliği (Lisans)",
       eduDesc: "Mühendislik Fakültesi, Erzurum (08/2022 – 06/2026) · Not ortalaması 2.96 / 4.00. Bitirme projemde Türkçenin morfolojisine dayanan çift fazlı bir dil modeli ve Android klavye geliştirdim; algoritmalar, veritabanları ve derin öğrenme öne çıkan alanlarım oldu.",
 
       expTitle: "Staj Deneyimi",
-      expSub: "İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK) — Stajyer Bilgisayar Mühendisi (2025)",
+      expSub: "İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK), Stajyer Bilgisayar Mühendisi (2025)",
       expDesc: "Üretim hattı görüntülerinden slab numaralarını otomatik okuyan, görüntü işleme tabanlı bir takip sistemi geliştirdim. YOLOv8, RetinaNet ve özel CNN mimarilerini doğruluk ve hız açısından kıyasladım; tanınan verileri MySQL'e yazan, rol tabanlı yetkilendirmeli (ADMIN/OPERATOR/USER) Spring Boot uygulamasına REST API ile bağladım.",
       expLink: "Kurumsal Siteyi Ziyaret Et",
 
       bizTitle: "Girişimcilik",
-      bizSub: "biehliyet.com — Online Sürücü Kursu Platformu (Kurucu Ortak · Full-Stack)",
+      bizSub: "biehliyet.com, Online Sürücü Kursu Platformu (Kurucu Ortak · Full-Stack)",
       bizDesc: "2024'te kurulan ve sürücü kursu süreçlerini dijitalleştirmeyi hedefleyen girişimde full-stack geliştirme, ürün yönetimi ve backend API entegrasyonlarını üstlendim. Platformu bir yıl boyunca aktif yönettim ve 6 sürücü kursuyla iş ortaklığı kurdum. Girişim bugün aktif değil.",
 
       btnViewCv: "CV Görüntüle",
@@ -104,7 +111,7 @@ export const translations = {
       next: "Sonraki proje",
       badge: "AÇIK KAYNAK MASAÜSTÜ",
       title: "Projelerim",
-      subtitle: "Etkileşimli alan içerisinde geliştirmiş olduğum bazı projeler.",
+      subtitle: "Masaüstündeki simgelerden projelerimi açabilirsiniz.",
       listHeader: "PROJE SEÇİMİ",
       listCount: "4 Proje",
       pyramidHint: "",
@@ -120,28 +127,28 @@ export const translations = {
       btnLive: "Canlı Site",
       btnApi: "api.rorcun.com · OpenAI uyumlu API",
 
-      proj1Title: "Kitapla — Kitap Bağış & Takas Platformu",
+      proj1Title: "Kitapla: Kitap Bağış & Takas Platformu",
       proj1Type: "Web & Android · Yayında",
       proj1Desc: "Öğrencilere öncelik veren kitap bağış ve takas platformu. Java 21 ve Spring Boot ile Thymeleaf sayfaları sunucu tarafında üretilir; Spring Security, PostgreSQL ve Flyway kullanır. Aynı backend'in /api/v1 uçlarıyla konuşan Jetpack Compose Android istemcisi, kampüs içi teslim akışı, eşleşen taraflar arası mesajlaşma ve yönetim paneli içerir.",
       btnRepoFrontBack: "Web & Backend Repo",
       btnRepoAndroid: "Android Repo",
 
-      proj2Title: "TurkishIME — Türkçe Morfoloji Tabanlı Android Klavye",
+      proj2Title: "TurkishIME: Türkçe Morfoloji Tabanlı Android Klavye",
       proj2Type: "Bitirme Projesi · NLP",
       proj2Desc: "Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli. Kelime havuzunu daraltarak hesaplama maliyetini düşürür. Model eğitimi Python ile, kural tabanlı kelime üretimi Java ve Zemberek ile, uçtan uca klavye Kotlin ile geliştirildi; OSCAR, WikiTR ve OpenSubtitles derlemleriyle çalışıldı.",
 
-      proj3Title: "LocalAgentApi-WebUI — Öz Sunucu LLM Arayüzü & API",
+      proj3Title: "LocalAgentApi-WebUI: Öz Sunucu LLM Arayüzü & API",
       proj3Type: "Kişisel Proje · Yayında",
       proj3Desc: "Ollama ile kendi GPU'mda çalışan açık kaynak dil modellerini FastAPI tabanlı bir web arayüzü ve API olarak sunar: JWT oturumları, tek GPU için istek kuyruğu, SSE ile token akışı, PDF/Office/görsel dosya analizi ve OpenAI uyumlu /v1 uçları. Docker'da çalışır, Caddy arkasında HTTPS ile yayındadır.",
 
-      proj4Title: "Production-Tracker-OCR — Görüntü İşleme ile Üretim Takibi",
+      proj4Title: "Production-Tracker-OCR: Görüntü İşleme ile Üretim Takibi",
       proj4Type: "İsdemir Staj Projesi",
       proj4Desc: "Üretim hattı görüntülerinden slab numaralarını otomatik okuyan sistem. YOLOv8s ile bölge ve rakam tespiti yapan Python/FastAPI OCR servisi, sonuçları Spring Boot (WebClient) ve MySQL 8 tabanlı yönetim uygulamasına aktarır; rol tabanlı yetkilendirme (ADMIN/OPERATOR/USER) ve elle veri girişi de desteklenir."
     },
     contact: {
       badge: "BAĞLANTI",
       title: "İletişime Geçin",
-      subtitle: "Yeni projeler, iş fırsatları veya teknik iş birlikleri için bana dilediğiniz zaman ulaşabilirsiniz.",
+      subtitle: "İş teklifleri ve projeler için formu doldurabilir ya da doğrudan yazabilirsiniz.",
       nameLabel: "Adınız Soyadınız",
       namePlaceholder: "Ahmet Yılmaz",
       emailLabel: "E-Posta Adresiniz",
@@ -165,17 +172,18 @@ export const translations = {
       copyright: "© 2026 Ruşen Orçun Koçer. Tüm hakları saklıdır."
     },
     cvModal: {
-      title: "Ruşen Orçun Koçer — Özgeçmiş (CV)",
+      title: "Özgeçmiş",
       tabTr: "Türkçe CV",
       tabEn: "English CV",
       download: "PDF İndir",
       print: "Yazdır"
     },
     pacman: {
-      bubbleLabel: "Pac-Man 🎮",
-      scoreboardBubbleLabel: "Skor Tablosu 🏆",
-      modalTitle: "Pac-Man — Nostalji Arcade",
-      scoreboardTitle: "🏆 Pac-Man Başarı Listesi",
+      bubbleLabel: "Pac-Man",
+      scoreboardBubbleLabel: "Skor Tablosu",
+      modalTitle: "Pac-Man",
+      scoreboardTitle: "Skor Tablosu",
+      scoreboardLead: "Pac-Man'i en kısa sürede bitirenler.",
       score: "Puan",
       time: "Süre",
       lives: "Can",
@@ -183,10 +191,10 @@ export const translations = {
       restartGame: "Yeniden Başlat",
       gameOver: "Oyun Bitti! Yeniden Deneyin.",
       victoryTitle: "Başarılar!",
-      victorySubtitle: "Bu başarınızı kaydedin;",
+      victorySubtitle: "Sürenizi kaydedin.",
       yourTime: "Tamamlama Süreniz",
       namePlaceholder: "Adınız veya Takma Adınız",
-      saveScore: "Başarınızı Kaydedin",
+      saveScore: "Kaydet",
       updateScore: "Skorunuzu Güncelleyin",
       saving: "Kaydediliyor...",
       savedSuccess: "Skorunuz başarıyla kaydedildi!",
@@ -196,12 +204,12 @@ export const translations = {
       completionTime: "Süre",
       you: "Sen",
       noScoresYet: "Henüz kayıtlı bir skor bulunmuyor. İlk sen ol!",
-      unlockedToast: "👾 Gizli Pac-Man oyunu açıldı! Navigasyon barından oynayabilirsiniz.",
+      unlockedToast: "Gizli Pac-Man oyununu açtınız. Menüden oynayabilirsiniz.",
       viewScores: "Skor Tablosu",
       backToGame: "Oyuna Dön",
       playBtn: "Oyna",
       countdownGo: "BAŞLA!",
-      startHint: "W, A, S, D / Yön Tuşları"
+      startHint: "W, A, S, D veya yön tuşları"
     }
   },
 
@@ -225,10 +233,17 @@ export const translations = {
       subtitle: "Full-Stack Developer · Software Engineer",
       chip1: "Atatürk University '26",
       chip2: "Denizli, Türkiye",
-      chip3: "Backend, AI & Self-Hosting",
-      ctaProjects: "Explore Projects",
+      chip3: "Backend, AI and Self-Hosting",
+      ctaProjects: "View Projects",
       ctaContact: "Get in Touch",
-      scrollHint: ""
+      menuTitle: "Projects",
+      menuSolovix: "Local LLM router",
+      menuIme: "Turkish Android keyboard",
+      menuAgent: "Local LLM web app and API",
+      menuPolling: "Polling rate meter",
+      menuSite: "Site",
+      menuView: "View",
+      menuAll: "All projects"
     },
     about: {
       badge: "PROFILE OVERVIEW",
@@ -249,16 +264,16 @@ export const translations = {
       statsModelsLabel: "Live on My Own Server",
 
       eduTitle: "Education",
-      eduSub: "Atatürk University — B.Sc. in Computer Engineering",
+      eduSub: "Atatürk University, B.Sc. in Computer Engineering",
       eduDesc: "Faculty of Engineering, Erzurum, Türkiye (08/2022 – 06/2026) · GPA 2.96 / 4.00. For my graduation project I built a two-phase language model based on Turkish morphology together with an Android keyboard; algorithms, databases and deep learning were my strongest areas.",
 
       expTitle: "Internship Experience",
-      expSub: "İskenderun Iron and Steel Co. (İsdemir, OYAK Group) — Computer Engineering Intern (2025)",
+      expSub: "İskenderun Iron and Steel Co. (İsdemir, OYAK Group), Computer Engineering Intern (2025)",
       expDesc: "Built an image-processing-based tracking system that reads slab numbers from production line images. Benchmarked YOLOv8, RetinaNet and custom CNN architectures for accuracy and speed, and connected the pipeline over a REST API to a Spring Boot application that stores results in MySQL with role-based access control (ADMIN/OPERATOR/USER).",
       expLink: "Visit Official Corporate Site",
 
       bizTitle: "Entrepreneurship",
-      bizSub: "biehliyet.com — Online Driving School Platform (Co-Founder · Full-Stack)",
+      bizSub: "biehliyet.com, Online Driving School Platform (Co-Founder · Full-Stack)",
       bizDesc: "Co-founded a startup in 2024 to digitize driving school workflows, owning full-stack development, product management and backend API integrations. Ran the platform actively for a year and partnered with 6 driving schools. The venture is no longer active.",
 
       btnViewCv: "View CV",
@@ -305,7 +320,7 @@ export const translations = {
       next: "Next project",
       badge: "OPEN SOURCE DESKTOP",
       title: "Projects",
-      subtitle: "You can explore my main projects in this interactive area.",
+      subtitle: "Open my projects from the desktop icons.",
       listHeader: "PROJECT SELECTION",
       listCount: "4 Projects",
       pyramidHint: "",
@@ -321,28 +336,28 @@ export const translations = {
       btnLive: "Live Site",
       btnApi: "api.rorcun.com · OpenAI-compatible API",
 
-      proj1Title: "Kitapla — Book Donation & Swap Platform",
+      proj1Title: "Kitapla: Book Donation & Swap Platform",
       proj1Type: "Web & Android · Live",
       proj1Desc: "A book donation and swap platform that gives students priority. Server-rendered Thymeleaf pages on Java 21 and Spring Boot, with Spring Security, PostgreSQL and Flyway. Includes a Jetpack Compose Android client talking to the same backend's /api/v1 endpoints, an on-campus handover flow, messaging between matched members and an admin panel.",
       btnRepoFrontBack: "Web & Backend Repo",
       btnRepoAndroid: "Android Repo",
 
-      proj2Title: "TurkishIME — Morphology-Aware Turkish Android Keyboard",
+      proj2Title: "TurkishIME: Morphology-Aware Turkish Android Keyboard",
       proj2Type: "Graduation Project · NLP",
       proj2Desc: "A two-phase language model that exploits Turkish agglutinative morphology by processing stems and suffixes separately, shrinking the vocabulary and the compute cost. Model trained in Python, rule-based word generation in Java with Zemberek, end-to-end keyboard in Kotlin; built on the OSCAR, WikiTR and OpenSubtitles corpora.",
 
-      proj3Title: "LocalAgentApi-WebUI — Self-Hosted LLM Web & API",
+      proj3Title: "LocalAgentApi-WebUI: Self-Hosted LLM Web & API",
       proj3Type: "Personal Project · Live",
       proj3Desc: "Serves open-source language models running on my own GPU through Ollama as a FastAPI web app and API: JWT sessions, a single-GPU request queue, SSE token streaming, PDF/Office/image file analysis and OpenAI-compatible /v1 endpoints. Runs in Docker, live over HTTPS behind Caddy.",
 
-      proj4Title: "Production-Tracker-OCR — Vision-Based Production Tracking",
+      proj4Title: "Production-Tracker-OCR: Vision-Based Production Tracking",
       proj4Type: "İsdemir Internship Project",
       proj4Desc: "Reads slab numbers automatically from production line images. A Python/FastAPI OCR service detects regions and digits with YOLOv8s and hands results to a Spring Boot (WebClient) and MySQL 8 management app, with role-based access control (ADMIN/OPERATOR/USER) and manual data entry."
     },
     contact: {
       badge: "GET IN TOUCH",
       title: "Contact Me",
-      subtitle: "Feel free to reach out for software engineering opportunities, collaborations, or technical inquiries.",
+      subtitle: "For job offers and projects, use the form or write to me directly.",
       nameLabel: "Your Name",
       namePlaceholder: "Jane Doe",
       emailLabel: "Email Address",
@@ -366,17 +381,18 @@ export const translations = {
       copyright: "© 2026 Ruşen Orçun Koçer. All rights reserved."
     },
     cvModal: {
-      title: "Ruşen Orçun Koçer — Curriculum Vitae (CV)",
+      title: "Resume",
       tabTr: "Turkish CV",
       tabEn: "English CV",
       download: "Download PDF",
       print: "Print"
     },
     pacman: {
-      bubbleLabel: "Pac-Man 🎮",
-      scoreboardBubbleLabel: "Leaderboard 🏆",
-      modalTitle: "Pac-Man — Retro Arcade",
-      scoreboardTitle: "🏆 Pac-Man Leaderboard",
+      bubbleLabel: "Pac-Man",
+      scoreboardBubbleLabel: "Leaderboard",
+      modalTitle: "Pac-Man",
+      scoreboardTitle: "Leaderboard",
+      scoreboardLead: "The fastest Pac-Man finishes.",
       score: "Score",
       time: "Time",
       lives: "Lives",
@@ -384,10 +400,10 @@ export const translations = {
       restartGame: "Restart",
       gameOver: "Game Over! Try again.",
       victoryTitle: "Congratulations!",
-      victorySubtitle: "Save your achievement;",
+      victorySubtitle: "Save your time.",
       yourTime: "Completion Time",
       namePlaceholder: "Your Name or Nickname",
-      saveScore: "Save Achievement",
+      saveScore: "Save",
       updateScore: "Update Your Score",
       saving: "Saving...",
       savedSuccess: "Your score was saved successfully!",
@@ -397,12 +413,12 @@ export const translations = {
       completionTime: "Time",
       you: "You",
       noScoresYet: "No scores recorded yet. Be the first!",
-      unlockedToast: "👾 Secret Pac-Man game unlocked! Check the navigation bar.",
+      unlockedToast: "You unlocked the hidden Pac-Man game. Play it from the menu.",
       viewScores: "Leaderboard",
       backToGame: "Play Again",
       playBtn: "Play",
       countdownGo: "GO!",
-      startHint: "W, A, S, D / Arrow Keys"
+      startHint: "W, A, S, D or arrow keys"
     }
   }
 };

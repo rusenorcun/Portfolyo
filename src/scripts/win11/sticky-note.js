@@ -9,6 +9,7 @@
 import { getCookie, setCookie } from './cookies.js';
 import { attachWindowDragAndSnap, attachWindowResize } from './window-snap.js';
 import { playClick, playNotif } from './sounds.js';
+import { icon } from './icons.js';
 
 export const NOTES_COOKIE = 'rorcun_win11_notes_v1';
 export const MAX_NOTES = 3;
@@ -346,7 +347,7 @@ export function initStickyNotes({ screen, getLang, nextZIndex }) {
               <button type="button" class="sn-dot sn-dot-${c.id} ${active.color === c.id ? 'active' : ''}" data-ms-color="${c.id}" aria-label="${isEn ? c.labelEn : c.labelTr}"></button>
             `).join('')}
           </div>
-          <button type="button" class="win11-ctrl-btn sn-ms-del" id="sn-ms-del" title="${isEn ? 'Delete note' : 'Notu sil'}">🗑</button>
+          <button type="button" class="win11-ctrl-btn sn-ms-del" id="sn-ms-del" title="${isEn ? 'Delete note' : 'Notu sil'}">${icon('trash', 15)}</button>
           <button type="button" class="win11-ctrl-btn close" id="sn-ms-close" title="${isEn ? 'Close' : 'Kapat'}">✕</button>
         </div>
         <textarea class="sn-ms-textarea" id="sn-ms-ta" spellcheck="false" placeholder="${isEn ? 'Write a quick note...' : 'Hızlı bir not yazın...'}"></textarea>

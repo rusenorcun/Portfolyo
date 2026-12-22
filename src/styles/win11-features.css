@@ -26,7 +26,8 @@
   50%      { background-position: 50% 50%, 24px 24px, 0% 0%; filter: brightness(1.12); }
 }
 
-/* Dark theme wallpapers */
+/* One picture per wallpaper, whatever the site theme: a chosen wallpaper must
+   not change when the theme does. */
 .win11-screen[data-wallpaper="bloom"],
 .tv-thumb[data-wallpaper="bloom"],
 .wp-preview[data-wp-preview="bloom"] {
@@ -74,44 +75,22 @@
   animation: wpCarbonPulse 12s ease-in-out infinite;
 }
 
-/* Light theme wallpapers */
-[data-theme="light"] .win11-screen[data-wallpaper="bloom"],
-[data-theme="light"] .tv-thumb[data-wallpaper="bloom"],
-[data-theme="light"] .wp-preview[data-wp-preview="bloom"] {
-  background-image:
-    radial-gradient(ellipse 70% 60% at 50% 54%, rgba(96, 165, 250, 0.54), transparent 66%),
-    radial-gradient(ellipse 48% 44% at 64% 38%, rgba(196, 181, 253, 0.50), transparent 64%),
-    radial-gradient(ellipse 46% 44% at 34% 64%, rgba(125, 211, 252, 0.52), transparent 64%),
-    linear-gradient(155deg, #E7F1FC 0%, #D9E9FB 55%, #EAF2FD 100%);
+/* Default for the light site theme: flat ridges in the page's own green. */
+.win11-screen[data-wallpaper="hills"],
+.tv-thumb[data-wallpaper="hills"],
+.wp-preview[data-wp-preview="hills"] {
+  background-color: #11382A;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Crect width='1600' height='900' fill='%232F6B54'/%3E%3Ccircle cx='860' cy='345' r='62' fill='%23E8B53A'/%3E%3Cpath d='M0 430C180 350 330 390 520 440S820 350 1010 400s360 60 590-40v540H0Z' fill='%23235643'/%3E%3Cpath d='M0 560c210-90 420-30 640-10s330-110 560-70 260 80 400 30v390H0Z' fill='%23194735'/%3E%3Cpath d='M0 690c260-100 470 10 760-20s420-110 840-30v260H0Z' fill='%2311382A'/%3E%3Cpath d='M0 800c300-70 620 20 900-10s460-60 700 0v110H0Z' fill='%230B281E'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
+  animation: none;
 }
 
-[data-theme="light"] .win11-screen[data-wallpaper="aurora"],
-[data-theme="light"] .tv-thumb[data-wallpaper="aurora"],
-[data-theme="light"] .wp-preview[data-wp-preview="aurora"] {
-  background-image:
-    radial-gradient(ellipse 74% 52% at 28% 36%, rgba(52, 211, 153, 0.42), transparent 66%),
-    radial-gradient(ellipse 68% 52% at 75% 62%, rgba(56, 189, 248, 0.42), transparent 66%),
-    radial-gradient(ellipse 50% 45% at 54% 25%, rgba(196, 181, 253, 0.45), transparent 64%),
-    linear-gradient(140deg, #E6FAF5 0%, #E0F2FE 52%, #EEF2FF 100%);
-}
-
-[data-theme="light"] .win11-screen[data-wallpaper="fjord"],
-[data-theme="light"] .tv-thumb[data-wallpaper="fjord"],
-[data-theme="light"] .wp-preview[data-wp-preview="fjord"] {
-  background-image:
-    radial-gradient(ellipse 70% 55% at 26% 70%, rgba(56, 189, 248, 0.36), transparent 68%),
-    radial-gradient(ellipse 60% 48% at 78% 28%, rgba(148, 163, 184, 0.36), transparent 65%),
-    radial-gradient(ellipse 52% 40% at 50% 50%, rgba(203, 213, 225, 0.55), transparent 68%),
-    linear-gradient(165deg, #F1F5F9 0%, #DCE7F2 52%, #E2E8F0 100%);
-}
-
-[data-theme="light"] .win11-screen[data-wallpaper="carbon"],
-[data-theme="light"] .tv-thumb[data-wallpaper="carbon"],
-[data-theme="light"] .wp-preview[data-wp-preview="carbon"] {
-  background-image:
-    radial-gradient(circle at 50% 46%, rgba(99, 102, 241, 0.16), transparent 58%),
-    repeating-linear-gradient(45deg, rgba(15, 23, 42, 0.03) 0 1px, transparent 1px 12px),
-    linear-gradient(145deg, #F4F5F7 0%, #E4E7EC 52%, #ECEEF2 100%);
+/* Portrait tablet: keep the sun in the empty column, clear of icon labels */
+@media (max-width: 768px) {
+  .win11-screen[data-wallpaper="hills"] {
+    background-position: 61% center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -224,6 +203,10 @@
   border-radius: 999px;
   background: #2563EB;
   color: #fff;
+}
+
+.wp-card:not(.active) .wp-badge {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -669,6 +652,12 @@
 
 [data-theme="light"] .tm-proc-row {
   background: rgba(15, 23, 42, 0.04);
+}
+
+.tm-note {
+  margin: 8px 0 0;
+  font-size: 0.66rem;
+  opacity: 0.7;
 }
 
 .tm-proc-name {

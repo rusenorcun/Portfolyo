@@ -30,7 +30,7 @@
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="apple-mobile-web-app-title" content="rorcun" />
   <meta name="application-name" content="rorcun" />
-  <meta name="theme-color" content="#08090A" />
+  <meta name="theme-color" content="#03262A" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -61,13 +61,6 @@
   </script>
 </head>
 <body>
-
-  <!-- Liquid Aurora Ambient Layer (#44) -->
-  <div class="aurora-bg" aria-hidden="true">
-    <div class="aurora-blob b1"></div>
-    <div class="aurora-blob b2"></div>
-    <div class="aurora-blob b3"></div>
-  </div>
 
   <!-- Dynamic Ambient Canvas Background -->
   <canvas id="bg-canvas"></canvas>
@@ -180,8 +173,8 @@
       <div class="nav-easter-divider" aria-hidden="true"></div>
       
       <!-- 1. Pac-Man Game Bubble -->
-      <div class="nav-easter-bubble" id="btn-pacman-bubble" role="button" tabindex="0" title="Pac-Man 🎮" aria-label="Pac-Man Oyunu">
-        <span class="nav-label" data-i18n="pacman.bubbleLabel">Pac-Man 🎮</span>
+      <div class="nav-easter-bubble" id="btn-pacman-bubble" role="button" tabindex="0" title="Pac-Man" aria-label="Pac-Man Oyunu">
+        <span class="nav-label" data-i18n="pacman.bubbleLabel">Pac-Man</span>
         <div class="nav-icon-box easter-icon-pacman">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <path d="M12 2a10 10 0 1 0 10 10c0-1.8-.5-3.5-1.4-5L12 12l8.6-5A10 10 0 0 0 12 2z" fill="#FFD700" stroke="#FFD700" stroke-width="1.2"/>
@@ -191,8 +184,8 @@
       </div>
 
       <!-- 2. Scoreboard Leaderboard Bubble -->
-      <div class="nav-easter-bubble" id="btn-scoreboard-bubble" role="button" tabindex="0" title="Skor Tablosu 🏆" aria-label="Pac-Man Skor Tablosu">
-        <span class="nav-label" data-i18n="pacman.scoreboardBubbleLabel">Skor Tablosu 🏆</span>
+      <div class="nav-easter-bubble" id="btn-scoreboard-bubble" role="button" tabindex="0" title="Skor Tablosu" aria-label="Pac-Man Skor Tablosu">
+        <span class="nav-label" data-i18n="pacman.scoreboardBubbleLabel">Skor Tablosu</span>
         <div class="nav-icon-box easter-icon-trophy">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
@@ -237,7 +230,7 @@
           </span>
           <span class="hero-chip">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
-            <span data-i18n="hero.chip3">Backend, Yapay Zeka & Öz Sunucu</span>
+            <span data-i18n="hero.chip3">Backend, Yapay Zeka ve Öz Sunucu</span>
           </span>
         </div>
 
@@ -251,59 +244,57 @@
 
             <div class="hero-projects-menu" id="hero-projects-menu" aria-hidden="true">
               <div class="hpm-header">
-                <span class="hpm-title">Öne Çıkan Projeler</span>
-                <span class="hpm-hint">ESC · kapat</span>
+                <span class="hpm-title" data-i18n="hero.menuTitle">Projeler</span>
               </div>
               <div class="hpm-list">
                 <!-- 1. Solovix -->
                 <div class="hpm-row">
                   <div class="hpm-info">
-                    <span class="hpm-name"><span class="hpm-dot"></span>Solovix</span>
-                    <span class="hpm-sub">LLM Router & VRAM Koordinatörü</span>
+                    <span class="hpm-name">Solovix</span>
+                    <span class="hpm-sub" data-i18n="hero.menuSolovix">Yerel LLM yönlendirici</span>
                   </div>
                   <div class="hpm-btns">
-                    <a href="https://solovix.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary">Sayfa ↗</a>
+                    <a href="https://solovix.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary" data-i18n="hero.menuSite">Site</a>
                     <a href="https://github.com/rusenorcun/Solovix" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
                   </div>
                 </div>
                 <!-- 2. TurkishIME -->
                 <div class="hpm-row">
                   <div class="hpm-info">
-                    <span class="hpm-name"><span class="hpm-dot" style="background:#FB7185;"></span>TurkishIME</span>
-                    <span class="hpm-sub">Türkçe Morfoloji Android Klavye</span>
+                    <span class="hpm-name">TurkishIME</span>
+                    <span class="hpm-sub" data-i18n="hero.menuIme">Türkçe Android klavye</span>
                   </div>
                   <div class="hpm-btns">
-                    <a href="#projects" class="hpm-btn primary">İncele</a>
+                    <a href="#projects" class="hpm-btn primary" data-i18n="hero.menuView">İncele</a>
                     <a href="https://github.com/rusenorcun/TurkishIME" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
                   </div>
                 </div>
                 <!-- 3. LocalAgent -->
                 <div class="hpm-row">
                   <div class="hpm-info">
-                    <span class="hpm-name"><span class="hpm-dot" style="background:#A78BFA;"></span>LocalAgent</span>
-                    <span class="hpm-sub">Öz Sunucu LLM WebUI & API</span>
+                    <span class="hpm-name">LocalAgent</span>
+                    <span class="hpm-sub" data-i18n="hero.menuAgent">Yerel LLM arayüzü ve API</span>
                   </div>
                   <div class="hpm-btns">
-                    <a href="https://agent.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary">Sayfa ↗</a>
+                    <a href="https://agent.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary" data-i18n="hero.menuSite">Site</a>
                     <a href="https://github.com/rusenorcun/LocalAgentApi-WebU" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
                   </div>
                 </div>
                 <!-- 4. PollingRateTest -->
                 <div class="hpm-row">
                   <div class="hpm-info">
-                    <span class="hpm-name"><span class="hpm-dot" style="background:#38BDF8;"></span>PollingRateTest</span>
-                    <span class="hpm-sub">Saf C · 8000 Hz Raw Input Test</span>
+                    <span class="hpm-name">PollingRateTest</span>
+                    <span class="hpm-sub" data-i18n="hero.menuPolling">Yoklama hızı ölçer</span>
                   </div>
                   <div class="hpm-btns">
-                    <a href="https://polling.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary">Sayfa ↗</a>
+                    <a href="https://polling.rorcun.com" target="_blank" rel="noopener noreferrer" class="hpm-btn primary" data-i18n="hero.menuSite">Site</a>
                     <a href="https://github.com/rusenorcun/PollingRateTest" target="_blank" rel="noopener noreferrer" class="hpm-btn">GitHub</a>
                   </div>
                 </div>
               </div>
               <div class="hpm-footer">
                 <a href="#projects" class="hpm-all-btn" id="hpm-all-projects">
-                  <span>Tüm Projelerimi İncele</span>
-                  <span>→</span>
+                  <span data-i18n="hero.menuAll">Tüm projeler</span>
                 </a>
               </div>
             </div>
@@ -315,12 +306,6 @@
           </a>
         </div>
 
-        <!-- Scroll Down Mouse Indicator -->
-        <a href="#projects" class="scroll-hint" aria-label="Aşağı">
-          <div class="scroll-mouse">
-            <div class="scroll-wheel"></div>
-          </div>
-        </a>
       </div>
     </section>
 
@@ -331,7 +316,7 @@
       <div class="section-header">
         <h2 class="section-title" id="projects-dynamic-title" data-i18n="projects.title">Projelerim</h2>
         <p class="section-subtitle" id="projects-dynamic-subtitle" data-i18n="projects.subtitle">
-          Etkileşimli alan içerisinde geliştirmiş olduğum bazı projeler.
+          Masaüstündeki simgelerden projelerimi açabilirsiniz.
         </p>
       </div>
 
@@ -428,23 +413,23 @@
                   </div>
                   <aside class="sm-side" aria-label="Site İçi Sayfalar">
                     <div class="sm-sec-title" style="padding:0 8px;">Site İçi</div>
-                    <a href="#hero" class="sm-nav-link">🏠 Ana Sayfa</a>
-                    <a href="#projects" class="sm-nav-link">💻 Projelerim</a>
-                    <a href="#skills" class="sm-nav-link">🧠 Yeteneklerim</a>
-                    <a href="#about" class="sm-nav-link">👤 Hakkımda</a>
-                    <a href="#contact" class="sm-nav-link">✉️ İletişim</a>
-                    <button type="button" class="sm-nav-link" id="sm-settings-btn" style="margin-top:auto;width:100%;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;">⚙️ Ayarlar</button>
+                    <a href="#hero" class="sm-nav-link">Ana Sayfa</a>
+                    <a href="#projects" class="sm-nav-link">Projelerim</a>
+                    <a href="#skills" class="sm-nav-link">Yeteneklerim</a>
+                    <a href="#about" class="sm-nav-link">Hakkımda</a>
+                    <a href="#contact" class="sm-nav-link">İletişim</a>
+                    <button type="button" class="sm-nav-link" id="sm-settings-btn" style="margin-top:auto;width:100%;border:0;background:transparent;color:inherit;cursor:pointer;text-align:left;">Ayarlar</button>
                   </aside>
                   <div class="sm-footer">
                     <div class="sm-footer-apps">
                       <button type="button" class="sm-quick-btn" id="sm-terminal-btn" title="Windows Terminal">&gt;_ <span id="sm-terminal-lbl">Terminal</span></button>
-                      <button type="button" class="sm-quick-btn" id="sm-taskmgr-btn" title="Görev Yöneticisi">📈 <span id="sm-taskmgr-lbl">Görev Yön.</span></button>
+                      <button type="button" class="sm-quick-btn" id="sm-taskmgr-btn" title="Görev Yöneticisi"><svg class="ui-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 2.5L19 7"/></svg> <span id="sm-taskmgr-lbl">Görev Yön.</span></button>
                     </div>
                     <div class="sm-power-wrap">
                       <button type="button" class="sm-power-btn" id="sm-power-btn" title="Güç" aria-label="Güç menüsü">⏻</button>
                       <div class="sm-power-menu" id="sm-power-menu" role="menu" aria-hidden="true">
-                        <button type="button" class="sm-power-item" id="sm-restart-btn" role="menuitem">↻ Yeniden Başlat</button>
-                        <button type="button" class="sm-power-item" id="sm-sleep-btn" role="menuitem">☾ Uyku</button>
+                        <button type="button" class="sm-power-item" id="sm-restart-btn" role="menuitem">Yeniden Başlat</button>
+                        <button type="button" class="sm-power-item" id="sm-sleep-btn" role="menuitem">Uyku</button>
                       </div>
                     </div>
                   </div>
@@ -477,7 +462,7 @@
                       </svg>
                     </button>
 
-                    <button type="button" class="win11-tb-btn" id="win11-explorer-btn" title="Dosya Gezgini — CV Klasörü" aria-label="CV Klasörünü Aç">
+                    <button type="button" class="win11-tb-btn" id="win11-explorer-btn" title="Dosya Gezgini" aria-label="CV Klasörünü Aç">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                         <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4.1c.66 0 1.3.26 1.77.73l1.1 1.1c.19.19.44.29.71.29H18.5A2.5 2.5 0 0 1 21 8.6v8.9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11Z" fill="#FBBF24"/>
                         <path d="M3 9h18v8.5A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5V9Z" fill="#F59E0B"/>
@@ -485,7 +470,7 @@
                       </svg>
                     </button>
 
-                    <button type="button" class="win11-tb-btn" id="win11-vscode-btn" title="Visual Studio Code — README.md" aria-label="VS Code Aç">
+                    <button type="button" class="win11-tb-btn" id="win11-vscode-btn" title="Visual Studio Code" aria-label="VS Code Aç">
                       <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
                         <path d="M17.5 2 8.2 10.6 3.7 7.1 2 8.2v7.6l1.7 1.1 4.5-3.5 9.3 8.6L22 19.8V4.2L17.5 2Z" fill="#007ACC"/>
                         <path d="M17.5 2v20L22 19.8V4.2L17.5 2Z" fill="#1F9CF0"/>
@@ -503,13 +488,13 @@
                   <div class="win11-tray-wrap">
                     <button type="button" class="win11-tray-toggle" id="win11-tray-toggle" title="Gizli simgeleri göster" aria-label="Gizli simgeleri göster">^</button>
                     <div class="win11-tray-popup" id="win11-tray-popup" role="menu">
-                      <button type="button" class="win11-tray-icon-btn" id="win11-tray-solovix" title="Solovix — Gateway Active" aria-label="Solovix Aç">
+                      <button type="button" class="win11-tray-icon-btn" id="win11-tray-solovix" title="Solovix" aria-label="Solovix Aç">
                         <img src="/icons/apps/solovix-tray.png" alt="Solovix" width="18" height="18" style="border-radius:4px;" />
                       </button>
-                      <button type="button" class="win11-tray-icon-btn tray-mono-icon" title="Tailscale — Connected" aria-label="Tailscale">
+                      <button type="button" class="win11-tray-icon-btn tray-mono-icon" title="Tailscale" aria-label="Tailscale">
                         <img src="/icons/tray/tailscale.svg" alt="Tailscale" width="16" height="16" />
                       </button>
-                      <button type="button" class="win11-tray-icon-btn tray-mono-icon" title="Ollama — Local LLM" aria-label="Ollama">
+                      <button type="button" class="win11-tray-icon-btn tray-mono-icon" title="Ollama" aria-label="Ollama">
                         <img src="/icons/tray/ollama.svg" alt="Ollama" width="17" height="17" />
                       </button>
                       <button type="button" class="win11-tray-icon-btn" title="NVIDIA Settings" aria-label="NVIDIA">
@@ -519,7 +504,7 @@
                         <img src="/icons/tray/pacman.svg" alt="Pac-Man" width="17" height="17" />
                       </button>
                       <button type="button" class="win11-tray-icon-btn" id="win11-tray-taskmgr" title="Görev Yöneticisi" aria-label="Görev Yöneticisi">
-                        <span style="font-size:.82rem;line-height:1;">📈</span>
+                        <svg class="ui-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7.5 14.5 3.5-4 3 2.5L19 7"/></svg>
                       </button>
                     </div>
                     <button type="button" class="win11-tray-sound" id="win11-tray-sound" title="Sistem sesleri: Kapalı" aria-label="Sistem sesleri: Kapalı" aria-pressed="false"></button>
@@ -538,26 +523,7 @@
                     <button type="button" class="np-clear" id="win11-notif-clear">Tümünü temizle</button>
                   </div>
                   <div class="np-list" id="win11-notif-list">
-                    <div class="np-item">
-                      <div class="np-item-top"><span><strong>Solovix</strong> · Az önce</span><span class="np-dot ok"></span></div>
-                      <p>Gateway 127.0.0.1:11111 üzerinde çalışıyor. VRAM: 5 / 16 GB.</p>
-                    </div>
-                    <div class="np-item">
-                      <div class="np-item-top"><span><strong>PollingRateTest</strong> · 4 dk önce</span><span class="np-dot info"></span></div>
-                      <p>Raw Input motoru hazır. Fare sekmesinden canlı Hz ölçümü başlatılabilir.</p>
-                    </div>
-                    <div class="np-item">
-                      <div class="np-item-top"><span><strong>LocalAgent</strong> · 18 dk önce</span><span class="np-dot ok"></span></div>
-                      <p>Ollama yerel çıkarım hattı çevrimiçi · OpenAI uyumlu /v1 uçları aktif.</p>
-                    </div>
-                    <div class="np-item">
-                      <div class="np-item-top"><span><strong>Kitapla</strong> · 1 sa önce</span><span class="np-dot warn"></span></div>
-                      <p>Web ve Android REST API (/api/v1) servisleri senkronize durumda.</p>
-                    </div>
-                    <div class="np-item">
-                      <div class="np-item-top"><span><strong>Tailscale</strong> · 2 sa önce</span><span class="np-dot ok"></span></div>
-                      <p>Özel ağ bağlantısı kuruldu. Ubuntu ev sunucusu erişilebilir.</p>
-                    </div>
+
                   </div>
                   <div class="np-foot">
                     <span id="win11-notif-date-full">--</span>
@@ -619,7 +585,7 @@
             </div>
             <div class="ide-title">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>Skills.java — Stack Runtime Boot</span>
+              <span>Skills.java: Stack Runtime Boot</span>
             </div>
           </div>
           <div class="ide-editor" id="skills-intro-code">
@@ -968,7 +934,7 @@
             </div>
 
             <h3 class="view-title">Atatürk Üniversitesi</h3>
-            <p class="view-subtitle" data-i18n="about.eduSub">Atatürk Üniversitesi — Bilgisayar Mühendisliği (Lisans)</p>
+            <p class="view-subtitle" data-i18n="about.eduSub">Atatürk Üniversitesi, Bilgisayar Mühendisliği (Lisans)</p>
 
             <p class="view-bio-text" data-i18n="about.eduDesc">
               Mühendislik Fakültesi, Erzurum (08/2022 – 06/2026) · Not ortalaması 2.96 / 4.00. Bitirme projemde Türkçenin morfolojisine dayanan çift fazlı bir dil modeli ve Android klavye geliştirdim; algoritmalar, veritabanları ve derin öğrenme öne çıkan alanlarım oldu.
@@ -978,7 +944,7 @@
             <div class="view-highlights">
               <div class="view-highlight-item">
                 <div class="view-highlight-dot"></div>
-                <div><strong>Bitirme Projesi:</strong> Türkçe Morfoloji Tabanlı Çift Fazlı Dil Modeli ve Android Klavye (TurkishIME) — Python, Java, Kotlin & Zemberek NLP.</div>
+                <div><strong>Bitirme Projesi:</strong> Türkçe Morfoloji Tabanlı Çift Fazlı Dil Modeli ve Android Klavye (TurkishIME), Python, Java, Kotlin & Zemberek NLP.</div>
               </div>
               <div class="view-highlight-item">
                 <div class="view-highlight-dot"></div>
@@ -1002,7 +968,7 @@
             </div>
 
             <h3 class="view-title">biehliyet.com</h3>
-            <p class="view-subtitle" data-i18n="about.bizSub">biehliyet.com — Online Sürücü Kursu Platformu (Kurucu Ortak · Full-Stack)</p>
+            <p class="view-subtitle" data-i18n="about.bizSub">biehliyet.com, Online Sürücü Kursu Platformu (Kurucu Ortak · Full-Stack)</p>
 
             <p class="view-bio-text" data-i18n="about.bizDesc">
               2024'te kurulan ve sürücü kursu süreçlerini dijitalleştirmeyi hedefleyen girişimde full-stack geliştirme, ürün yönetimi ve backend API entegrasyonlarını üstlendim. Platformu bir yıl boyunca aktif yönettim ve 6 sürücü kursuyla iş ortaklığı kurdum. Girişim bugün aktif değil.
@@ -1035,7 +1001,7 @@
             </div>
 
             <h3 class="view-title">İskenderun Demir ve Çelik A.Ş.</h3>
-            <p class="view-subtitle" data-i18n="about.expSub">İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK) — Stajyer Bilgisayar Mühendisi (2025)</p>
+            <p class="view-subtitle" data-i18n="about.expSub">İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK), Stajyer Bilgisayar Mühendisi (2025)</p>
 
             <p class="view-bio-text" data-i18n="about.expDesc">
               Üretim hattı görüntülerinden slab numaralarını otomatik okuyan, görüntü işleme tabanlı bir takip sistemi geliştirdim. YOLOv8, RetinaNet ve özel CNN mimarilerini doğruluk ve hız açısından kıyasladım; tanınan verileri MySQL'e yazan, rol tabanlı yetkilendirmeli (ADMIN/OPERATOR/USER) Spring Boot uygulamasına REST API ile bağladım.
@@ -1223,7 +1189,7 @@
       <div class="modal-header">
         <div class="modal-title">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-          <span id="cv-modal-title" data-i18n="cvModal.title">Ruşen Orçun Koçer — Özgeçmiş (CV)</span>
+          <span id="cv-modal-title" data-i18n="cvModal.title">Özgeçmiş</span>
         </div>
         <div style="display: flex; align-items: center; gap: 0.75rem;">
           <!-- TR / EN tabs -->
@@ -1256,8 +1222,7 @@
       <!-- Modal Header -->
       <div class="easter-modal-header">
         <div class="easter-modal-title-wrap">
-          <span class="arcade-badge">ARCADE 80s</span>
-          <h2 class="easter-modal-title" id="pacman-modal-title" data-i18n="pacman.modalTitle">Pac-Man — Nostalji Arcade</h2>
+          <h2 class="easter-modal-title" id="pacman-modal-title" data-i18n="pacman.modalTitle">Pac-Man</h2>
         </div>
         <div class="easter-modal-actions">
           <button type="button" class="btn-ctrl-easter" id="btn-pacman-sound" title="Sesi Aç/Kapat" aria-label="Sesi Aç veya Kapat">🔊</button>
@@ -1270,11 +1235,11 @@
       <div class="pacman-hud">
         <div class="hud-item">
           <span class="hud-label" data-i18n="pacman.score">PUAN</span>
-          <span class="hud-value neon-glow" id="pacman-hud-score">0</span>
+          <span class="hud-value" id="pacman-hud-score">0</span>
         </div>
         <div class="hud-item">
           <span class="hud-label" data-i18n="pacman.time">SÜRE</span>
-          <span class="hud-value neon-glow timer-display" id="pacman-hud-time">00:00.00</span>
+          <span class="hud-value timer-display" id="pacman-hud-time">00:00.00</span>
         </div>
         <div class="hud-item">
           <span class="hud-label" data-i18n="pacman.lives">CAN</span>
@@ -1289,7 +1254,6 @@
         <!-- Start Game Blurred Overlay (with Play Button) -->
         <div class="pacman-start-overlay" id="pacman-start-overlay">
           <div class="pacman-start-content">
-            <span class="pacman-start-badge">RETRO ARCADE</span>
             <button type="button" class="btn-primary pacman-play-btn" id="btn-pacman-play">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="6 3 20 12 6 21 6 3"/>
@@ -1309,7 +1273,7 @@
         <div class="pacman-victory-card" id="pacman-victory-card">
           <div class="victory-icon-sparkle">🏆</div>
           <h3 class="victory-title" data-i18n="pacman.victoryTitle">Başarılar!</h3>
-          <p class="victory-subtitle" data-i18n="pacman.victorySubtitle">Bu başarınızı kaydedin;</p>
+          <p class="victory-subtitle" data-i18n="pacman.victorySubtitle">Sürenizi kaydedin.</p>
           <div class="victory-time-box">
             <span data-i18n="pacman.yourTime">Tamamlama Süreniz:</span>
             <strong id="victory-time-val" class="victory-time-value">00:38.65</strong>
@@ -1345,7 +1309,6 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
           <span data-i18n="pacman.restartGame">Yeniden Başlat</span>
         </button>
-        <span class="pacman-instructions">W,A,S,D / Yön tuşları veya Dokunmatik</span>
       </div>
     </div>
   </div>
@@ -1357,20 +1320,18 @@
     <div class="easter-modal-card scoreboard-modal-container">
       <div class="easter-modal-header">
         <div class="easter-modal-title-wrap">
-          <span class="arcade-badge">LEADERBOARD</span>
-          <h2 class="easter-modal-title" id="scoreboard-modal-title" data-i18n="pacman.scoreboardTitle">🏆 Pac-Man Başarı Listesi</h2>
+          <h2 class="easter-modal-title" id="scoreboard-modal-title" data-i18n="pacman.scoreboardTitle">Skor Tablosu</h2>
         </div>
         <button type="button" class="btn-close-easter" id="btn-scoreboard-close" aria-label="Kapat">✕</button>
       </div>
 
-      <p class="scoreboard-lead-text">Tek bölümlük Pac-Man etabını en kısa sürede tamamlayan ustalara ait sıralama.</p>
+      <p class="scoreboard-lead-text" data-i18n="pacman.scoreboardLead">Pac-Man'i en kısa sürede bitirenler.</p>
 
       <!-- Table Container populated dynamically -->
       <div id="scoreboard-table-container" class="scoreboard-content-area"></div>
 
       <div class="scoreboard-modal-footer">
         <button type="button" class="btn-primary" id="btn-play-from-scores">
-          <span>🎮</span>
           <span data-i18n="pacman.backToGame">Oyuna Başla</span>
         </button>
       </div>

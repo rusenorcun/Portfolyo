@@ -14,7 +14,7 @@ import { Globe3D } from './globe-3d.js';
 import { SKILLS_CONFIG, SKILL_CATEGORIES } from './skill-stacks.js';
 import { deleteCookie } from './win11/cookies.js';
 import { initSoundControls, playClick, playNotif } from './win11/sounds.js';
-import { initWallpaper, renderPersonalizationTab, bindPersonalizationTab } from './win11/wallpapers.js';
+import { initWallpaper, resetWallpaper, renderPersonalizationTab, bindPersonalizationTab } from './win11/wallpapers.js';
 import { initStickyNotes } from './win11/sticky-note.js';
 import { attachWindowDragAndSnap, attachWindowResize, toggleMaximizeWindow } from './win11/window-snap.js';
 import { initContextMenu } from './win11/context-menu.js';
@@ -25,6 +25,7 @@ import { initPowerControls } from './win11/power-lid.js';
 import { createRecycleBinItem, mountRecycleBinApp, RECYCLE_BIN_SVG } from './win11/recycle-bin.js';
 import { createThisPcItem, mountFileExplorerApp } from './win11/file-explorer.js';
 import { highlightCodeLine } from './win11/syntax-highlight.js';
+import { icon } from './win11/icons.js';
 
 const REPOS = [
   {
@@ -38,12 +39,12 @@ const REPOS = [
     type: 'app-solovix',
     github: 'https://github.com/rusenorcun/Solovix',
     live: 'https://solovix.rorcun.com',
-    desc: 'Yerel LLM motorlarını (Ollama, Strata, LM Studio, llama.cpp, vLLM) tek OpenAI uyumlu uçta birleştiren Windows masaüstü yönlendirici ve VRAM koordinatörü.'
+    desc: 'Ollama, LM Studio, llama.cpp, vLLM ve Strata\'yı OpenAI uyumlu tek bir adreste birleştiren Windows uygulaması.'
   },
   {
     id: 'pollingrate',
     title: 'PollingRateTest',
-    short: 'PollingRateTest',
+    short: 'PollingRate',
     icon: 'Hz',
     iconImg: '/icons/apps/pollingrate.png',
     bg: 'linear-gradient(135deg, #0EA5E9, #22D3EE)',
@@ -87,7 +88,7 @@ const REPOS = [
     id: 'kitappla-app',
     title: 'kitappla-app',
     short: 'kitappla App',
-    icon: '📱',
+    icon: icon('phone', '1.3em'),
     iconImg: '/icons/apps/kitappla-app.png',
     bg: 'linear-gradient(135deg, #14B8A6, #0EA5E9)',
     lang: 'Kotlin',
@@ -101,13 +102,14 @@ const REPOS = [
     id: 'browser',
     title: 'Tarayıcı',
     short: 'Tarayıcı',
-    icon: '🌐',
+    icon: icon('globe', '1.3em'),
     bg: 'linear-gradient(135deg, #0284C7, #10B981)',
     lang: 'Web',
     type: 'app-browser',
     github: 'https://github.com/rusenorcun',
     live: 'https://rorcun.com',
-    desc: 'LocalAgent, Solovix Web, PollingRate Web ve rorcun.com sekmelerini aynı pencere içinde açın.'
+    desc: 'Proje sitelerini tek pencerede açar.',
+    en: { title: 'Browser', short: 'Browser', desc: 'Opens the project sites in one window.' }
   },
   {
     id: 'turkishime',
@@ -119,7 +121,7 @@ const REPOS = [
     type: 'app-turkishime',
     github: 'https://github.com/rusenorcun/TurkishIME',
     live: '',
-    desc: 'Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli ve Android klavye (Python, Java, Zemberek, Kotlin).'
+    desc: 'Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli ve Android klavye.'
   },
   {
     id: 'production-tracker-ocr',
@@ -138,7 +140,15 @@ const REPOS = [
       ['backend/', 'Spring Boot + MySQL 8'],
       ['README.md', 'İsdemir staj projesi']
     ],
-    desc: 'İsdemir staj projesi: YOLOv8s ve FastAPI OCR servisi ile slab numaralarını okuyup Spring Boot ve MySQL 8 yönetim paneline aktaran sistem.'
+    desc: 'İsdemir staj projesi: YOLOv8s ve FastAPI OCR servisi ile slab numaralarını okuyup Spring Boot ve MySQL 8 yönetim paneline aktaran sistem.',
+    en: {
+      desc: 'Internship project at İsdemir. A YOLOv8s and FastAPI service reads slab numbers and sends them to a Spring Boot and MySQL 8 admin panel.',
+      mockFiles: [
+        ['ocr-service/', 'FastAPI + YOLOv8s'],
+        ['backend/', 'Spring Boot + MySQL 8'],
+        ['README.md', 'İsdemir internship project']
+      ]
+    }
   },
   {
     id: 'kitap-satis',
@@ -157,7 +167,17 @@ const REPOS = [
       ['src/main/resources/', 'Templates & Static'],
       ['pom.xml', 'Maven proje yapılandırması']
     ],
-    desc: 'Java tabanlı kitap satış ve katalog yönetimi web uygulaması.'
+    desc: 'Java tabanlı kitap satış ve katalog yönetimi web uygulaması.',
+    en: {
+      short: 'Bookstore',
+      tabLabel: 'Bookstore',
+      desc: 'A Java web app for selling books and managing the catalog.',
+      mockFiles: [
+        ['src/main/java/', 'Controllers & Services'],
+        ['src/main/resources/', 'Templates & Static'],
+        ['pom.xml', 'Maven configuration']
+      ]
+    }
   }
 ];
 
@@ -214,73 +234,68 @@ export function initWin11Desktop() {
       openLid: 'Kapağı Aç',
       searchPlaceholder: 'Ara...',
       desk1Title: 'Projelerim',
-      desk1Sub: 'Etkileşimli alan içerisinde geliştirmiş olduğum bazı projeler.',
+      desk1Sub: 'Masaüstündeki simgelerden projelerimi açabilirsiniz.',
       desk2Title: 'Yeteneklerim',
-      desk2Sub: 'İlgili olduğum ve aktif olarak kullandığım teknolojiler ve yeteneklerim.',
+      desk2Sub: 'Projelerimde kullandığım teknolojiler. Birini seçince ilgili depodan kod açılır.',
       desk3Title: 'Hakkımda',
-      desk3Sub: 'Eğitim, girişimcilik, staj deneyimi ve kişisel bilgilerim.',
+      desk3Sub: 'Eğitimim, stajım ve kurduğum girişim.',
       smProjects: 'Projeler',
       smRecommended: 'Önerilenler',
       smSite: 'Site İçi',
-      smNav: ['🏠 Ana Sayfa', '💻 Projelerim', '🧠 Yeteneklerim', '👤 Hakkımda', '✉️ İletişim'],
-      smSettings: '⚙️ Ayarlar',
+      smNav: ['Ana Sayfa', 'Projelerim', 'Yeteneklerim', 'Hakkımda', 'İletişim'],
+      smSettings: 'Ayarlar',
       notifTitle: 'Bildirimler',
       notifClear: 'Tümünü temizle',
       notifEmpty: 'Yeni bildirim yok',
-      skillsTitle: '🧠 Yeteneklerim',
-      skillsHint: 'Kodu incelemek için dokun',
-      settingsTitle: '⚙️ Ayarlar — Hakkımda',
-      settingsNav: ['💻 Genel Bakış', '🎓 Eğitim', '🚀 Girişimcilik', '🏭 Staj Deneyimi', '🎨 Kişiselleştirme'],
+      skillsTitle: 'Yeteneklerim',
+      settingsTitle: 'Ayarlar',
+      settingsNav: ['Genel Bakış', 'Eğitim', 'Girişimcilik', 'Staj Deneyimi', 'Kişiselleştirme'],
       cvPreview: 'CV Önizle',
-      cvDl: 'CV İndir ↓',
-      cvTr: 'TR CV İndir ↓',
-      cvEn: 'EN CV İndir ↓'
+      cvDl: 'CV İndir'
     },
     en: {
       closeLid: 'Close Lid',
       openLid: 'Open Lid',
       searchPlaceholder: 'Search...',
       desk1Title: 'Projects',
-      desk1Sub: 'Some of the projects I have built inside this interactive workspace.',
+      desk1Sub: 'Open my projects from the desktop icons.',
       desk2Title: 'Skills',
-      desk2Sub: 'Technologies and skills I am passionate about and actively use.',
+      desk2Sub: 'Technologies I use in my projects. Select one to read code from its repo.',
       desk3Title: 'About Me',
-      desk3Sub: 'Education, entrepreneurship, internship experience, and personal profile.',
+      desk3Sub: 'My education, internship and startup.',
       smProjects: 'Projects',
       smRecommended: 'Recommended',
       smSite: 'Navigation',
-      smNav: ['🏠 Home', '💻 Projects', '🧠 Skills', '👤 About', '✉️ Contact'],
-      smSettings: '⚙️ Settings',
+      smNav: ['Home', 'Projects', 'Skills', 'About', 'Contact'],
+      smSettings: 'Settings',
       notifTitle: 'Notifications',
       notifClear: 'Clear all',
       notifEmpty: 'No new notifications',
-      skillsTitle: '🧠 Skills',
-      skillsHint: 'Tap to inspect code',
-      settingsTitle: '⚙️ Settings — About',
-      settingsNav: ['💻 Overview', '🎓 Education', '🚀 Entrepreneurship', '🏭 Internship', '🎨 Personalization'],
+      skillsTitle: 'Skills',
+      settingsTitle: 'Settings',
+      settingsNav: ['Overview', 'Education', 'Entrepreneurship', 'Internship', 'Personalization'],
       cvPreview: 'Preview CV',
-      cvDl: 'Download CV ↓',
-      cvTr: 'Download TR CV ↓',
-      cvEn: 'Download EN CV ↓'
+      cvDl: 'Download CV'
     }
   };
 
   const wtr = () => I18N_WIN[curLang()];
+  const L = (tr, en) => (curLang() === 'en' ? en : tr);
+  const localize = (item) => (curLang() === 'en' && item.en ? { ...item, ...item.en } : item);
+  const SM_NAV_ICONS = ['home', 'laptop', 'layers', 'user', 'mail'];
 
   const NOTIFS_I18N = {
     tr: [
-      { app: 'Solovix', time: 'Az önce', dot: 'ok', text: 'Gateway 127.0.0.1:11111 üzerinde çalışıyor. VRAM: 5 / 16 GB.' },
-      { app: 'PollingRateTest', time: '4 dk önce', dot: 'info', text: 'Raw Input motoru hazır. Fare sekmesinden canlı Hz ölçümü başlatılabilir.' },
-      { app: 'LocalAgent', time: '18 dk önce', dot: 'ok', text: 'Ollama yerel çıkarım hattı çevrimiçi · OpenAI uyumlu /v1 uçları aktif.' },
-      { app: 'Kitapla', time: '1 sa önce', dot: 'warn', text: 'Web ve Android REST API (/api/v1) servisleri senkronize durumda.' },
-      { app: 'Tailscale', time: '2 sa önce', dot: 'ok', text: 'Özel ağ bağlantısı kuruldu. Ubuntu ev sunucusu erişilebilir.' }
+      { app: 'Solovix', text: 'Yerel model motorlarını tek adreste toplayan Windows uygulamam.' },
+      { app: 'PollingRateTest', text: 'Farenizin gerçek yoklama hızını bu masaüstünden ölçebilirsiniz.' },
+      { app: 'LocalAgent', text: 'Kendi sunucumda çalışan modellerle agent.rorcun.com üzerinden sohbet edebilirsiniz.' },
+      { app: 'kitappla', text: 'Kitap bağış ve takas platformu kitap.rorcun.com adresinde.' }
     ],
     en: [
-      { app: 'Solovix', time: 'Just now', dot: 'ok', text: 'Gateway running on 127.0.0.1:11111. VRAM: 5 / 16 GB.' },
-      { app: 'PollingRateTest', time: '4m ago', dot: 'info', text: 'Raw Input engine ready. Live Hz measurement can start in Mouse tab.' },
-      { app: 'LocalAgent', time: '18m ago', dot: 'ok', text: 'Ollama local inference pipeline online · OpenAI-compatible /v1 active.' },
-      { app: 'Kitapla', time: '1h ago', dot: 'warn', text: 'Web and Android REST API (/api/v1) services are synchronized.' },
-      { app: 'Tailscale', time: '2h ago', dot: 'ok', text: 'Private mesh connected. Ubuntu home server is reachable.' }
+      { app: 'Solovix', text: 'My Windows app that puts local model engines behind one address.' },
+      { app: 'PollingRateTest', text: 'You can measure the real polling rate of your mouse on this desktop.' },
+      { app: 'LocalAgent', text: 'Chat with the models running on my own server at agent.rorcun.com.' },
+      { app: 'kitappla', text: 'The book donation and swap platform is at kitap.rorcun.com.' }
     ]
   };
 
@@ -295,7 +310,7 @@ export function initWin11Desktop() {
     const items = NOTIFS_I18N[curLang()];
     notifList.innerHTML = items.map(n => `
       <div class="np-item">
-        <div class="np-item-top"><span><strong>${n.app}</strong> · ${n.time}</span><span class="np-dot ${n.dot}"></span></div>
+        <div class="np-item-top"><strong>${n.app}</strong></div>
         <p>${n.text}</p>
       </div>
     `).join('');
@@ -334,8 +349,8 @@ export function initWin11Desktop() {
     if (smSecTitles[1]) smSecTitles[1].textContent = t.smRecommended;
     if (smSecTitles[2]) smSecTitles[2].textContent = t.smSite;
     const smLinks = startMenu ? startMenu.querySelectorAll('a.sm-nav-link') : [];
-    smLinks.forEach((a, i) => { if (t.smNav[i]) a.textContent = t.smNav[i]; });
-    if (settingsBtn) settingsBtn.textContent = t.smSettings;
+    smLinks.forEach((a, i) => { if (t.smNav[i]) a.innerHTML = `${icon(SM_NAV_ICONS[i])}<span>${t.smNav[i]}</span>`; });
+    if (settingsBtn) settingsBtn.innerHTML = `${icon('settings')}<span>${t.smSettings}</span>`;
     const smTermLbl = document.getElementById('sm-terminal-lbl');
     if (smTermLbl) smTermLbl.textContent = 'Terminal';
     const smTmLbl = document.getElementById('sm-taskmgr-lbl');
@@ -351,6 +366,16 @@ export function initWin11Desktop() {
     if (rbSpan) rbSpan.textContent = isEnLang ? 'Recycle Bin' : 'Geri Dönüşüm';
     const rbBtn = iconsEl ? iconsEl.querySelector('[data-open-id="recycle-bin"]') : null;
     if (rbBtn) rbBtn.title = isEnLang ? 'Recycle Bin' : 'Geri Dönüşüm';
+
+    // Projects whose name is translated
+    REPOS.filter(r => r.en && r.en.short).forEach(r => {
+      const name = localize(r).short;
+      screen.querySelectorAll(`.win11-shortcut[data-open-id="${r.id}"], .sm-pin-btn[data-open-id="${r.id}"]`).forEach(btn => {
+        const label = btn.querySelector(':scope > span');
+        if (label) label.textContent = name;
+        if (btn.title) btn.title = localize(r).title;
+      });
+    });
 
     // Task View labels
     if (taskviewBar) {
@@ -379,12 +404,12 @@ export function initWin11Desktop() {
     setTip(startBtn, isEn ? 'Start' : 'Başlat', isEn ? 'Start Menu' : 'Başlat Menüsü');
     if (searchInput) searchInput.setAttribute('aria-label', isEn ? 'Search' : 'Ara');
     setTip(taskviewBtn, isEn ? 'Task View' : 'Görev Görünümü', isEn ? 'Switch Virtual Desktops' : 'Masaüstlerini Değiştir');
-    setTip(explorerBtn, isEn ? 'File Explorer — CV Folder' : 'Dosya Gezgini — CV Klasörü', isEn ? 'Open CV Folder' : 'CV Klasörünü Aç');
-    setTip(vscodeBtn, 'Visual Studio Code — README.md', isEn ? 'Open VS Code' : 'VS Code Aç');
+    setTip(explorerBtn, isEn ? 'File Explorer' : 'Dosya Gezgini', isEn ? 'Open CV Folder' : 'CV Klasörünü Aç');
+    setTip(vscodeBtn, 'Visual Studio Code', isEn ? 'Open VS Code' : 'VS Code Aç');
     setTip(terminalBtn, 'Windows Terminal', 'Windows Terminal');
     setTip(trayToggle, isEn ? 'Show hidden icons' : 'Gizli simgeleri göster');
     setTip(clockBtn, t.notifTitle, isEn ? 'Open Notifications Panel' : 'Bildirim Panelini Aç');
-    setTip(traySolovixBtn, isEn ? 'Solovix — Gateway Active' : 'Solovix — Gateway Aktif', isEn ? 'Open Solovix' : 'Solovix Aç');
+    setTip(traySolovixBtn, 'Solovix', isEn ? 'Open Solovix' : 'Solovix Aç');
     setTip(trayPacmanBtn, 'Pac-Man', isEn ? 'Open Pac-Man Game' : 'Pac-Man Oyununu Aç');
     setTip(trayTaskmgrBtn, isEn ? 'Task Manager' : 'Görev Yöneticisi', isEn ? 'Task Manager' : 'Görev Yöneticisi');
     if (smTerminalBtn) smTerminalBtn.title = 'Windows Terminal';
@@ -392,9 +417,8 @@ export function initWin11Desktop() {
 
     // Desktop 2 (Skills) labels & categories
     if (skillsHost && skillsInitialized) {
-      const barSpans = skillsHost.querySelectorAll('.wsk-titlebar span');
-      if (barSpans[0]) barSpans[0].textContent = t.skillsTitle;
-      if (barSpans[1]) barSpans[1].textContent = t.skillsHint;
+      const barTitle = skillsHost.querySelector('.wsk-titlebar span');
+      if (barTitle) barTitle.textContent = t.skillsTitle;
       skillsHost.querySelectorAll('.wsk-item').forEach(btn => {
         const s = SKILLS_CONFIG.find(x => x.id === btn.dataset.skillId);
         const catEl = btn.querySelector('.wsk-item-cat');
@@ -412,8 +436,34 @@ export function initWin11Desktop() {
     if (typeof updateClock === 'function') updateClock();
   }
 
+  function applyOpenWindowsLanguage() {
+    openWindows.forEach((state, id) => {
+      const meta = getAppMeta(id);
+      const titleEl = state.el.querySelector('.win11-win-title > span:last-child');
+      if (meta && titleEl) titleEl.textContent = meta.title;
+      const siteLink = state.el.querySelector('.win11-tb-site');
+      if (siteLink) {
+        siteLink.textContent = L('Siteyi aç', 'Open site');
+        siteLink.title = L('Yeni sekmede aç', 'Open in new tab');
+      }
+      const controlTitles = {
+        min: L('Küçült', 'Minimize'),
+        max: L('Ekranı kapla', 'Maximize'),
+        close: L('Kapat', 'Close')
+      };
+      Object.entries(controlTitles).forEach(([cls, title]) => {
+        const btn = state.el.querySelector(`.win11-ctrl-btn.${cls}`);
+        if (btn) btn.title = title;
+      });
+      if (state.relang) state.relang();
+    });
+    if (vscodeCtrl) vscodeCtrl.refresh();
+    if (browserCtrl) browserCtrl.refreshLanguage();
+  }
+
   document.addEventListener('languageChanged', () => {
     applyWindowLanguage();
+    applyOpenWindowsLanguage();
   });
 
   function swapHeaderCopy(desk) {
@@ -448,23 +498,22 @@ export function initWin11Desktop() {
           intro: 'Atatürk Üniversitesi Bilgisayar Mühendisliği 2026 mezunuyum. Java ve Spring Boot ile backend servisleri, Python ile görüntü işleme ve dil modelleri geliştiriyor; bunları Docker ve Caddy ile kendi sunucumda yayına alıyorum.',
           rows: [
             ['Ad Soyad', 'Ruşen Orçun Koçer'],
-            ['Ünvan', 'Bilgisayar Mühendisi · Backend Geliştirici'],
-            ['Eğitim', 'Atatürk Üniversitesi (GPA: 2.96 / 4.00)'],
+            ['Ünvan', 'Bilgisayar Mühendisi, Backend Geliştirici'],
+            ['Eğitim', 'Atatürk Üniversitesi, 2026'],
             ['Konum', 'Denizli / Erzurum, Türkiye'],
-            ['Staj', 'İsdemir (OYAK) — 40 İş Günü (2025)'],
-            ['Girişim', 'biehliyet.com — Kurucu Ortak (2024)'],
-            ['Altyapı', 'Kendi Sunucumda Yerel LLM & Caddy HTTPS']
+            ['Staj', 'İsdemir, 2025'],
+            ['Girişim', 'biehliyet.com, 2024']
           ]
         },
         edu: {
           title: 'Sistem > Eğitim',
-          intro: 'Mühendislik Fakültesi, Erzurum (08/2022 – 06/2026). Bitirme projemde Türkçenin morfolojisine dayanan çift fazlı bir dil modeli ve Android klavye (TurkishIME) geliştirdim.',
+          intro: 'Erzurum\'da Mühendislik Fakültesi\'nde okudum. Bitirme projemde Türkçenin morfolojisine dayanan çift fazlı bir dil modeli ve bunu kullanan bir Android klavye geliştirdim.',
           rows: [
             ['Üniversite', 'Atatürk Üniversitesi'],
-            ['Bölüm', 'Bilgisayar Mühendisliği (Lisans)'],
+            ['Bölüm', 'Bilgisayar Mühendisliği, Lisans'],
             ['Dönem', '08/2022 – 06/2026'],
             ['Not Ortalaması', '2.96 / 4.00'],
-            ['Bitirme Projesi', 'TurkishIME (Python, Java, Kotlin, Zemberek)'],
+            ['Bitirme Projesi', 'TurkishIME'],
             ['Odak Alanları', 'Algoritmalar, Derin Öğrenme, Dağıtık Sistemler']
           ]
         },
@@ -473,46 +522,45 @@ export function initWin11Desktop() {
           intro: '2024\'te kurulan ve sürücü kursu süreçlerini dijitalleştirmeyi hedefleyen biehliyet.com girişiminde full-stack geliştirme, ürün yönetimi ve backend API entegrasyonlarını üstlendim. Girişim bugün aktif değil.',
           rows: [
             ['Girişim', 'biehliyet.com'],
-            ['Rol', 'Kurucu Ortak · Full-Stack Geliştirici'],
-            ['Süre', '2024 (1 yıl aktif yönetim)'],
-            ['İş Ortaklığı', '6 sürücü kursu ile B2B sözleşme']
+            ['Rol', 'Kurucu Ortak, Full-Stack Geliştirici'],
+            ['Süre', '2024, 1 yıl'],
+            ['İş Ortaklığı', '6 sürücü kursu']
           ]
         },
         exp: {
           title: 'Sistem > Staj Deneyimi',
-          intro: 'Üretim hattı görüntülerinden slab numaralarını otomatik okuyan görüntü işleme tabanlı bir takip sistemi geliştirdim. YOLOv8, RetinaNet ve özel CNN mimarilerini kıyaslayıp Spring Boot + MySQL 8 uygulamasına REST API ile bağladım.',
+          intro: 'Üretim hattı görüntülerinden slab numaralarını otomatik okuyan görüntü işleme tabanlı bir takip sistemi geliştirdim. YOLOv8, RetinaNet ve özel CNN mimarilerini kıyaslayıp Spring Boot ve MySQL 8 uygulamasına REST API ile bağladım.',
           rows: [
-            ['Kurum', 'İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK)'],
+            ['Kurum', 'OYAK İskenderun Demir ve Çelik A.Ş.'],
             ['Pozisyon', 'Stajyer Bilgisayar Mühendisi'],
-            ['Süre', '2025 · 40 İş Günü'],
+            ['Süre', '2025, 40 iş günü'],
             ['Teknolojiler', 'YOLOv8s, FastAPI, Spring Boot, MySQL 8'],
-            ['Yetkilendirme', 'Spring Security (ADMIN / OPERATOR / USER)']
+            ['Yetkilendirme', 'Spring Security, 3 rol']
           ]
         }
       },
       en: {
         overview: {
           title: 'System > About',
-          intro: 'Atatürk University Computer Engineering graduate (2026). I build backend services with Java & Spring Boot, computer vision and local LLM tools with Python, and self-host them with Docker and Caddy.',
+          intro: 'I graduated in Computer Engineering from Atatürk University in 2026. I build backend services with Java and Spring Boot, work on computer vision and language models in Python, and run them on my own server with Docker and Caddy.',
           rows: [
             ['Full Name', 'Ruşen Orçun Koçer'],
-            ['Role', 'Computer Engineer · Backend Developer'],
-            ['Education', 'Atatürk University (GPA: 2.96 / 4.00)'],
+            ['Role', 'Computer Engineer, Backend Developer'],
+            ['Education', 'Atatürk University, 2026'],
             ['Location', 'Denizli / Erzurum, Türkiye'],
-            ['Internship', 'İsdemir (OYAK) — 40 Work Days (2025)'],
-            ['Startup', 'biehliyet.com — Co-Founder (2024)'],
-            ['Infrastructure', 'Self-Hosted Local LLM & Caddy HTTPS']
+            ['Internship', 'İsdemir, 2025'],
+            ['Startup', 'biehliyet.com, 2024']
           ]
         },
         edu: {
           title: 'System > Education',
-          intro: 'Faculty of Engineering, Erzurum (08/2022 – 06/2026). For my graduation thesis I built a two-phase Turkish morphology-based language model and Android keyboard (TurkishIME).',
+          intro: 'I studied at the Faculty of Engineering in Erzurum. For my graduation project I built a two-phase language model based on Turkish morphology and an Android keyboard that uses it.',
           rows: [
             ['University', 'Atatürk University'],
             ['Degree', 'B.Sc. Computer Engineering'],
             ['Period', '08/2022 – 06/2026'],
             ['GPA', '2.96 / 4.00'],
-            ['Graduation Project', 'TurkishIME (Python, Java, Kotlin, Zemberek)'],
+            ['Graduation Project', 'TurkishIME'],
             ['Focus Areas', 'Algorithms, Deep Learning, Distributed Systems']
           ]
         },
@@ -521,20 +569,20 @@ export function initWin11Desktop() {
           intro: 'Co-founded biehliyet.com in 2024 to digitize driving school workflows, handling full-stack development, product management, and backend API integrations. The venture is no longer active.',
           rows: [
             ['Venture', 'biehliyet.com'],
-            ['Role', 'Co-Founder · Full-Stack Developer'],
-            ['Duration', '2024 (1 year active management)'],
-            ['Partnerships', 'B2B agreements with 6 driving schools']
+            ['Role', 'Co-Founder, Full-Stack Developer'],
+            ['Duration', '2024, 1 year'],
+            ['Partnerships', '6 driving schools']
           ]
         },
         exp: {
           title: 'System > Internship',
-          intro: 'Built a computer-vision-based tracking system to read slab numbers from production line images. Benchmarked YOLOv8, RetinaNet, and custom CNNs and connected results to a Spring Boot + MySQL 8 app via REST API.',
+          intro: 'Built a computer-vision-based tracking system to read slab numbers from production line images. Benchmarked YOLOv8, RetinaNet, and custom CNNs and connected results to a Spring Boot and MySQL 8 app via REST API.',
           rows: [
-            ['Company', 'İskenderun Demir ve Çelik A.Ş. (İsdemir, OYAK)'],
+            ['Company', 'OYAK İskenderun Demir ve Çelik A.Ş.'],
             ['Position', 'Computer Engineering Intern'],
-            ['Duration', '2025 · 40 Work Days'],
+            ['Duration', '2025, 40 work days'],
             ['Stack', 'YOLOv8s, FastAPI, Spring Boot, MySQL 8'],
-            ['Auth', 'Spring Security (ADMIN / OPERATOR / USER)']
+            ['Auth', 'Spring Security, 3 roles']
           ]
         }
       }
@@ -572,11 +620,11 @@ export function initWin11Desktop() {
         <div class="wsk-titlebar">
           <div class="wset-bar-left">
             <button type="button" class="wset-back-btn" id="wset-back-desk-btn" title="${lang === 'en' ? 'Back to Projects desktop' : 'Projelerim masaüstüne dön'}">
-              ${lang === 'en' ? '← Desktop' : '← Projelerim'}
+              ${lang === 'en' ? 'Desktop' : 'Projelerim'}
             </button>
             <span>${t.settingsTitle}</span>
           </div>
-          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="win11-tb-link">GitHub ↗</a>
+          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="win11-tb-link">GitHub</a>
         </div>
         <div class="wset-body">
           <aside class="wset-side">
@@ -587,11 +635,11 @@ export function initWin11Desktop() {
                 <div style="font-size:.64rem;opacity:.68;">rorcun.com</div>
               </div>
             </div>
-            <button type="button" class="wset-nav-btn ${activeKey === 'overview' ? 'active' : ''}" data-atab="overview">${t.settingsNav[0]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'edu' ? 'active' : ''}" data-atab="edu">${t.settingsNav[1]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'biz' ? 'active' : ''}" data-atab="biz">${t.settingsNav[2]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'exp' ? 'active' : ''}" data-atab="exp">${t.settingsNav[3]}</button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'personalization' ? 'active' : ''}" data-atab="personalization">${t.settingsNav[4]}</button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'overview' ? 'active' : ''}" data-atab="overview">${icon('user')}<span>${t.settingsNav[0]}</span></button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'edu' ? 'active' : ''}" data-atab="edu">${icon('education')}<span>${t.settingsNav[1]}</span></button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'biz' ? 'active' : ''}" data-atab="biz">${icon('briefcase')}<span>${t.settingsNav[2]}</span></button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'exp' ? 'active' : ''}" data-atab="exp">${icon('factory')}<span>${t.settingsNav[3]}</span></button>
+            <button type="button" class="wset-nav-btn ${activeKey === 'personalization' ? 'active' : ''}" data-atab="personalization">${icon('palette')}<span>${t.settingsNav[4]}</span></button>
           </aside>
           <div class="wset-main">${mainHtml}</div>
         </div>
@@ -765,7 +813,6 @@ export function initWin11Desktop() {
     skillsHost.innerHTML = `
       <div class="wsk-titlebar">
         <span>${t.skillsTitle}</span>
-        <span style="opacity:.65;font-family:var(--font-mono);font-size:.62rem;">${t.skillsHint}</span>
       </div>
       <div class="wsk-body">
         <div class="wsk-globe-col">
@@ -1190,6 +1237,7 @@ export function initWin11Desktop() {
 
   function resetIconGrid() {
     deleteCookie(activeIconCookie());
+    resetWallpaper();
     initPositions({});
     iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
       const p = iconPositions.get(btn.dataset.openId);
@@ -1401,8 +1449,8 @@ export function initWin11Desktop() {
   if (smRec) {
     smRec.innerHTML = RECOMMENDED_REPOS.map(r => `
       <a class="sm-rec-link" href="${r.github}" target="_blank" rel="noopener noreferrer">
-        <span><strong>${r.title}</strong> · ${r.lang}</span>
-        <span style="opacity:.65;">GitHub ↗</span>
+        <span><strong>${r.title}</strong> <span style="opacity:.65;">${r.lang}</span></span>
+        <span style="opacity:.65;">GitHub</span>
       </a>
     `).join('');
   }
@@ -1482,7 +1530,7 @@ export function initWin11Desktop() {
       const searchable = [
         createThisPcItem(curLang()),
         createRecycleBinItem(curLang()),
-        ...REPOS,
+        ...REPOS.map(localize),
         createTerminalItem(curLang()),
         createTaskManagerItem(curLang())
       ];
@@ -1490,7 +1538,7 @@ export function initWin11Desktop() {
         ? searchable.filter(r => `${r.title} ${r.short} ${r.lang} ${r.desc}`.toLocaleLowerCase('tr').includes(term))
         : searchable.slice(0, 6);
       if (!matches.length) {
-        searchResults.innerHTML = `<div style="padding:8px 10px;font-size:.72rem;opacity:.7;">Sonuç bulunamadı.</div>`;
+        searchResults.innerHTML = `<div style="padding:8px 10px;font-size:.72rem;opacity:.7;">${L('Sonuç bulunamadı.', 'No results found.')}</div>`;
       } else {
         searchResults.innerHTML = matches.map(r => `
           <button type="button" class="win11-sr-item" data-open-id="${r.id}">
@@ -1633,12 +1681,13 @@ export function initWin11Desktop() {
 
   function getAppMeta(id) {
     if (id === 'this-pc') return createThisPcItem(curLang());
-    if (id === 'cv-folder') return CV_FOLDER_ITEM;
+    if (id === 'cv-folder') return localize(CV_FOLDER_ITEM);
     if (id === 'vscode') return VSCODE_ITEM;
     if (id === 'terminal') return createTerminalItem(curLang());
     if (id === 'taskmgr') return createTaskManagerItem(curLang());
     if (id === 'recycle-bin') return createRecycleBinItem(curLang());
-    return REPOS.find(r => r.id === id) || null;
+    const found = REPOS.find(r => r.id === id);
+    return found ? localize(found) : null;
   }
 
   function closeWindowById(id) {
@@ -1655,20 +1704,21 @@ export function initWin11Desktop() {
 
   const CV_FOLDER_ITEM = {
     id: 'cv-folder',
-    title: 'Dosya Gezgini — CV Klasörü',
+    title: 'Dosya Gezgini',
     short: 'CV',
-    icon: '📁',
+    icon: icon('folder', '1.3em'),
     bg: 'linear-gradient(135deg, #F59E0B, #D97706)',
     lang: 'PDF',
     type: 'app-cv-folder',
     github: 'https://github.com/rusenorcun',
     live: '',
-    desc: 'Türkçe ve İngilizce güncel özgeçmiş (CV) dosyaları.'
+    desc: 'Türkçe ve İngilizce özgeçmişim.',
+    en: { title: 'File Explorer', desc: 'My resume in Turkish and English.' }
   };
 
   const VSCODE_ITEM = {
     id: 'vscode',
-    title: 'Visual Studio Code — README.md',
+    title: 'Visual Studio Code',
     short: 'VS Code',
     icon: '</>',
     bg: 'linear-gradient(135deg, #007ACC, #1F9CF0)',
@@ -1699,7 +1749,7 @@ export function initWin11Desktop() {
     const tab = {
       id: `skill-${skill.id}`,
       label: skill.filename || `${skill.name}.txt`,
-      title: `${skill.name} — ${skill.filename || ''}`,
+      title: skill.name,
       repo: skill.repo || '',
       codeLines: Array.isArray(skill.codeLines) ? skill.codeLines : [],
       url: skill.githubUrl || (skill.repo ? `https://github.com/rusenorcun/${skill.repo}` : 'https://github.com/rusenorcun')
@@ -1793,7 +1843,7 @@ export function initWin11Desktop() {
 
     const titleActions = (repo.type === 'app-browser' || repo.type === 'app-cv-folder' || repo.type === 'app-explorer' || repo.type === 'app-vscode' || repo.type === 'app-taskmgr' || repo.type === 'app-terminal' || repo.type === 'app-recycle')
       ? ''
-      : `${repo.live ? `<a href="${repo.live}" target="_blank" rel="noopener noreferrer" class="win11-tb-link" title="Yeni sekmede aç">↗</a>` : ''}
+      : `${repo.live ? `<a href="${repo.live}" target="_blank" rel="noopener noreferrer" class="win11-tb-link win11-tb-site" title="${L('Yeni sekmede aç', 'Open in new tab')}">${L('Siteyi aç', 'Open site')}</a>` : ''}
          ${repo.github ? `<a href="${repo.github}" target="_blank" rel="noopener noreferrer" class="win11-tb-link" title="GitHub">GitHub</a>` : ''}`;
 
     winEl.innerHTML = `
@@ -1804,9 +1854,9 @@ export function initWin11Desktop() {
         </div>
         <div class="win11-title-actions">${titleActions}</div>
         <div class="win11-win-controls">
-          <button type="button" class="win11-ctrl-btn min" title="Küçült">—</button>
-          <button type="button" class="win11-ctrl-btn max" title="Tam boyut">□</button>
-          <button type="button" class="win11-ctrl-btn close" title="Kapat">✕</button>
+          <button type="button" class="win11-ctrl-btn min" title="${L('Küçült', 'Minimize')}">—</button>
+          <button type="button" class="win11-ctrl-btn max" title="${L('Ekranı kapla', 'Maximize')}">□</button>
+          <button type="button" class="win11-ctrl-btn close" title="${L('Kapat', 'Close')}">✕</button>
         </div>
       </div>
       <div class="win11-win-body"></div>
@@ -1918,6 +1968,19 @@ export function initWin11Desktop() {
       state.cleanup = mountRecycleBinApp(body, screen, curLang);
     } else mountInfoApp(body, repo);
 
+    // Static demos are rebuilt when the site language changes
+    const remount = {
+      'app-polling': mountPollingApp,
+      'app-solovix': mountSolovixApp,
+      'app-turkishime': mountTurkishImeApp
+    }[repo.type];
+    if (remount) {
+      state.relang = () => {
+        if (state.cleanup) state.cleanup();
+        state.cleanup = remount(body, repo) || null;
+      };
+    }
+
     syncTaskbar();
   }
 
@@ -1929,25 +1992,25 @@ export function initWin11Desktop() {
           <div style="display:flex;align-items:center;gap:10px;">
             <span style="font-size:.66rem;font-weight:700;letter-spacing:.08em;opacity:.75;">POLLING RATE TEST</span>
             <div class="prt-tabs">
-              <button type="button" class="prt-tab active">FARE</button>
-              <button type="button" class="prt-tab">KLAVYE</button>
-              <button type="button" class="prt-tab">KUMANDA</button>
+              <button type="button" class="prt-tab active">${L('FARE', 'MOUSE')}</button>
+              <button type="button" class="prt-tab">${L('KLAVYE', 'KEYBOARD')}</button>
+              <button type="button" class="prt-tab">${L('KUMANDA', 'GAMEPAD')}</button>
             </div>
           </div>
           <div class="prt-tabs">
-            <button type="button" class="prt-tab" id="pr-pause">DURAKLAT</button>
-            <button type="button" class="prt-tab" id="pr-reset">SIFIRLA</button>
+            <button type="button" class="prt-tab" id="pr-pause">${L('DURAKLAT', 'PAUSE')}</button>
+            <button type="button" class="prt-tab" id="pr-reset">${L('SIFIRLA', 'RESET')}</button>
           </div>
         </div>
         <div class="prt-metrics">
-          <div class="prt-m"><small>ANLIK</small><strong id="pr-cur">0</strong></div>
-          <div class="prt-m"><small>ORTALAMA</small><strong id="pr-avg">0</strong></div>
-          <div class="prt-m"><small>EN YÜKSEK</small><strong id="pr-max">0</strong></div>
-          <div class="prt-m"><small>KARARLILIK</small><strong id="pr-stab">—</strong></div>
-          <div class="prt-m"><small>MOD</small><strong id="pr-mode">1000</strong></div>
-          <div class="prt-m"><small>RAPOR (μs)</small><strong id="pr-dt">—</strong></div>
+          <div class="prt-m"><small>${L('ANLIK', 'CURRENT')}</small><strong id="pr-cur">0</strong></div>
+          <div class="prt-m"><small>${L('ORTALAMA', 'AVERAGE')}</small><strong id="pr-avg">0</strong></div>
+          <div class="prt-m"><small>${L('EN YÜKSEK', 'PEAK')}</small><strong id="pr-max">0</strong></div>
+          <div class="prt-m"><small>${L('KARARLILIK', 'STABILITY')}</small><strong id="pr-stab">—</strong></div>
+          <div class="prt-m"><small>${L('MOD', 'MODE')}</small><strong id="pr-mode">1000</strong></div>
+          <div class="prt-m"><small>${L('ARALIK', 'INTERVAL')} μs</small><strong id="pr-dt">—</strong></div>
         </div>
-        <div class="prt-banner" id="pr-banner">✓ Canlı ölçüm hazır — fareyi aşağıdaki grafik alanında hareket ettirin.</div>
+        <div class="prt-banner" id="pr-banner">${L('Ölçmek için fareyi grafiğin üzerinde gezdirin.', 'Move the mouse over the graph to measure.')}</div>
         <div class="prt-pad" id="pr-pad">
           <canvas id="pr-canvas"></canvas>
         </div>
@@ -1978,7 +2041,7 @@ export function initWin11Desktop() {
 
     pauseBtn.addEventListener('click', () => {
       paused = !paused;
-      pauseBtn.textContent = paused ? 'DEVAM ET' : 'DURAKLAT';
+      pauseBtn.textContent = paused ? L('DEVAM ET', 'RESUME') : L('DURAKLAT', 'PAUSE');
       pauseBtn.classList.toggle('active', paused);
     });
 
@@ -2046,10 +2109,10 @@ export function initWin11Desktop() {
           curEl.textContent = `${hz}`;
           avgEl.textContent = `${avg}`;
           maxEl.textContent = `${maxHz}`;
-          stabEl.textContent = `%${Math.round((near / history.length) * 100)}`;
+          stabEl.textContent = L(`%${Math.round((near / history.length) * 100)}`, `${Math.round((near / history.length) * 100)}%`);
           modeEl.textContent = `${mode}`;
           dtEl.textContent = `${Math.round(dt * 1000)}`;
-          bannerEl.textContent = `✓ ${mode} Hz MODU ALGILANDI — tepe ${maxHz} Hz · ${count} örnek`;
+          bannerEl.textContent = L(`${mode} Hz modu, ${count} örnek`, `${mode} Hz mode, ${count} samples`);
           draw();
         }
       }
@@ -2062,7 +2125,7 @@ export function initWin11Desktop() {
       lastTs = null; maxHz = 0; sumHz = 0; count = 0; history.length = 0;
       curEl.textContent = '0'; avgEl.textContent = '0'; maxEl.textContent = '0';
       stabEl.textContent = '—'; modeEl.textContent = '1000'; dtEl.textContent = '—';
-      bannerEl.textContent = '✓ Ölçüm sıfırlandı — fareyi grafik alanında hareket ettirin.';
+      bannerEl.textContent = L('Ölçmek için fareyi grafiğin üzerinde gezdirin.', 'Move the mouse over the graph to measure.');
       draw();
     });
     return () => pad.removeEventListener(evName, onSample);
@@ -2083,12 +2146,12 @@ export function initWin11Desktop() {
         <div class="svx-head">
           <div>
             <div style="display:flex;align-items:center;gap:8px;">
-              <strong style="font-size:1.1rem;">Kontrol Paneli</strong>
-              <span class="svx-pill" id="svx-pill">● Gateway Çalışıyor</span>
+              <strong style="font-size:1.1rem;">${L('Kontrol Paneli', 'Dashboard')}</strong>
+              <span class="svx-pill" id="svx-pill">${L('Örnek veri', 'Sample data')}</span>
             </div>
             <div style="font-family:var(--font-mono);font-size:.68rem;color:#A6AEBB;margin-top:3px;">http://127.0.0.1:11111/v1</div>
           </div>
-          <button type="button" id="svx-gaming-btn" style="border:1px solid rgba(76,194,255,.45);background:rgba(76,194,255,.12);color:#4CC2FF;padding:5px 11px;border-radius:7px;font-size:.7rem;font-weight:600;cursor:pointer;">Oyun Modu: Kapalı</button>
+          <button type="button" id="svx-gaming-btn" style="border:1px solid rgba(76,194,255,.45);background:rgba(76,194,255,.12);color:#4CC2FF;padding:5px 11px;border-radius:7px;font-size:.7rem;font-weight:600;cursor:pointer;">${L('Oyun Modu: Kapalı', 'Game Mode: Off')}</button>
         </div>
 
         <div class="svx-ports">
@@ -2096,22 +2159,22 @@ export function initWin11Desktop() {
         </div>
 
         <div class="svx-summary">
-          <div class="svx-card"><small>Aktif Motor</small><strong id="svx-cnt-eng">3 / 5</strong></div>
-          <div class="svx-card"><small>Hazır Model</small><strong>7</strong></div>
-          <div class="svx-card"><small>Sabit Port</small><strong>:11111</strong></div>
+          <div class="svx-card"><small>${L('Aktif Motor', 'Active Engines')}</small><strong id="svx-cnt-eng">3 / 5</strong></div>
+          <div class="svx-card"><small>${L('Hazır Model', 'Models Ready')}</small><strong>7</strong></div>
+          <div class="svx-card"><small>Port</small><strong>:11111</strong></div>
         </div>
 
         <div class="svx-card" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;font-size:.72rem;">
-            <span style="color:#A6AEBB;">Kullanılan VRAM</span>
+            <span style="color:#A6AEBB;">${L('Kullanılan VRAM', 'VRAM in Use')}</span>
             <strong style="font-family:var(--font-mono);color:#4CC2FF;font-size:.76rem;">5 / 16 GB</strong>
           </div>
           <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;">
-            <div style="width:31.25%;height:100%;border-radius:999px;background:linear-gradient(90deg,#4CC2FF,#4ADE80);"></div>
+            <div style="width:31.25%;height:100%;border-radius:999px;background:#4CC2FF;"></div>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:.66rem;color:#A6AEBB;padding-top:2px;">
-            <span>Akıllı Kuyruk: <strong style="color:#F5F7FA;">Aktif · 2 istek sırada</strong></span>
-            <span>Mod: <strong style="color:#F5F7FA;">VRAM Öncelikli</strong></span>
+            <span>${L('Kuyruk', 'Queue')}: <strong style="color:#F5F7FA;font-size:inherit;">${L('2 istek', '2 requests')}</strong></span>
+            <span>${L('Mod', 'Mode')}: <strong style="color:#F5F7FA;font-size:inherit;">${L('VRAM öncelikli', 'VRAM first')}</strong></span>
           </div>
         </div>
       </div>
@@ -2127,15 +2190,11 @@ export function initWin11Desktop() {
     });
 
     const gBtn = container.querySelector('#svx-gaming-btn');
-    const pill = container.querySelector('#svx-pill');
     gBtn.addEventListener('click', () => {
       gaming = !gaming;
-      gBtn.textContent = `Oyun Modu: ${gaming ? 'Açık' : 'Kapalı'}`;
+      gBtn.textContent = gaming ? L('Oyun Modu: Açık', 'Game Mode: On') : L('Oyun Modu: Kapalı', 'Game Mode: Off');
       gBtn.style.borderColor = gaming ? '#FBBF24' : 'rgba(76,194,255,.45)';
       gBtn.style.color = gaming ? '#FBBF24' : '#4CC2FF';
-      pill.textContent = gaming ? '● Oyun Modu Aktif' : '● Gateway Çalışıyor';
-      pill.style.color = gaming ? '#FBBF24' : '#4ADE80';
-      pill.style.background = gaming ? 'rgba(251,191,36,.16)' : 'rgba(74,222,128,.16)';
     });
   }
 
@@ -2144,7 +2203,7 @@ export function initWin11Desktop() {
     const workspaceTabs = SKILLS_CONFIG.map(skill => ({
       id: `skill-${skill.id}`,
       label: skill.filename || `${skill.name}.txt`,
-      title: `${skill.name} — ${skill.filename || ''}`,
+      title: skill.name,
       repo: skill.repo || '',
       codeLines: Array.isArray(skill.codeLines) ? skill.codeLines : [],
       url: skill.repoUrl || (skill.repo ? `https://github.com/rusenorcun/${skill.repo}` : 'https://github.com/rusenorcun')
@@ -2172,32 +2231,32 @@ export function initWin11Desktop() {
 
     function renderReadmeHtml() {
       return `
-        <div class="vsc-cmt">&lt;!-- Ruşen Orçun Koçer — Açık Kaynak Proje Dizini --&gt;</div>
+        <div class="vsc-cmt">&lt;!-- ${L('Açık kaynak projelerim', 'My open source projects')} --&gt;</div>
         <div><span class="vsc-kw">#</span> <span class="vsc-var" style="font-weight:700;">Ruşen Orçun Koçer</span></div>
         <br/>
-        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">Öne Çıkan Projeler</span></div>
+        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">${L('Projeler', 'Projects')}</span></div>
         ${REPOS.filter(r => r.id !== 'browser').map(r =>
-          `<div><span class="vsc-ctrl">-</span> <strong class="vsc-var">${r.title}</strong> <span class="vsc-str">${r.lang}</span> → <a href="${r.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>${r.live ? ` · <a href="${r.live}" target="_blank" rel="noopener noreferrer">${r.live.replace('https://', '')} ↗</a>` : ''}</div>`
+          `<div><span class="vsc-ctrl">-</span> <strong class="vsc-var">${r.title}</strong> <span class="vsc-str">${r.lang}</span> <a href="${r.github}" target="_blank" rel="noopener noreferrer">GitHub</a>${r.live && !r.isGithubPage ? ` <a href="${r.live}" target="_blank" rel="noopener noreferrer">${r.live.replace('https://', '')}</a>` : ''}</div>`
         ).join('')}
         <br/>
-        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">Özgeçmiş</span></div>
-        <div><span class="vsc-ctrl">-</span> <a href="/files/Rusen_Orcun_Kocer_CV_TR.pdf" download="Rusen_Orcun_Kocer_CV_TR.pdf">Rusen_Orcun_Kocer_CV_TR.pdf ↓</a></div>
-        <div><span class="vsc-ctrl">-</span> <a href="/files/Rusen_Orcun_Kocer_CV_EN.pdf" download="Rusen_Orcun_Kocer_CV_EN.pdf">Rusen_Orcun_Kocer_CV_EN.pdf ↓</a></div>
+        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">${L('Özgeçmiş', 'Resume')}</span></div>
+        <div><span class="vsc-ctrl">-</span> <a href="/files/Rusen_Orcun_Kocer_CV_TR.pdf" download="Rusen_Orcun_Kocer_CV_TR.pdf">Rusen_Orcun_Kocer_CV_TR.pdf</a></div>
+        <div><span class="vsc-ctrl">-</span> <a href="/files/Rusen_Orcun_Kocer_CV_EN.pdf" download="Rusen_Orcun_Kocer_CV_EN.pdf">Rusen_Orcun_Kocer_CV_EN.pdf</a></div>
         <br/>
-        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">Bağlantılar</span></div>
-        <div><span class="vsc-ctrl">-</span> <span class="vsc-var">GitHub:</span> <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">github.com/rusenorcun ↗</a></div>
-        <div><span class="vsc-ctrl">-</span> <span class="vsc-var">Site:</span> <a href="https://rorcun.com" target="_blank" rel="noopener noreferrer">rorcun.com ↗</a></div>
+        <div><span class="vsc-kw">##</span> <span class="vsc-type" style="font-weight:600;">${L('Bağlantılar', 'Links')}</span></div>
+        <div><span class="vsc-ctrl">-</span> <span class="vsc-var">GitHub:</span> <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer">github.com/rusenorcun</a></div>
+        <div><span class="vsc-ctrl">-</span> <span class="vsc-var">Site:</span> <a href="https://rorcun.com" target="_blank" rel="noopener noreferrer">rorcun.com</a></div>
       `;
     }
 
     function renderSnippetHtml(tab) {
       const lines = (tab.codeLines && tab.codeLines.length)
         ? tab.codeLines
-        : ['// Bu yetenek için kod örneği yakında eklenecek.'];
+        : [L('// Bu yetenek için kod örneği yok.', '// No code sample for this skill.')];
       return `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333;gap:8px;flex-wrap:wrap;">
-          <span class="vsc-var" style="font-size:.7rem;">${escapeHtml(tab.title || tab.label)}${tab.repo ? ` · <span style="color:#858585;">${escapeHtml(tab.repo)}</span>` : ''}</span>
-          <a href="${tab.url}" target="_blank" rel="noopener noreferrer" style="font-size:.66rem;">GitHub'da Gör ↗</a>
+          <span class="vsc-var" style="font-size:.7rem;">${escapeHtml(tab.title || tab.label)}${tab.repo ? ` <span style="color:#858585;">${escapeHtml(tab.repo)}</span>` : ''}</span>
+          <a href="${tab.url}" target="_blank" rel="noopener noreferrer" style="font-size:.66rem;">${L("GitHub'da Gör", 'View on GitHub')}</a>
         </div>
         <pre style="margin:0;white-space:pre;overflow-x:auto;font-family:var(--font-mono);font-size:.71rem;line-height:1.6;">${lines.map((ln, idx) =>
           `<div class="vsc-line"><span class="vsc-ln">${idx + 1}</span><span class="vsc-code">${highlightCodeLine(ln, tab.label)}</span></div>`
@@ -2227,7 +2286,7 @@ export function initWin11Desktop() {
       tabsEl.innerHTML = tabs.map(t => `
         <button type="button" class="vscode-tab ${t.id === activeId ? 'active' : ''}" data-tab-id="${t.id}">
           <span>${escapeHtml(t.label)}</span>
-          ${t.id !== 'readme' ? `<span class="vscode-tab-close" data-close-id="${t.id}" title="Sekmeyi kapat">×</span>` : ''}
+          ${t.id !== 'readme' ? `<span class="vscode-tab-close" data-close-id="${t.id}" title="${L('Sekmeyi kapat', 'Close tab')}">×</span>` : ''}
         </button>
       `).join('');
 
@@ -2267,6 +2326,7 @@ export function initWin11Desktop() {
     render();
 
     return {
+      refresh: render,
       addOrActivate(newTab) {
         if (!tabs.some(t => t.id === newTab.id)) tabs.push(newTab);
         activeId = newTab.id;
@@ -2285,9 +2345,9 @@ export function initWin11Desktop() {
       <div class="br-app">
         <div class="br-tabs" id="br-tabs"></div>
         <div class="br-addr">
-          <span>🔒</span>
+          ${icon('lock', 13)}
           <div class="br-addr-url" id="br-url"></div>
-          <a id="br-ext" href="#" target="_blank" rel="noopener noreferrer" class="win11-link-btn" style="padding:3px 9px;font-size:.68rem;">Yeni Sekmede Aç ↗</a>
+          <a id="br-ext" href="#" target="_blank" rel="noopener noreferrer" class="win11-link-btn" style="padding:3px 9px;font-size:.68rem;">${L('Yeni Sekmede Aç', 'Open in New Tab')}</a>
         </div>
         <div class="br-view" id="br-view"></div>
       </div>
@@ -2308,7 +2368,7 @@ export function initWin11Desktop() {
       tabsEl.innerHTML = tabs.map(t => `
         <div class="br-tab ${t.id === activeTab ? 'active' : ''}" data-tab="${t.id}" style="display:inline-flex;align-items:center;gap:6px;">
           <span>${t.label}</span>
-          ${tabs.length > 1 ? `<span data-close-tab="${t.id}" style="opacity:.55;font-size:.7rem;padding:0 2px;" title="Sekmeyi kapat">×</span>` : ''}
+          ${tabs.length > 1 ? `<span data-close-tab="${t.id}" style="opacity:.55;font-size:.7rem;padding:0 2px;" title="${L('Sekmeyi kapat', 'Close tab')}">×</span>` : ''}
         </div>
       `).join('');
 
@@ -2331,26 +2391,27 @@ export function initWin11Desktop() {
       });
 
       if (tab.isGithubPage || (tab.url && tab.url.includes('github.com'))) {
-        const files = tab.mockFiles || [
-          ['src/', 'Kaynak kod dizini'],
-          ['README.md', 'Proje açıklaması'],
-          ['LICENSE', 'Açık kaynak lisans']
+        const repoText = getAppMeta(tab.id) || tab;
+        const files = repoText.mockFiles || [
+          ['src/', L('Kaynak kod', 'Source code')],
+          ['README.md', L('Proje açıklaması', 'Project description')],
+          ['LICENSE', L('Lisans', 'License')]
         ];
         viewEl.innerHTML = `
           <div class="gh-mock">
             <div class="gh-mock-top">
               <div>
                 <div class="gh-mock-repo">${tab.url.replace('https://github.com/', '')}</div>
-                <div style="font-size:.68rem;color:#8B949E;margin-top:2px;">Public · ${tab.lang || 'Code'}</div>
+                <div style="font-size:.68rem;color:#8B949E;margin-top:2px;">${tab.lang || 'Code'}</div>
               </div>
-              <a href="${tab.url}" target="_blank" rel="noopener noreferrer" class="win11-link-btn" style="background:#238636;">GitHub'a Git ↗</a>
+              <a href="${tab.url}" target="_blank" rel="noopener noreferrer" class="win11-link-btn" style="background:#238636;">${L("GitHub'a Git", 'Go to GitHub')}</a>
             </div>
             <div class="gh-mock-files">
-              ${files.map(([f, note]) => `<div class="gh-mock-file"><span>📄 ${f}</span><span style="color:#8B949E;">${note}</span></div>`).join('')}
+              ${files.map(([f, note]) => `<div class="gh-mock-file"><span>${f}</span><span style="color:#8B949E;">${note}</span></div>`).join('')}
             </div>
             <div class="gh-mock-readme">
               <strong style="display:block;margin-bottom:6px;color:#E6EDF3;">README.md</strong>
-              <p style="margin:0;">${tab.desc || ''}</p>
+              <p style="margin:0;">${repoText.desc || ''}</p>
             </div>
           </div>
         `;
@@ -2364,6 +2425,12 @@ export function initWin11Desktop() {
     renderActive();
 
     return {
+      // Live sites keep their iframe; only our own text is redrawn
+      refreshLanguage() {
+        extEl.textContent = L('Yeni Sekmede Aç', 'Open in New Tab');
+        const tab = tabs.find(t => t.id === activeTab);
+        if (tab && tab.isGithubPage) renderActive();
+      },
       addOrActivate(newTab) {
         const exists = tabs.find(t => t.id === newTab.id);
         if (!exists) tabs.push(newTab);
@@ -2378,15 +2445,15 @@ export function initWin11Desktop() {
       const lang = curLang();
       const isEn = lang === 'en';
       const filename = isEn ? 'Rusen_Orcun_Kocer_CV_EN.pdf' : 'Rusen_Orcun_Kocer_CV_TR.pdf';
-      const subtitle = isEn ? 'English Resume · Updated 2026' : 'Türkçe Özgeçmiş · Güncel 2026';
+      const subtitle = isEn ? 'English resume, 2026' : 'Türkçe özgeçmiş, 2026';
       const pathText = isEn ? 'This PC &gt; Documents &gt; CV' : 'Bu Bilgisayar &gt; Belgeler &gt; CV';
       const viewLabel = isEn ? 'Preview' : 'Önizle';
-      const dlLabel = isEn ? 'Download ↓' : 'İndir ↓';
+      const dlLabel = isEn ? 'Download' : 'İndir';
 
       container.innerHTML = `
         <div class="cv-exp-app">
           <div class="cv-exp-path">
-            <span>📁</span>
+            ${icon('folder', 14)}
             <span>${pathText}</span>
           </div>
           <div class="cv-exp-list">
@@ -2450,16 +2517,15 @@ export function initWin11Desktop() {
           <div class="ime-notch"></div>
           <div class="ime-boot" id="ime-boot">
             <div class="ime-boot-ring"></div>
-            <span>TurkishIME başlatılıyor...</span>
+            <span>${L('TurkishIME başlatılıyor...', 'Starting TurkishIME...')}</span>
           </div>
           <div class="ime-status">
             <span>14:52</span>
-            <span>5G · 98%</span>
+            <span>98%</span>
           </div>
           <div class="ime-notes-app">
             <div class="ime-notes-head">
-              <strong>Notlarım</strong>
-              <span>TurkishIME aktif</span>
+              <strong>${L('Notlarım', 'My Notes')}</strong>
             </div>
             <div class="ime-note-text" id="ime-note-text"><span class="ime-caret"></span></div>
           </div>
@@ -2470,7 +2536,7 @@ export function initWin11Desktop() {
               <span>⚙️</span>
             </div>
             <div class="ime-suggest" id="ime-suggest">
-              <span>—</span><span class="best">Hazır</span><span>—</span>
+              <span></span><span class="best"></span><span></span>
             </div>
             ${rows.map(r => `<div class="ime-row">${r.map(k => `<div class="ime-key" data-k="${k}">${k}</div>`).join('')}</div>`).join('')}
             <div class="ime-row">
@@ -2525,7 +2591,7 @@ export function initWin11Desktop() {
       while (alive) {
         const committed = [];
         noteEl.innerHTML = '<span class="ime-caret"></span>';
-        suggestEl.innerHTML = '<span>—</span><span class="best">Hazır</span><span>—</span>';
+        suggestEl.innerHTML = '<span></span><span class="best"></span><span></span>';
         await wait(550);
 
         for (const item of WORDS) {
@@ -2536,7 +2602,7 @@ export function initWin11Desktop() {
             buf += ch;
             flashKey(ch);
             renderWords([...committed, { text: buf, corrected: false }]);
-            suggestEl.innerHTML = `<span>${buf}</span><span class="best">${item.fixed}</span><span>✓</span>`;
+            suggestEl.innerHTML = `<span>${buf}</span><span class="best">${item.fixed}</span><span></span>`;
             await wait(140);
           }
 
@@ -2557,7 +2623,7 @@ export function initWin11Desktop() {
           await wait(240);
         }
 
-        suggestEl.innerHTML = '<span>Düzeltildi</span><span class="best">TurkishIME ✓</span><span>NLP</span>';
+        suggestEl.innerHTML = '<span></span><span class="best"></span><span></span>';
         await wait(2400);
       }
     }
@@ -2577,11 +2643,11 @@ export function initWin11Desktop() {
           <div class="ime-notch"></div>
           <div class="ime-boot" id="kp-boot">
             <div class="ime-boot-ring"></div>
-            <span>kitappla başlatılıyor...</span>
+            <span>${L('kitappla başlatılıyor...', 'Starting kitappla...')}</span>
           </div>
           <div class="ime-status">
             <span>14:56</span>
-            <span>5G · 96%</span>
+            <span>96%</span>
           </div>
           <iframe src="${repo.embedUrl || repo.live}" title="kitappla Mobil Önizleme" referrerpolicy="no-referrer-when-downgrade"></iframe>
           <div class="ime-nav-pill"></div>
@@ -2600,13 +2666,13 @@ export function initWin11Desktop() {
           <div class="win11-icon-box" style="width:46px;height:46px;background:${repo.bg};">${repo.icon}</div>
           <div>
             <h4 style="margin:0;font-size:1.05rem;">${repo.title}</h4>
-            <span style="font-size:.72rem;opacity:.75;font-family:var(--font-mono);">Dil: ${repo.lang} · github.com/rusenorcun</span>
+            <span style="font-size:.72rem;opacity:.75;font-family:var(--font-mono);">${repo.lang}</span>
           </div>
         </div>
         <p style="margin:0;font-size:.82rem;line-height:1.58;opacity:.92;">${repo.desc}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;">
-          <a href="${repo.github}" target="_blank" rel="noopener noreferrer" class="win11-link-btn">GitHub Deposunu Aç ↗</a>
-          ${repo.live ? `<a href="${repo.live}" target="_blank" rel="noopener noreferrer" class="win11-link-btn ghost">Canlı Siteyi Aç ↗</a>` : ''}
+          <a href="${repo.github}" target="_blank" rel="noopener noreferrer" class="win11-link-btn">${L('GitHub Deposunu Aç', 'Open GitHub Repo')}</a>
+          ${repo.live ? `<a href="${repo.live}" target="_blank" rel="noopener noreferrer" class="win11-link-btn ghost">${L('Siteyi Aç', 'Open Site')}</a>` : ''}
         </div>
       </div>
     `;
