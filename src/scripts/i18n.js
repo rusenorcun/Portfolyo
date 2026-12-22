@@ -104,7 +104,7 @@ export const translations = {
       specRamSub: "Büyük modellerde CPU'ya taşan katmanlar için",
       specNetLabel: "AĞ & GÜVENLİK",
       specNetVal: "Caddy + rorcun.com",
-      specNetSub: "Sabit IP · Windows sunucu + Docker"
+      specNetSub: "Ubuntu Server + Docker"
     },
     projects: {
       prev: "Önceki proje",
@@ -313,7 +313,7 @@ export const translations = {
       specRamSub: "Headroom for CPU-offloaded model layers",
       specNetLabel: "NETWORKING & TLS",
       specNetVal: "Caddy + rorcun.com",
-      specNetSub: "Static IP · Windows host + Docker"
+      specNetSub: "Ubuntu Server + Docker"
     },
     projects: {
       prev: "Previous project",

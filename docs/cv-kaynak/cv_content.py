@@ -141,7 +141,7 @@ EN = {
                     "title": "rorcun.com — Portfolio & Self-Hosted Infrastructure",
                     "date": "Personal Project · Live",
                     "bullets": [
-                        "Run all services on my own Windows server as Docker Compose containers behind Caddy with "
+                        "Run all services on my own Ubuntu server as Docker Compose containers behind Caddy with "
                         "automatic HTTPS, static-IP routing and DNS; portfolio built with Vite + FastAPI.",
                     ],
                 },
@@ -276,7 +276,7 @@ TR = {
                     "title": "rorcun.com — Portfolyo ve Öz Sunucu Altyapısı",
                     "date": "Kişisel Proje · Yayında",
                     "bullets": [
-                        "Tüm servisleri kendi Windows sunucumda Docker Compose konteynerleri olarak Caddy arkasında "
+                        "Tüm servisleri kendi Ubuntu sunucumda Docker Compose konteynerleri olarak Caddy arkasında "
                         "otomatik HTTPS, sabit IP ve DNS yönetimiyle işletiyorum; portfolyo Vite + FastAPI.",
                     ],
                 },

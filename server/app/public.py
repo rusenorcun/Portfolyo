@@ -39,7 +39,10 @@ SITE_CSP = "; ".join([
     "font-src 'self' https://fonts.gstatic.com",
     # data: favicon, blob: küredeki logo görselleri
     "img-src 'self' data: blob:",
-    "connect-src 'self'",
+    # Win11 masaüstündeki canlı durum göstergesi bu sitelere no-cors istek atar
+    # (service-status.js). kitap.rorcun.com www.kitappla.com'a yönlenir.
+    "connect-src 'self' https://agent.rorcun.com https://solovix.rorcun.com"
+    " https://polling.rorcun.com https://kitap.rorcun.com https://www.kitappla.com",
     # 'self': CV yazdırma, PDF'i aynı kökenden gizli bir iframe'e yükler.
     # Diğerleri: Win11 masaüstündeki proje pencereleri (win11-desktop.js embedUrl).
     # Bu siteler de Caddy'de frame-ancestors ile yalnızca rorcun.com'a izin verir.

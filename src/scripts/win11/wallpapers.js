@@ -13,6 +13,13 @@ export const WALLPAPER_COOKIE = 'rorcun_win11_wallpaper_v1';
 
 export const WALLPAPERS = [
   {
+    id: 'valley',
+    nameTr: 'Canlı Vadi',
+    nameEn: 'Live Valley',
+    descTr: 'Sayfadaki vadi, temayla gece ve gündüz olur',
+    descEn: 'The valley behind the page, day and night with the theme'
+  },
+  {
     id: 'bloom',
     nameTr: 'Bloom Canlı',
     nameEn: 'Bloom Live',
@@ -65,7 +72,7 @@ export function getWallpaper() {
 }
 
 export function getWallpaperMeta(id = getWallpaper()) {
-  return WALLPAPERS.find(w => w.id === id) || WALLPAPERS[0];
+  return WALLPAPERS.find(w => w.id === id) || WALLPAPERS.find(w => w.id === 'bloom');
 }
 
 function applyWallpaper() {

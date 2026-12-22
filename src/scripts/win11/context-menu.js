@@ -23,6 +23,8 @@ export function initContextMenu({
   onOpenSettings,
   onToggleTheme,
   onNewNote,
+  widgetsHidden,
+  onToggleWidgets,
   onCloseOtherPopovers
 }) {
   let menuEl = screen.querySelector('#win11-context-menu');
@@ -99,6 +101,7 @@ export function initContextMenu({
       { icon: icon(isLight ? 'moon' : 'sun', 14), label: themeSwitchLabel, action: onToggleTheme },
       { sep: true },
       { icon: icon('note', 14), label: isEn ? 'New sticky note' : 'Yeni hızlı not', action: onNewNote },
+      { icon: icon('widgets', 14), label: widgetsHidden() || window.innerWidth <= 768 ? (isEn ? 'Show widgets' : 'Öğeleri göster') : (isEn ? 'Hide widgets' : 'Öğeleri gizle'), action: onToggleWidgets },
       { sep: true },
       { icon: icon('settings', 14), label: isEn ? 'Settings' : 'Ayarlar', action: onOpenSettings }
     ];

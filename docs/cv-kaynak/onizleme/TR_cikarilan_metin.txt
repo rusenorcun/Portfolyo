@@ -43,7 +43,7 @@ OSCAR, WikiTR ve OpenSubtitles üzerinde Zemberek ile Python veri hattı, ONNX'e
 • Kotlin ile Android klavye (InputMethodService): cihaz üzerinde ONNX Runtime çıkarımı, ~50 bin köklü trie, karakter
 n-gram dil modeli, ek tahmini ve bigram yeniden sıralama.
 rorcun.com — Portfolyo ve Öz Sunucu Altyapısı Kişisel Proje · Yayında
-• Tüm servisleri kendi Windows sunucumda Docker Compose konteynerleri olarak Caddy arkasında otomatik HTTPS, sabit
+• Tüm servisleri kendi Ubuntu sunucumda Docker Compose konteynerleri olarak Caddy arkasında otomatik HTTPS, sabit
 IP ve DNS yönetimiyle işletiyorum; portfolyo Vite + FastAPI.
 TEKNİK YETENEKLER
 Programlama Dilleri: Java, Python, Kotlin, SQL, JavaScript, C, C++

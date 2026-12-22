@@ -101,7 +101,7 @@ const CV_DATA = {
         name: "rorcun.com — Portfolyo ve Öz Sunucu Altyapısı",
         tag: "Kişisel Proje · Yayında",
         points: [
-          "Tüm servisleri kendi Windows sunucumda Docker Compose konteynerleri olarak Caddy arkasında otomatik HTTPS, sabit IP ve DNS yönetimiyle işletiyorum; portfolyo Vite + FastAPI."
+          "Tüm servisleri kendi Ubuntu sunucumda Docker Compose konteynerleri olarak Caddy arkasında otomatik HTTPS, sabit IP ve DNS yönetimiyle işletiyorum; portfolyo Vite + FastAPI."
         ]
       }
     ],
@@ -208,7 +208,7 @@ const CV_DATA = {
         name: "rorcun.com — Portfolio & Self-Hosted Infrastructure",
         tag: "Personal Project · Live",
         points: [
-          "Run all services on my own Windows server as Docker Compose containers behind Caddy with automatic HTTPS, static-IP routing and DNS; portfolio built with Vite + FastAPI."
+          "Run all services on my own Ubuntu server as Docker Compose containers behind Caddy with automatic HTTPS, static-IP routing and DNS; portfolio built with Vite + FastAPI."
         ]
       }
     ],

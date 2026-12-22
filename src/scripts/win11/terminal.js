@@ -2,15 +2,17 @@
  * Windows Terminal / PowerShell (Feature 3)
  * - Single-instance window opened via >_ taskbar icon, Start Menu, or Alt+T
  * - Commands: help, whoami, neofetch, projects, skills, about, contact, cv,
- *             open <project>, desk <1|2|3>, theme [dark|light], clear
+ *             open <project>, desk <1|2|3>, theme [dark|light], ping, ek <root>, clear
  * - Supports Up/Down command history, Tab autocomplete, partial match for open
  */
 
 import { playClick } from './sounds.js';
+import { SERVICES, measure } from './service-status.js';
+import { ROOTS, inflect } from './turkish-suffixes.js';
 
 const COMMANDS = [
   'help', 'whoami', 'neofetch', 'projects', 'skills',
-  'about', 'contact', 'cv', 'open', 'desk', 'theme', 'clear'
+  'about', 'contact', 'cv', 'open', 'desk', 'theme', 'ping', 'ek', 'clear'
 ];
 
 export function createTerminalItem(lang) {
@@ -49,6 +51,9 @@ export function mountTerminalApp(container, {
   let histIdx = 0;
 
   const extraTargets = [
+    { id: 'flow', aliases: ['flow', 'istek', 'mimari', 'request', 'architecture'] },
+    { id: 'slab-lab', aliases: ['slab', 'ocr-demo'] },
+    { id: 'widgets', aliases: ['widgets', 'öğeler', 'ogeler'] },
     { id: 'taskmgr', aliases: ['taskmgr', 'task', 'gorev', 'görev', 'taskmanager'] },
     { id: 'recycle-bin', aliases: ['recycle', 'trash', 'cop', 'çöp', 'archive', 'arsiv'] },
     { id: 'cv-folder', aliases: ['cv', 'explorer', 'resume'] },
@@ -60,7 +65,7 @@ export function mountTerminalApp(container, {
   function allOpenNames() {
     return [
       ...repos.map(r => r.id),
-      'taskmgr', 'recycle-bin', 'cv-folder', 'vscode', 'settings', 'note'
+      'flow', 'slab-lab', 'widgets', 'taskmgr', 'recycle-bin', 'cv-folder', 'vscode', 'settings', 'note'
     ];
   }
 
@@ -145,6 +150,8 @@ export function mountTerminalApp(container, {
             <span><b class="term-accent">open &lt;app&gt;</b></span><span>${isEn ? 'Open app or project' : 'Uygulama veya proje aç'}</span>
             <span><b class="term-accent">desk &lt;1|2|3&gt;</b></span><span>${isEn ? 'Switch virtual desktop' : 'Sanal masaüstü değiştir'}</span>
             <span><b class="term-accent">theme [dark|light]</b></span><span>${isEn ? 'Toggle or set theme' : 'Temayı değiştir'}</span>
+            <span><b class="term-accent">ping</b></span><span>${isEn ? 'Time my sites from your browser' : 'Sitelerimin yanıt süresini ölç'}</span>
+            <span><b class="term-accent">ek &lt;${isEn ? 'root' : 'kök'}&gt;</b></span><span>${isEn ? 'Inflect a Turkish noun' : 'Bir ismi çekimle'}</span>
             <span><b class="term-accent">clear</b></span><span>${isEn ? 'Clear terminal screen' : 'Ekranı temizle'}</span>
           </div>`
         );
@@ -161,7 +168,7 @@ export function mountTerminalApp(container, {
   |  _ \\ ___  _ __ | |_     Host:   rorcun.com
   | |_) / _ \\| '_ \\| __|    CPU:    Intel Core i7-14700F
   |  _ &lt; (_) | | | | |_     GPU:    RTX 4070 Ti Super 16GB
-  |_| \\_\\___/|_| |_|\\__|    VRAM:   5.0 / 16.0 GB
+  |_| \\_\\___/|_| |_|\\__|    VRAM:   16 GB
                             Memory: 80GB DDR5 RAM
                             Theme:  ${document.documentElement.getAttribute('data-theme') || 'dark'}</pre>`);
         break;
@@ -244,6 +251,26 @@ export function mountTerminalApp(container, {
           onOpenApp(match.repo.id);
           write(isEn ? `Launched ${esc(match.repo.title)}.` : `${esc(match.repo.title)} açıldı.`);
         }
+        break;
+      }
+
+      case 'ping':
+        SERVICES.forEach(async (service) => {
+          const r = await measure(service);
+          write(`<span class="${r.up ? 'term-accent' : 'term-err'}">${service.host}</span> ${r.up ? `${r.ms} ms` : (isEn ? 'no answer' : 'yanıt yok')}`);
+        });
+        break;
+
+      case 'ek': {
+        const root = ROOTS.find(r => r.word === arg.toLocaleLowerCase('tr'));
+        if (!root) {
+          write(`${isEn ? 'Known roots' : 'Bildiğim kökler'}: ${ROOTS.map(r => r.word).join(', ')}`, 'term-line term-dim');
+          break;
+        }
+        write([
+          {}, { kase: 'i' }, { kase: 'e' }, { kase: 'de' }, { kase: 'den' }, { person: 'ben' }, { person: 'o', kase: 'de' },
+          { plural: true }, { plural: true, person: 'biz', kase: 'den' }
+        ].map(f => inflect(root.word, f).word).join(', '));
         break;
       }
 

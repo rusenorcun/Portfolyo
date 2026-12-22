@@ -10,13 +10,12 @@
  * - Hidden Pac-Man easter egg inside the System Tray (^) overflow popup
  */
 
-import { Globe3D } from './globe-3d.js';
-import { SKILLS_CONFIG, SKILL_CATEGORIES } from './skill-stacks.js';
+import { SKILLS_CONFIG } from './skill-stacks.js';
 import { deleteCookie } from './win11/cookies.js';
 import { initSoundControls, playClick, playNotif } from './win11/sounds.js';
-import { initWallpaper, resetWallpaper, renderPersonalizationTab, bindPersonalizationTab } from './win11/wallpapers.js';
+import { initWallpaper, resetWallpaper } from './win11/wallpapers.js';
 import { initStickyNotes } from './win11/sticky-note.js';
-import { attachWindowDragAndSnap, attachWindowResize, toggleMaximizeWindow } from './win11/window-snap.js';
+import { attachWindowDragAndSnap, attachWindowResize, toggleMaximizeWindow, keepWindowsInside } from './win11/window-snap.js';
 import { initContextMenu } from './win11/context-menu.js';
 import { createTaskManagerItem, mountTaskManagerApp } from './win11/task-manager.js';
 import { createTerminalItem, mountTerminalApp } from './win11/terminal.js';
@@ -26,6 +25,12 @@ import { createRecycleBinItem, mountRecycleBinApp, RECYCLE_BIN_SVG } from './win
 import { createThisPcItem, mountFileExplorerApp } from './win11/file-explorer.js';
 import { highlightCodeLine } from './win11/syntax-highlight.js';
 import { icon } from './win11/icons.js';
+import { initWidgetBoard, mountWidgets, createWidgetsItem, watchAwake } from './win11/widgets.js';
+import { createFlowItem, mountFlowApp } from './win11/request-flows.js';
+import { createSlabItem, mountSlabApp } from './win11/slab-reader.js';
+import { mountSkillsLab } from './win11/skills-lab.js';
+import { mountAboutPanels } from './win11/about-panels.js';
+import { initValleyWallpaper } from './win11/valley-wallpaper.js';
 
 const REPOS = [
   {
@@ -39,7 +44,8 @@ const REPOS = [
     type: 'app-solovix',
     github: 'https://github.com/rusenorcun/Solovix',
     live: 'https://solovix.rorcun.com',
-    desc: 'Ollama, LM Studio, llama.cpp, vLLM ve Strata\'yı OpenAI uyumlu tek bir adreste birleştiren Windows uygulaması.'
+    desc: 'Ollama, LM Studio, llama.cpp, vLLM ve Strata\'yı OpenAI uyumlu tek bir adreste birleştiren Windows uygulaması.',
+    en: { desc: 'A Windows app that puts Ollama, LM Studio, llama.cpp, vLLM and Strata behind one OpenAI-compatible address.' }
   },
   {
     id: 'pollingrate',
@@ -52,7 +58,8 @@ const REPOS = [
     type: 'app-polling',
     github: 'https://github.com/rusenorcun/PollingRateTest',
     live: 'https://polling.rorcun.com',
-    desc: 'Saf C ve sıfır bağımlılıkla yazılmış, Windows Raw Input API üzerinden 8000 Hz\'e kadar gerçek fare, klavye ve gamepad yoklama hızı ölçen tek exe araç.'
+    desc: 'Saf C ve sıfır bağımlılıkla yazılmış, Windows Raw Input API üzerinden 8000 Hz\'e kadar gerçek fare, klavye ve gamepad yoklama hızı ölçen tek exe araç.',
+    en: { desc: 'A single exe in plain C with no dependencies. It measures the real polling rate of mice, keyboards and gamepads up to 8000 Hz through the Windows Raw Input API.' }
   },
   {
     id: 'localagent',
@@ -67,7 +74,8 @@ const REPOS = [
     github: 'https://github.com/rusenorcun/LocalAgentApi-WebU',
     live: 'https://agent.rorcun.com',
     embedUrl: 'https://agent.rorcun.com',
-    desc: 'Ollama ile kendi GPU\'da çalışan yerel dil modellerini FastAPI, JWT, SSE akışı ve OpenAI uyumlu /v1 uçları ile sunan WebUI & API.'
+    desc: 'Ollama ile kendi GPU\'da çalışan yerel dil modellerini FastAPI, JWT, SSE akışı ve OpenAI uyumlu /v1 uçları ile sunan WebUI & API.',
+    en: { desc: 'A web interface and API for language models running on my own GPU with Ollama. Built with FastAPI, JWT, SSE streaming and OpenAI-compatible /v1 endpoints.' }
   },
   {
     id: 'kitappla',
@@ -82,7 +90,8 @@ const REPOS = [
     github: 'https://github.com/rusenorcun/kitappla',
     live: 'https://kitap.rorcun.com',
     embedUrl: 'https://kitap.rorcun.com',
-    desc: 'Java 21, Spring Boot, Thymeleaf, PostgreSQL ve Flyway ile geliştirilen kitap bağış ve takas platformu web & backend uygulaması.'
+    desc: 'Java 21, Spring Boot, Thymeleaf, PostgreSQL ve Flyway ile geliştirilen kitap bağış ve takas platformu web & backend uygulaması.',
+    en: { desc: 'The web and backend app of a book donation and swap platform, built with Java 21, Spring Boot, Thymeleaf, PostgreSQL and Flyway.' }
   },
   {
     id: 'kitappla-app',
@@ -96,7 +105,8 @@ const REPOS = [
     github: 'https://github.com/rusenorcun/kitappla-app',
     live: 'https://kitap.rorcun.com',
     embedUrl: 'https://kitap.rorcun.com',
-    desc: 'Kitapla backend\'inin /api/v1 uçlarıyla konuşan Jetpack Compose Android istemcisi; kampüs teslim akışı ve mesajlaşma.'
+    desc: 'kitappla backend\'inin /api/v1 uçlarıyla konuşan Jetpack Compose Android istemcisi; kampüs teslim akışı ve mesajlaşma.',
+    en: { desc: 'The Android client of kitappla in Jetpack Compose. It talks to the /api/v1 endpoints and covers campus handover and messaging.' }
   },
   {
     id: 'browser',
@@ -121,7 +131,8 @@ const REPOS = [
     type: 'app-turkishime',
     github: 'https://github.com/rusenorcun/TurkishIME',
     live: '',
-    desc: 'Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli ve Android klavye.'
+    desc: 'Türkçenin sondan eklemeli yapısını kök ve ek fazlarında ayrı işleyen çift fazlı dil modeli ve Android klavye.',
+    en: { desc: 'An Android keyboard with a two-phase language model that handles the roots and suffixes of Turkish separately.' }
   },
   {
     id: 'production-tracker-ocr',
@@ -181,7 +192,8 @@ const REPOS = [
   }
 ];
 
-const PINNED_IDS = ['solovix', 'pollingrate', 'turkishime', 'localagent', 'browser', 'kitappla'];
+const PINNED_IDS = ['solovix', 'pollingrate', 'turkishime', 'localagent', 'browser', 'kitappla', 'flow', 'slab-lab', 'widgets'];
+const WIDE_APPS = new Set(['app-browser', 'app-flow', 'app-slab', 'app-widgets']);
 const RECOMMENDED_REPOS = REPOS.filter(r => ['solovix', 'pollingrate', 'turkishime', 'localagent'].includes(r.id));
 
 const BROWSER_TABS = [
@@ -189,6 +201,9 @@ const BROWSER_TABS = [
   { id: 'solovix', label: 'Solovix Web', url: 'https://solovix.rorcun.com', embedUrl: 'https://solovix.rorcun.com', desc: 'Solovix Windows LLM yönlendirici resmi proje sayfası.' },
   { id: 'polling', label: 'PollingRate Web', url: 'https://polling.rorcun.com', embedUrl: 'https://polling.rorcun.com', desc: 'PollingRateTest indirme ve dokümantasyon sayfası.' }
 ];
+
+// The browser is a shortcut, not a project
+const PROJECT_REPOS = REPOS.filter(r => r.id !== 'browser');
 
 export function initWin11Desktop() {
   const stage = document.getElementById('laptop-stage');
@@ -246,12 +261,7 @@ export function initWin11Desktop() {
       smSettings: 'Ayarlar',
       notifTitle: 'Bildirimler',
       notifClear: 'Tümünü temizle',
-      notifEmpty: 'Yeni bildirim yok',
-      skillsTitle: 'Yeteneklerim',
-      settingsTitle: 'Ayarlar',
-      settingsNav: ['Genel Bakış', 'Eğitim', 'Girişimcilik', 'Staj Deneyimi', 'Kişiselleştirme'],
-      cvPreview: 'CV Önizle',
-      cvDl: 'CV İndir'
+      notifEmpty: 'Yeni bildirim yok'
     },
     en: {
       closeLid: 'Close Lid',
@@ -270,12 +280,7 @@ export function initWin11Desktop() {
       smSettings: 'Settings',
       notifTitle: 'Notifications',
       notifClear: 'Clear all',
-      notifEmpty: 'No new notifications',
-      skillsTitle: 'Skills',
-      settingsTitle: 'Settings',
-      settingsNav: ['Overview', 'Education', 'Entrepreneurship', 'Internship', 'Personalization'],
-      cvPreview: 'Preview CV',
-      cvDl: 'Download CV'
+      notifEmpty: 'No new notifications'
     }
   };
 
@@ -288,13 +293,13 @@ export function initWin11Desktop() {
     tr: [
       { app: 'Solovix', text: 'Yerel model motorlarını tek adreste toplayan Windows uygulamam.' },
       { app: 'PollingRateTest', text: 'Farenizin gerçek yoklama hızını bu masaüstünden ölçebilirsiniz.' },
-      { app: 'LocalAgent', text: 'Kendi sunucumda çalışan modellerle agent.rorcun.com üzerinden sohbet edebilirsiniz.' },
+      { app: 'LocalAgent', text: 'Kendi ekran kartımda çalışan modellerle agent.rorcun.com üzerinden sohbet edebilirsiniz.' },
       { app: 'kitappla', text: 'Kitap bağış ve takas platformu kitap.rorcun.com adresinde.' }
     ],
     en: [
       { app: 'Solovix', text: 'My Windows app that puts local model engines behind one address.' },
       { app: 'PollingRateTest', text: 'You can measure the real polling rate of your mouse on this desktop.' },
-      { app: 'LocalAgent', text: 'Chat with the models running on my own server at agent.rorcun.com.' },
+      { app: 'LocalAgent', text: 'Chat with the models running on my own graphics card at agent.rorcun.com.' },
       { app: 'kitappla', text: 'The book donation and swap platform is at kitap.rorcun.com.' }
     ]
   };
@@ -317,11 +322,9 @@ export function initWin11Desktop() {
   }
 
   let activeDesk = 1;
-  let skillsGlobe = null;
-  let skillsInitialized = false;
-  let aboutInitialized = false;
-  let aboutRenderFn = null;
-  let aboutSetTabFn = null;
+  let skillsCtrl = null;
+  let aboutCtrl = null;
+  let widgetBoard = null;
   let cvFolderRenderFn = null;
   let vscodeCtrl = null;
   let stickyCtrl = null;
@@ -366,6 +369,13 @@ export function initWin11Desktop() {
     if (rbSpan) rbSpan.textContent = isEnLang ? 'Recycle Bin' : 'Geri Dönüşüm';
     const rbBtn = iconsEl ? iconsEl.querySelector('[data-open-id="recycle-bin"]') : null;
     if (rbBtn) rbBtn.title = isEnLang ? 'Recycle Bin' : 'Geri Dönüşüm';
+
+    [createFlowItem(lang), createSlabItem(lang), createWidgetsItem(lang)].forEach(item => {
+      screen.querySelectorAll(`.win11-shortcut[data-open-id="${item.id}"], .sm-pin-btn[data-open-id="${item.id}"]`).forEach(btn => {
+        btn.querySelector(':scope > span').textContent = item.short;
+        if (btn.title) btn.title = item.title;
+      });
+    });
 
     // Projects whose name is translated
     REPOS.filter(r => r.en && r.en.short).forEach(r => {
@@ -415,19 +425,9 @@ export function initWin11Desktop() {
     if (smTerminalBtn) smTerminalBtn.title = 'Windows Terminal';
     if (smTaskmgrBtn) smTaskmgrBtn.title = isEn ? 'Task Manager' : 'Görev Yöneticisi';
 
-    // Desktop 2 (Skills) labels & categories
-    if (skillsHost && skillsInitialized) {
-      const barTitle = skillsHost.querySelector('.wsk-titlebar span');
-      if (barTitle) barTitle.textContent = t.skillsTitle;
-      skillsHost.querySelectorAll('.wsk-item').forEach(btn => {
-        const s = SKILLS_CONFIG.find(x => x.id === btn.dataset.skillId);
-        const catEl = btn.querySelector('.wsk-item-cat');
-        if (s && catEl) catEl.textContent = SKILL_CATEGORIES[s.id]?.[lang] || s.badge || '';
-      });
-    }
-
-    // Desktop 3 (About / Settings) re-render
-    if (typeof aboutRenderFn === 'function') aboutRenderFn();
+    // Desktops 2 and 3 redraw themselves
+    if (skillsCtrl) skillsCtrl.relang();
+    if (aboutCtrl) aboutCtrl.relang();
 
     // File Explorer (CV Folder) re-render for active language
     if (typeof cvFolderRenderFn === 'function') cvFolderRenderFn();
@@ -488,198 +488,13 @@ export function initWin11Desktop() {
   }
 
   function initAboutDesktop() {
-    if (aboutInitialized || !aboutHost) return;
-    aboutInitialized = true;
-
-    const TABS_I18N = {
-      tr: {
-        overview: {
-          title: 'Sistem > Hakkımda',
-          intro: 'Atatürk Üniversitesi Bilgisayar Mühendisliği 2026 mezunuyum. Java ve Spring Boot ile backend servisleri, Python ile görüntü işleme ve dil modelleri geliştiriyor; bunları Docker ve Caddy ile kendi sunucumda yayına alıyorum.',
-          rows: [
-            ['Ad Soyad', 'Ruşen Orçun Koçer'],
-            ['Ünvan', 'Bilgisayar Mühendisi, Backend Geliştirici'],
-            ['Eğitim', 'Atatürk Üniversitesi, 2026'],
-            ['Konum', 'Denizli / Erzurum, Türkiye'],
-            ['Staj', 'İsdemir, 2025'],
-            ['Girişim', 'biehliyet.com, 2024']
-          ]
-        },
-        edu: {
-          title: 'Sistem > Eğitim',
-          intro: 'Erzurum\'da Mühendislik Fakültesi\'nde okudum. Bitirme projemde Türkçenin morfolojisine dayanan çift fazlı bir dil modeli ve bunu kullanan bir Android klavye geliştirdim.',
-          rows: [
-            ['Üniversite', 'Atatürk Üniversitesi'],
-            ['Bölüm', 'Bilgisayar Mühendisliği, Lisans'],
-            ['Dönem', '08/2022 – 06/2026'],
-            ['Not Ortalaması', '2.96 / 4.00'],
-            ['Bitirme Projesi', 'TurkishIME'],
-            ['Odak Alanları', 'Algoritmalar, Derin Öğrenme, Dağıtık Sistemler']
-          ]
-        },
-        biz: {
-          title: 'Sistem > Girişimcilik',
-          intro: '2024\'te kurulan ve sürücü kursu süreçlerini dijitalleştirmeyi hedefleyen biehliyet.com girişiminde full-stack geliştirme, ürün yönetimi ve backend API entegrasyonlarını üstlendim. Girişim bugün aktif değil.',
-          rows: [
-            ['Girişim', 'biehliyet.com'],
-            ['Rol', 'Kurucu Ortak, Full-Stack Geliştirici'],
-            ['Süre', '2024, 1 yıl'],
-            ['İş Ortaklığı', '6 sürücü kursu']
-          ]
-        },
-        exp: {
-          title: 'Sistem > Staj Deneyimi',
-          intro: 'Üretim hattı görüntülerinden slab numaralarını otomatik okuyan görüntü işleme tabanlı bir takip sistemi geliştirdim. YOLOv8, RetinaNet ve özel CNN mimarilerini kıyaslayıp Spring Boot ve MySQL 8 uygulamasına REST API ile bağladım.',
-          rows: [
-            ['Kurum', 'OYAK İskenderun Demir ve Çelik A.Ş.'],
-            ['Pozisyon', 'Stajyer Bilgisayar Mühendisi'],
-            ['Süre', '2025, 40 iş günü'],
-            ['Teknolojiler', 'YOLOv8s, FastAPI, Spring Boot, MySQL 8'],
-            ['Yetkilendirme', 'Spring Security, 3 rol']
-          ]
-        }
-      },
-      en: {
-        overview: {
-          title: 'System > About',
-          intro: 'I graduated in Computer Engineering from Atatürk University in 2026. I build backend services with Java and Spring Boot, work on computer vision and language models in Python, and run them on my own server with Docker and Caddy.',
-          rows: [
-            ['Full Name', 'Ruşen Orçun Koçer'],
-            ['Role', 'Computer Engineer, Backend Developer'],
-            ['Education', 'Atatürk University, 2026'],
-            ['Location', 'Denizli / Erzurum, Türkiye'],
-            ['Internship', 'İsdemir, 2025'],
-            ['Startup', 'biehliyet.com, 2024']
-          ]
-        },
-        edu: {
-          title: 'System > Education',
-          intro: 'I studied at the Faculty of Engineering in Erzurum. For my graduation project I built a two-phase language model based on Turkish morphology and an Android keyboard that uses it.',
-          rows: [
-            ['University', 'Atatürk University'],
-            ['Degree', 'B.Sc. Computer Engineering'],
-            ['Period', '08/2022 – 06/2026'],
-            ['GPA', '2.96 / 4.00'],
-            ['Graduation Project', 'TurkishIME'],
-            ['Focus Areas', 'Algorithms, Deep Learning, Distributed Systems']
-          ]
-        },
-        biz: {
-          title: 'System > Entrepreneurship',
-          intro: 'Co-founded biehliyet.com in 2024 to digitize driving school workflows, handling full-stack development, product management, and backend API integrations. The venture is no longer active.',
-          rows: [
-            ['Venture', 'biehliyet.com'],
-            ['Role', 'Co-Founder, Full-Stack Developer'],
-            ['Duration', '2024, 1 year'],
-            ['Partnerships', '6 driving schools']
-          ]
-        },
-        exp: {
-          title: 'System > Internship',
-          intro: 'Built a computer-vision-based tracking system to read slab numbers from production line images. Benchmarked YOLOv8, RetinaNet, and custom CNNs and connected results to a Spring Boot and MySQL 8 app via REST API.',
-          rows: [
-            ['Company', 'OYAK İskenderun Demir ve Çelik A.Ş.'],
-            ['Position', 'Computer Engineering Intern'],
-            ['Duration', '2025, 40 work days'],
-            ['Stack', 'YOLOv8s, FastAPI, Spring Boot, MySQL 8'],
-            ['Auth', 'Spring Security, 3 roles']
-          ]
-        }
-      }
-    };
-
-    let activeKey = 'overview';
-
-    function renderAbout() {
-      const lang = curLang();
-      const t = wtr();
-      const isPers = activeKey === 'personalization';
-      const cur = !isPers ? TABS_I18N[lang][activeKey] : null;
-      const mainHtml = isPers
-        ? renderPersonalizationTab(lang)
-        : `
-            <div>
-              <h3 style="margin:0;font-size:1.1rem;font-weight:700;">${cur.title}</h3>
-              <p style="margin:6px 0 0;font-size:.76rem;line-height:1.55;opacity:.85;">${cur.intro}</p>
-            </div>
-            <div class="wset-spec-card">
-              ${cur.rows.map(([k, v]) => `
-                <div class="wset-spec-row">
-                  <span class="wset-spec-key">${k}</span>
-                  <span class="wset-spec-val">${v}</span>
-                </div>
-              `).join('')}
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px;">
-              <button type="button" class="win11-link-btn" id="wset-cv-view">${t.cvPreview}</button>
-              <a href="/files/Rusen_Orcun_Kocer_CV_${lang.toUpperCase()}.pdf" download="Rusen_Orcun_Kocer_CV_${lang.toUpperCase()}.pdf" class="win11-link-btn ghost">${t.cvDl}</a>
-            </div>
-          `;
-
-      aboutHost.innerHTML = `
-        <div class="wsk-titlebar">
-          <div class="wset-bar-left">
-            <button type="button" class="wset-back-btn" id="wset-back-desk-btn" title="${lang === 'en' ? 'Back to Projects desktop' : 'Projelerim masaüstüne dön'}">
-              ${lang === 'en' ? 'Desktop' : 'Projelerim'}
-            </button>
-            <span>${t.settingsTitle}</span>
-          </div>
-          <a href="https://github.com/rusenorcun" target="_blank" rel="noopener noreferrer" class="win11-tb-link">GitHub</a>
-        </div>
-        <div class="wset-body">
-          <aside class="wset-side">
-            <div class="wset-profile">
-              <div class="wset-avatar">RO</div>
-              <div style="min-width:0;">
-                <div style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ruşen Orçun</div>
-                <div style="font-size:.64rem;opacity:.68;">rorcun.com</div>
-              </div>
-            </div>
-            <button type="button" class="wset-nav-btn ${activeKey === 'overview' ? 'active' : ''}" data-atab="overview">${icon('user')}<span>${t.settingsNav[0]}</span></button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'edu' ? 'active' : ''}" data-atab="edu">${icon('education')}<span>${t.settingsNav[1]}</span></button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'biz' ? 'active' : ''}" data-atab="biz">${icon('briefcase')}<span>${t.settingsNav[2]}</span></button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'exp' ? 'active' : ''}" data-atab="exp">${icon('factory')}<span>${t.settingsNav[3]}</span></button>
-            <button type="button" class="wset-nav-btn ${activeKey === 'personalization' ? 'active' : ''}" data-atab="personalization">${icon('palette')}<span>${t.settingsNav[4]}</span></button>
-          </aside>
-          <div class="wset-main">${mainHtml}</div>
-        </div>
-      `;
-
-      aboutHost.querySelectorAll('[data-atab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeKey = btn.dataset.atab;
-          playClick();
-          renderAbout();
-        });
-      });
-
-      const backDeskBtn = aboutHost.querySelector('#wset-back-desk-btn');
-      if (backDeskBtn) {
-        backDeskBtn.addEventListener('click', () => {
-          playClick();
-          switchDesk(1);
-        });
-      }
-
-      if (isPers) {
-        bindPersonalizationTab(aboutHost, renderAbout, () => switchDesk(1));
-      } else {
-        const cvBtn = aboutHost.querySelector('#wset-cv-view');
-        if (cvBtn) {
-          cvBtn.addEventListener('click', () => {
-            const orig = document.getElementById('btn-view-cv');
-            if (orig) orig.click();
-          });
-        }
-      }
-    }
-
-    aboutRenderFn = renderAbout;
-    aboutSetTabFn = (tabKey) => {
-      activeKey = tabKey;
-      renderAbout();
-    };
-    renderAbout();
+    if (aboutCtrl || !aboutHost) return;
+    aboutCtrl = mountAboutPanels(aboutHost, {
+      getLang: curLang,
+      projectCount: PROJECT_REPOS.length,
+      onOpenApp: (id, arg) => openApp(id, arg),
+      onSwitchDesk: (d) => switchDesk(d)
+    });
   }
 
   function renderTaskViewPreviews() {
@@ -793,9 +608,10 @@ export function initWin11Desktop() {
         const id = btn.dataset.tvFocus;
         const win = openWindows.get(id);
         closePopovers();
-        if (id !== 'vscode' && activeDesk !== 1) switchDesk(1);
         if (win) {
+          switchDesk(win.desk);
           win.minimized = false;
+          win.desk = activeDesk;
           win.el.style.display = 'flex';
           bringToFront(win.el);
           syncTaskbar();
@@ -805,61 +621,11 @@ export function initWin11Desktop() {
   }
 
   function initSkillsDesktop() {
-    if (skillsInitialized || !skillsHost) return;
-    skillsInitialized = true;
-
-    const t = wtr();
-    const lang = curLang();
-    skillsHost.innerHTML = `
-      <div class="wsk-titlebar">
-        <span>${t.skillsTitle}</span>
-      </div>
-      <div class="wsk-body">
-        <div class="wsk-globe-col">
-          <canvas id="win11-skills-globe"></canvas>
-        </div>
-        <div class="wsk-list-col" id="wsk-list-col">
-          ${SKILLS_CONFIG.map(skill => {
-            const cat = SKILL_CATEGORIES[skill.id]?.[lang] || skill.badge || '';
-            return `
-              <button type="button" class="wsk-item" data-skill-id="${skill.id}">
-                <div>
-                  <div class="wsk-item-name">${skill.name}</div>
-                  <div class="wsk-item-cat">${cat}</div>
-                </div>
-                <span class="wsk-item-file">${skill.filename || 'snippet'}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
-
-    try {
-      skillsGlobe = new Globe3D('win11-skills-globe', SKILLS_CONFIG);
-      skillsGlobe.isVisible = true;
-      if (typeof skillsGlobe.start === 'function') skillsGlobe.start();
-    } catch {
-      skillsGlobe = null;
-    }
-
-    skillsHost.querySelectorAll('.wsk-item').forEach(btn => {
-      const skill = SKILLS_CONFIG.find(s => s.id === btn.dataset.skillId);
-      if (!skill) return;
-      btn.addEventListener('mouseenter', () => {
-        if (skillsGlobe && typeof skillsGlobe.focusSkill === 'function') {
-          skillsGlobe.focusSkill(skill.id);
-        }
-      });
-      btn.addEventListener('mouseleave', () => {
-        if (skillsGlobe && typeof skillsGlobe.unfocusSkill === 'function') {
-          skillsGlobe.unfocusSkill();
-        }
-      });
-      btn.addEventListener('click', () => {
-        // Open or restore the single VS Code instance with this skill's code as a new tab!
-        openSkillInVsCode(skill);
-      });
+    if (skillsCtrl || !skillsHost) return;
+    skillsCtrl = mountSkillsLab(skillsHost, {
+      getLang: curLang,
+      onOpenApp: (id, arg) => openApp(id, arg),
+      onOpenCode: (skill) => openSkillInVsCode(skill)
     });
   }
 
@@ -869,6 +635,7 @@ export function initWin11Desktop() {
     if (target === 3) initAboutDesktop();
     if (activeDesk === target) return;
     activeDesk = target;
+    showDeskWindows();
     if (desktopsTrack) desktopsTrack.setAttribute('data-active-desk', String(target));
     if (taskviewBar) {
       taskviewBar.classList.remove('open');
@@ -879,12 +646,7 @@ export function initWin11Desktop() {
       });
     }
     swapHeaderCopy(target);
-    if (skillsGlobe) {
-      skillsGlobe.isVisible = target === 2;
-      if (target === 2 && typeof skillsGlobe.resize === 'function') {
-        setTimeout(() => skillsGlobe.resize(), 120);
-      }
-    }
+    if (skillsCtrl) skillsCtrl.setActive(target === 2 && stage.classList.contains('is-ready'));
     document.dispatchEvent(new CustomEvent('win11DeskChanged', { detail: { desk: target } }));
   }
 
@@ -1099,8 +861,9 @@ export function initWin11Desktop() {
   }
 
   /* 2. Draggable Snap-to-Grid Desktop Shortcut Icons (Cookie Persisted, Symmetric Full-Width Grid) */
-  const ICON_COOKIE_DESKTOP = 'rorcun_win11_icon_grid_v3';
-  const ICON_COOKIE_MOBILE = 'rorcun_win11_icon_grid_m_v1';
+  const ICON_COOKIE_DESKTOP = 'rorcun_win11_icon_grid_v4';
+  const ICON_COOKIE_MOBILE = 'rorcun_win11_icon_grid_m_v2';
+  const ICON_H = 80;
   const isMobileGrid = () => (iconsEl.clientWidth || screen.clientWidth || window.innerWidth) < 640;
   const activeIconCookie = () => (isMobileGrid() ? ICON_COOKIE_MOBILE : ICON_COOKIE_DESKTOP);
 
@@ -1137,121 +900,121 @@ export function initWin11Desktop() {
     }
   }
 
-  function getGridBounds() {
-    return getGridMetrics();
-  }
-
-  function buildGridOverlay() {
-    let overlay = iconsEl.querySelector('.win11-grid-overlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.className = 'win11-grid-overlay';
-      iconsEl.insertBefore(overlay, iconsEl.firstChild);
-    }
-    const { cols, rows, padX, padY, stepX, cellH } = getGridMetrics();
-    const cells = [];
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        cells.push(`<div class="win11-grid-cell" data-col="${c}" data-row="${r}" style="left:${Math.round(padX + c * stepX)}px;top:${padY + r * cellH}px;"></div>`);
-      }
-    }
-    overlay.innerHTML = cells.join('');
-    return overlay;
-  }
-
-  function highlightTargetCell(col, row) {
-    const overlay = iconsEl.querySelector('.win11-grid-overlay');
-    if (!overlay) return;
-    overlay.querySelectorAll('.win11-grid-cell.target').forEach(c => c.classList.remove('target'));
-    if (col === null || row === null) return;
-    const cell = overlay.querySelector(`[data-col="${col}"][data-row="${row}"]`);
-    if (cell) cell.classList.add('target');
-  }
-
-  let lastIsMobileGrid = isMobileGrid();
+  // `savedCells` is what the visitor arranged: id -> [col, row]. Columns on the
+  // right half are stored as negatives, counted from the right edge, so the
+  // layout survives another screen size. `iconPositions` is what fits right now.
+  let savedCells = readGridCookie();
+  let savedIsMobile = isMobileGrid();
   const iconPositions = new Map(); // id -> { col, row }
-  const getDesktopItems = () => [createThisPcItem(curLang()), createRecycleBinItem(curLang()), ...REPOS];
+  const getDesktopItems = () => [createThisPcItem(curLang()), createRecycleBinItem(curLang()), ...REPOS, createFlowItem(curLang()), createSlabItem(curLang())];
+  const cellKey = (col, row) => `${col},${row}`;
 
-  function initPositions(sourceMap = readGridCookie()) {
-    const { cols, rows, mobile } = getGridMetrics();
-    const used = new Set();
-    const items = getDesktopItems();
-    iconPositions.clear();
-
-    // Restore valid cookie positions first
-    items.forEach(repo => {
-      const saved = sourceMap[repo.id];
-      if (Array.isArray(saved) && saved.length === 2) {
-        const col = Math.max(0, Math.min(cols - 1, Math.floor(saved[0])));
-        const row = Math.max(0, Math.min(rows - 1, Math.floor(saved[1])));
-        const key = `${col},${row}`;
-        if (!used.has(key)) {
-          used.add(key);
-          iconPositions.set(repo.id, { col, row });
-        }
+  // Cells under a widget are off limits
+  function getBlockedCells(grid) {
+    const blocked = new Set();
+    const cards = widgetBoard ? widgetBoard.getCardRects() : [];
+    for (let col = 0; col < grid.cols; col++) {
+      for (let row = 0; row < grid.rows; row++) {
+        const x = grid.padX + col * grid.stepX;
+        const y = grid.padY + row * grid.cellH;
+        const hit = cards.some(c => x < c.x + c.w && x + grid.iconW > c.x && y < c.y + c.h && y + ICON_H > c.y);
+        if (hit) blocked.add(cellKey(col, row));
       }
+    }
+    return blocked;
+  }
+
+  // Closest cell to (x, y) in pixels that is not in `taken`
+  function nearestFreeCell(grid, taken, x, y) {
+    let best = null;
+    let bestDist = Infinity;
+    for (let col = 0; col < grid.cols; col++) {
+      for (let row = 0; row < grid.rows; row++) {
+        if (taken.has(cellKey(col, row))) continue;
+        const d = Math.hypot(grid.padX + col * grid.stepX - x, grid.padY + row * grid.cellH - y);
+        if (d < bestDist) { bestDist = d; best = { col, row }; }
+      }
+    }
+    return best;
+  }
+
+  function computePositions() {
+    const grid = getGridMetrics();
+    const { cols, rows, mobile, padX, padY, stepX, cellH } = grid;
+    if (mobile !== savedIsMobile) {
+      savedIsMobile = mobile;
+      savedCells = readGridCookie();
+    }
+    const taken = getBlockedCells(grid);
+    iconPositions.clear();
+    const place = (id, col, row) => {
+      const c = Math.max(0, Math.min(cols - 1, col));
+      const r = Math.max(0, Math.min(rows - 1, row));
+      const cell = taken.has(cellKey(c, r)) ? nearestFreeCell(grid, taken, padX + c * stepX, padY + r * cellH) : { col: c, row: r };
+      if (!cell) return false;
+      taken.add(cellKey(cell.col, cell.row));
+      iconPositions.set(id, cell);
+      return true;
+    };
+
+    const items = getDesktopItems();
+    items.forEach(({ id }) => {
+      const cell = savedCells[id];
+      if (!Array.isArray(cell) || cell.length !== 2 || !cell.every(Number.isInteger)) return;
+      place(id, cell[0] < 0 ? cols + cell[0] : cell[0], cell[1]);
     });
 
-    // Pin ONLY This PC (0,0) and Recycle Bin (0,1) on the left edge by default
-    const placeFixed = (id, col, row) => {
-      if (iconPositions.has(id)) return;
-      const cc = Math.max(0, Math.min(cols - 1, col));
-      const rr = Math.max(0, Math.min(rows - 1, row));
-      const key = `${cc},${rr}`;
-      if (!used.has(key)) {
-        used.add(key);
-        iconPositions.set(id, { col: cc, row: rr });
-      }
-    };
-    placeFixed('this-pc', 0, 0);
-    placeFixed('recycle-bin', 0, 1);
+    // By default This PC and the Recycle Bin sit top left
+    if (!iconPositions.has('this-pc')) place('this-pc', 0, 0);
+    if (!iconPositions.has('recycle-bin')) place('recycle-bin', 0, 1);
 
-    // Stack ALL project shortcuts on the right side (rightmost column inward, top-to-bottom).
-    // On mobile, avoid filling column 0 below row 1 so the bottom-left folded Sticky Note widget stays clear!
-    items.forEach(repo => {
-      if (iconPositions.has(repo.id)) return;
-      for (let c = cols - 1; c >= 0; c--) {
-        if (mobile && c === 0) continue;
-        for (let r = 0; r < rows; r++) {
-          const key = `${c},${r}`;
-          if (!used.has(key)) {
-            used.add(key);
-            iconPositions.set(repo.id, { col: c, row: r });
-            return;
-          }
-        }
+    // Everything else fills columns from the right edge inward.
+    // On phones column 0 comes last: the folded note lives at its bottom.
+    const free = [];
+    for (let c = cols - 1; c >= 0; c--) {
+      for (let row = 0; row < rows; row++) {
+        if (!taken.has(cellKey(c, row))) free.push({ col: c, row });
       }
-      // Fallback if screen is extremely compact
-      for (let c = cols - 1; c >= 0; c--) {
-        for (let r = 0; r < rows; r++) {
-          const key = `${c},${r}`;
-          if (!used.has(key)) {
-            used.add(key);
-            iconPositions.set(repo.id, { col: c, row: r });
-            return;
-          }
-        }
-      }
+    }
+    items.forEach(({ id }) => {
+      if (iconPositions.has(id) || !free.length) return;
+      iconPositions.set(id, free.shift());
+    });
+    return items.every(({ id }) => iconPositions.has(id));
+  }
+
+  function layoutIcons() {
+    // A desk too small for both keeps the icons and drops the widgets
+    if (widgetBoard) widgetBoard.setCramped(false);
+    if (!computePositions() && widgetBoard) {
+      widgetBoard.setCramped(true);
+      computePositions();
+    }
+    iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
+      const p = iconPositions.get(btn.dataset.openId);
+      btn.hidden = !p;
+      if (p) placeButton(btn, p);
     });
   }
 
   function resetIconGrid() {
     deleteCookie(activeIconCookie());
     resetWallpaper();
-    initPositions({});
-    iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
-      const p = iconPositions.get(btn.dataset.openId);
-      if (p) placeButton(btn, p);
-    });
+    if (widgetBoard) widgetBoard.reset();
+    savedCells = {};
+    layoutIcons();
     if (stickyCtrl) {
       stickyCtrl.showToast(curLang() === 'en' ? 'Desktop layout reset' : 'Masaüstü düzeni sıfırlandı');
     }
   }
 
   function persistPositions() {
-    const out = {};
-    iconPositions.forEach((p, id) => { out[id] = [p.col, p.row]; });
-    saveGridCookie(out);
+    const { cols } = getGridMetrics();
+    savedCells = {};
+    iconPositions.forEach((p, id) => {
+      savedCells[id] = [p.col < cols / 2 ? p.col : p.col - cols, p.row];
+    });
+    saveGridCookie(savedCells);
   }
 
   function placeButton(btn, pos) {
@@ -1260,45 +1023,38 @@ export function initWin11Desktop() {
     btn.style.top = `${padY + pos.row * cellH}px`;
   }
 
-  initPositions();
-
-  iconsEl.innerHTML = `<div class="win11-grid-overlay"></div>` + getDesktopItems().map(repo => `
+  iconsEl.innerHTML = '<div class="win11-drop-cell" hidden></div>' + getDesktopItems().map(repo => `
     <button type="button" class="win11-shortcut" data-open-id="${repo.id}" title="${repo.title}">
       ${iconHtml(repo, 40, 10)}
       <span>${repo.short}</span>
     </button>
   `).join('');
 
-  buildGridOverlay();
+  layoutIcons();
 
-  // Re-layout icons cleanly inside symmetric grid bounds on window resize
-  window.addEventListener('resize', () => {
-    const nowMobile = isMobileGrid();
-    if (nowMobile !== lastIsMobileGrid) {
-      lastIsMobileGrid = nowMobile;
-      initPositions(readGridCookie());
-    }
-    buildGridOverlay();
-    const { cols, rows } = getGridMetrics();
-    iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
-      const p = iconPositions.get(btn.dataset.openId);
-      if (!p) return;
-      p.col = Math.max(0, Math.min(cols - 1, p.col));
-      p.row = Math.max(0, Math.min(rows - 1, p.row));
-      placeButton(btn, p);
-    });
-  });
+  // The laptop can change size without the browser window doing so
+  let deskSize = '';
+  const onDeskResize = () => {
+    const size = `${iconsEl.clientWidth}x${iconsEl.clientHeight}`;
+    if (!iconsEl.clientWidth || size === deskSize) return;
+    deskSize = size;
+    layoutIcons();
+    if (stickyCtrl) stickyCtrl.relayout();
+    keepWindowsInside(screen);
+  };
+  new ResizeObserver(onDeskResize).observe(iconsEl);
+  window.addEventListener('resize', onDeskResize);
 
   iconsEl.querySelectorAll('.win11-shortcut').forEach(btn => {
     const id = btn.dataset.openId;
-    const pos = iconPositions.get(id) || { col: 0, row: 0 };
-    placeButton(btn, pos);
-
     btn.setAttribute('draggable', 'false');
     btn.addEventListener('dragstart', (e) => e.preventDefault());
 
     let dragging = false, moved = false;
     let startX = 0, startY = 0, origLeft = 0, origTop = 0, lastCurL = 0, lastCurT = 0;
+    let blocked = new Set();
+    const dropCell = iconsEl.querySelector('.win11-drop-cell');
+    const targetCell = () => nearestFreeCell(getGridMetrics(), blocked, lastCurL, lastCurT);
 
     btn.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -1320,6 +1076,7 @@ export function initWin11Desktop() {
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       if (!moved && Math.hypot(dx, dy) < 6) return;
+      if (!moved) blocked = getBlockedCells(getGridMetrics());
       moved = true;
       btn.classList.add('is-dragging');
       const maxL = Math.max(0, iconsEl.clientWidth - btn.offsetWidth);
@@ -1327,18 +1084,22 @@ export function initWin11Desktop() {
       lastCurL = Math.max(0, Math.min(maxL, origLeft + dx));
       lastCurT = Math.max(0, Math.min(maxT, origTop + dy));
       btn.style.transform = `translate3d(${lastCurL - origLeft}px, ${lastCurT - origTop}px, 0)`;
+      const cell = targetCell();
+      dropCell.hidden = !cell;
+      if (cell) placeButton(dropCell, cell);
     });
 
     function finishDrag() {
       if (!dragging) return;
       dragging = false;
       btn.classList.remove('is-dragging');
+      dropCell.hidden = true;
       btn.style.transform = '';
       if (!moved) return;
 
-      const { cols, rows, padX, padY, stepX, cellH } = getGridMetrics();
-      const targetCol = Math.max(0, Math.min(cols - 1, stepX > 0 ? Math.round((lastCurL - padX) / stepX) : 0));
-      const targetRow = Math.max(0, Math.min(rows - 1, Math.round((lastCurT - padY) / cellH)));
+      const cell = targetCell();
+      if (!cell) return;
+      const { col: targetCol, row: targetRow } = cell;
       const oldPos = iconPositions.get(id);
 
       // Swap with occupant so icons NEVER overlap
@@ -1367,7 +1128,8 @@ export function initWin11Desktop() {
       if (moved) { moved = false; return; }
       iconsEl.querySelectorAll('.win11-shortcut').forEach(s => s.classList.remove('selected'));
       btn.classList.add('selected');
-      if (isTouch) openApp(id);
+      // Enter and Space arrive as a click without a pointer
+      if (isTouch || e.detail === 0) openApp(id);
     });
     btn.addEventListener('dblclick', (e) => {
       e.stopPropagation();
@@ -1393,7 +1155,10 @@ export function initWin11Desktop() {
     if (powerCtrl) powerCtrl.closePowerMenu();
   }
 
-  screen.addEventListener('click', closePopovers);
+  screen.addEventListener('click', () => {
+    closePopovers();
+    iconsEl.querySelectorAll('.win11-shortcut.selected').forEach(s => s.classList.remove('selected'));
+  });
 
   if (clockBtn && notifPanel) {
     clockBtn.addEventListener('click', (e) => {
@@ -1428,7 +1193,7 @@ export function initWin11Desktop() {
   const smPinned = document.getElementById('sm-pinned-grid');
   if (smPinned) {
     smPinned.innerHTML = PINNED_IDS.map(id => {
-      const r = REPOS.find(x => x.id === id);
+      const r = getAppMeta(id);
       return `
         <button type="button" class="sm-pin-btn" data-open-id="${r.id}">
           ${iconHtml(r, 34, 8)}
@@ -1458,9 +1223,9 @@ export function initWin11Desktop() {
   if (startBtn && startMenu) {
     startBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (trayPopup) trayPopup.classList.remove('open');
-      if (searchResults) searchResults.classList.remove('open');
-      startMenu.classList.toggle('open');
+      const willOpen = !startMenu.classList.contains('open');
+      closePopovers();
+      startMenu.classList.toggle('open', willOpen);
     });
     startMenu.addEventListener('click', (e) => e.stopPropagation());
     startMenu.querySelectorAll('.sm-nav-link').forEach(a => {
@@ -1531,6 +1296,9 @@ export function initWin11Desktop() {
         createThisPcItem(curLang()),
         createRecycleBinItem(curLang()),
         ...REPOS.map(localize),
+        createFlowItem(curLang()),
+        createSlabItem(curLang()),
+        createWidgetsItem(curLang()),
         createTerminalItem(curLang()),
         createTaskManagerItem(curLang())
       ];
@@ -1559,7 +1327,7 @@ export function initWin11Desktop() {
     }
 
     searchInput.addEventListener('click', (e) => e.stopPropagation());
-    searchInput.addEventListener('focus', () => renderSearch(searchInput.value));
+    searchInput.addEventListener('focus', () => { closePopovers(); renderSearch(searchInput.value); });
     searchInput.addEventListener('input', () => renderSearch(searchInput.value));
   }
 
@@ -1567,9 +1335,9 @@ export function initWin11Desktop() {
   if (trayToggle && trayPopup) {
     trayToggle.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (startMenu) startMenu.classList.remove('open');
-      if (searchResults) searchResults.classList.remove('open');
-      trayPopup.classList.toggle('open');
+      const willOpen = !trayPopup.classList.contains('open');
+      closePopovers();
+      trayPopup.classList.toggle('open', willOpen);
     });
     trayPopup.addEventListener('click', (e) => e.stopPropagation());
   }
@@ -1616,7 +1384,13 @@ export function initWin11Desktop() {
   applyWindowLanguage();
 
   /* 7. Window Manager */
+  // A window lives on the desktop it was opened on
+  function showDeskWindows() {
+    openWindows.forEach((w) => w.el.classList.toggle('off-desk', w.desk !== activeDesk));
+  }
+
   function syncTaskbar() {
+    showDeskWindows();
     // Highlight pinned taskbar buttons directly (never add duplicate icons!)
     if (explorerBtn) {
       const expWin = openWindows.get('this-pc') || openWindows.get('cv-folder');
@@ -1661,6 +1435,7 @@ export function initWin11Desktop() {
           const win = openWindows.get(id);
           if (!win) return;
           win.minimized = false;
+          win.desk = activeDesk;
           win.el.style.display = 'flex';
           bringToFront(win.el);
           syncTaskbar();
@@ -1685,6 +1460,9 @@ export function initWin11Desktop() {
     if (id === 'vscode') return VSCODE_ITEM;
     if (id === 'terminal') return createTerminalItem(curLang());
     if (id === 'taskmgr') return createTaskManagerItem(curLang());
+    if (id === 'flow') return createFlowItem(curLang());
+    if (id === 'slab-lab') return createSlabItem(curLang());
+    if (id === 'widgets') return createWidgetsItem(curLang());
     if (id === 'recycle-bin') return createRecycleBinItem(curLang());
     const found = REPOS.find(r => r.id === id);
     return found ? localize(found) : null;
@@ -1738,6 +1516,7 @@ export function initWin11Desktop() {
     } else {
       const existing = openWindows.get('browser');
       existing.minimized = false;
+      existing.desk = activeDesk;
       existing.el.style.display = 'flex';
       bringToFront(existing.el);
       if (tab && browserCtrl) browserCtrl.addOrActivate(tab);
@@ -1759,6 +1538,7 @@ export function initWin11Desktop() {
     } else {
       const existing = openWindows.get('vscode');
       existing.minimized = false;
+      existing.desk = activeDesk;
       existing.el.style.display = 'flex';
       bringToFront(existing.el);
       if (vscodeCtrl) vscodeCtrl.addOrActivate(tab);
@@ -1773,7 +1553,8 @@ export function initWin11Desktop() {
       .replace(/>/g, '&gt;');
   }
 
-  function openApp(id, initialTabs = null) {
+  // `arg` is a list of tabs for the browser and VS Code, a flow id for the tracer
+  function openApp(id, arg = null) {
     const repo = getAppMeta(id);
     if (!repo) return;
     playClick();
@@ -1800,6 +1581,7 @@ export function initWin11Desktop() {
       const existingExp = openWindows.get('this-pc') || openWindows.get('cv-folder');
       if (existingExp) {
         existingExp.minimized = false;
+        existingExp.desk = activeDesk;
         existingExp.el.style.display = 'flex';
         bringToFront(existingExp.el);
         if (explorerCtrl) explorerCtrl.setView(targetView);
@@ -1810,9 +1592,13 @@ export function initWin11Desktop() {
       id = 'this-pc';
     }
 
+    // A tracer that is asked for another flow starts over
+    if (id === 'flow' && arg && openWindows.has(id)) closeWindowById(id);
+
     if (openWindows.has(id)) {
       const existing = openWindows.get(id);
       existing.minimized = false;
+      existing.desk = activeDesk;
       existing.el.style.display = 'flex';
       bringToFront(existing.el);
       syncTaskbar();
@@ -1824,10 +1610,10 @@ export function initWin11Desktop() {
     const isPhone = repo.type === 'app-turkishime' || repo.type === 'app-kitappla-mobile';
     const width = isPhone
       ? Math.min(286, windowsLayer.clientWidth - 24)
-      : (isNarrow ? Math.max(290, windowsLayer.clientWidth - 20) : Math.min(repo.type === 'app-browser' ? 760 : 580, windowsLayer.clientWidth - 48));
+      : (isNarrow ? Math.max(290, windowsLayer.clientWidth - 20) : Math.min(WIDE_APPS.has(repo.type) ? 760 : 580, windowsLayer.clientWidth - 48));
     const height = isPhone
       ? Math.min(520, windowsLayer.clientHeight - 16)
-      : (isNarrow ? Math.max(320, windowsLayer.clientHeight - 28) : Math.min(repo.type === 'app-browser' ? 470 : 410, windowsLayer.clientHeight - 38));
+      : (isNarrow ? Math.max(320, windowsLayer.clientHeight - 28) : Math.min(repo.type === 'app-flow' ? 545 : WIDE_APPS.has(repo.type) ? 500 : 410, windowsLayer.clientHeight - 38));
 
     const winEl = document.createElement('div');
     winEl.className = `win11-window${isPhone ? ' phone-window' : ''}`;
@@ -1892,7 +1678,7 @@ export function initWin11Desktop() {
     });
 
     const body = winEl.querySelector('.win11-win-body');
-    const state = { el: winEl, minimized: false, cleanup: null };
+    const state = { el: winEl, minimized: false, desk: activeDesk, cleanup: null };
     openWindows.set(id, state);
 
     winEl.querySelector('.min').addEventListener('click', () => {
@@ -1914,7 +1700,7 @@ export function initWin11Desktop() {
     else if (repo.type === 'app-solovix') mountSolovixApp(body, repo);
     else if (repo.type === 'app-turkishime') state.cleanup = mountTurkishImeApp(body, repo);
     else if (repo.type === 'app-kitappla-mobile') state.cleanup = mountKitapplaMobileApp(body, repo);
-    else if (repo.type === 'app-browser') browserCtrl = mountBrowserApp(body, initialTabs);
+    else if (repo.type === 'app-browser') browserCtrl = mountBrowserApp(body, arg);
     else if (repo.type === 'app-cv-folder' || repo.type === 'app-explorer') {
       const exp = mountFileExplorerApp(body, {
         screen,
@@ -1940,7 +1726,7 @@ export function initWin11Desktop() {
       explorerCtrl = exp;
       state.cleanup = exp.cleanup;
     }
-    else if (repo.type === 'app-vscode') vscodeCtrl = mountVsCodeApp(body, initialTabs);
+    else if (repo.type === 'app-vscode') vscodeCtrl = mountVsCodeApp(body, arg);
     else if (repo.type === 'app-taskmgr') {
       state.cleanup = mountTaskManagerApp(body, {
         getLang: curLang,
@@ -1966,6 +1752,15 @@ export function initWin11Desktop() {
       });
     } else if (repo.type === 'app-recycle') {
       state.cleanup = mountRecycleBinApp(body, screen, curLang);
+    } else if (repo.type === 'app-flow' || repo.type === 'app-slab' || repo.type === 'app-widgets') {
+      const deps = { getLang: curLang, onOpenApp: (tid, targ) => openApp(tid, targ) };
+      if (repo.type === 'app-widgets') body.classList.add('wx-window');
+      const app = repo.type === 'app-flow' ? mountFlowApp(body, { ...deps, initialFlow: arg || undefined })
+        : repo.type === 'app-slab' ? mountSlabApp(body, deps)
+        : mountWidgets(body, { ...deps, repos: PROJECT_REPOS, localize, iconHtml });
+      if (app.resume) app.resume();
+      state.cleanup = app.cleanup;
+      state.relang = app.relang;
     } else mountInfoApp(body, repo);
 
     // Static demos are rebuilt when the site language changes
@@ -2010,7 +1805,7 @@ export function initWin11Desktop() {
           <div class="prt-m"><small>${L('MOD', 'MODE')}</small><strong id="pr-mode">1000</strong></div>
           <div class="prt-m"><small>${L('ARALIK', 'INTERVAL')} μs</small><strong id="pr-dt">—</strong></div>
         </div>
-        <div class="prt-banner" id="pr-banner">${L('Ölçmek için fareyi grafiğin üzerinde gezdirin.', 'Move the mouse over the graph to measure.')}</div>
+        <div class="prt-hint" id="pr-hint">${L('Ölçmek için fareyi grafiğin üzerinde gezdirin.', 'Move the mouse over the graph to measure.')}</div>
         <div class="prt-pad" id="pr-pad">
           <canvas id="pr-canvas"></canvas>
         </div>
@@ -2026,7 +1821,7 @@ export function initWin11Desktop() {
     const stabEl = container.querySelector('#pr-stab');
     const modeEl = container.querySelector('#pr-mode');
     const dtEl = container.querySelector('#pr-dt');
-    const bannerEl = container.querySelector('#pr-banner');
+    const bannerEl = container.querySelector('#pr-hint');
     const pauseBtn = container.querySelector('#pr-pause');
 
     let lastTs = null, maxHz = 0, sumHz = 0, count = 0, paused = false;
@@ -2696,10 +2491,23 @@ export function initWin11Desktop() {
 
   function openSettingsTab(tabKey = 'overview') {
     switchDesk(3);
-    if (typeof aboutSetTabFn === 'function') aboutSetTabFn(tabKey);
+    if (aboutCtrl) aboutCtrl.setTab(tabKey);
   }
 
   initWallpaper();
+  initValleyWallpaper({ screen, stage });
+  widgetBoard = initWidgetBoard({
+    desk: document.getElementById('win11-desk-1'),
+    stage,
+    getLang: curLang,
+    repos: PROJECT_REPOS,
+    localize,
+    iconHtml,
+    onOpenApp: (id, arg) => openApp(id, arg)
+  });
+  widgetBoard.onChange(layoutIcons);
+  layoutIcons();
+  watchAwake(stage, (on) => { if (skillsCtrl) skillsCtrl.setActive(on && activeDesk === 2); });
   initSoundControls(curLang);
 
   initQuickSettings({
@@ -2732,6 +2540,8 @@ export function initWin11Desktop() {
       if (activeDesk !== 1) switchDesk(1);
       stickyCtrl.createNote();
     },
+    widgetsHidden: () => widgetBoard.isHidden(),
+    onToggleWidgets: () => (window.innerWidth <= 768 ? openApp('widgets') : widgetBoard.toggle()),
     onCloseOtherPopovers: closePopovers
   });
 

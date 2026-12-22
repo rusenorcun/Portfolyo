@@ -43,8 +43,8 @@ cost; Python data pipeline on OSCAR, WikiTR and OpenSubtitles with Zemberek, neu
 • Kotlin Android keyboard (InputMethodService) with on-device ONNX Runtime inference, a ~50K-root trie, character
 n-gram LM, suffix prediction and bigram re-ranking.
 rorcun.com — Portfolio & Self-Hosted Infrastructure Personal Project · Live
-• Run all services on my own Windows server as Docker Compose containers behind Caddy with automatic HTTPS,
-static-IP routing and DNS; portfolio built with Vite + FastAPI.
+• Run all services on my own Ubuntu server as Docker Compose containers behind Caddy with automatic HTTPS, static-IP
+routing and DNS; portfolio built with Vite + FastAPI.
 TECHNICAL SKILLS
 Programming Languages: Java, Python, Kotlin, SQL, JavaScript, C, C++
 Backend: Spring Boot, Spring Security, Spring Data JPA, REST APIs, FastAPI, SQLAlchemy, JWT, Maven, Flyway

@@ -50,6 +50,29 @@ export function toggleMaximizeWindow(winEl) {
   }
 }
 
+// Where a window was before a small desk pushed it: { home, clamped }
+const pushed = new WeakMap();
+const readBox = (win) => ['left', 'top', 'width', 'height'].map(k => win.style[k]);
+const writeBox = (win, box) => ['left', 'top', 'width', 'height'].forEach((k, i) => { win.style[k] = box[i]; });
+
+/** Shrinks and moves floating windows so they stay reachable after a resize,
+ *  and puts them back once there is room again. */
+export function keepWindowsInside(screen) {
+  const maxW = screen.clientWidth;
+  const maxH = screen.clientHeight - TASKBAR_H;
+  screen.querySelectorAll('.win11-window').forEach((win) => {
+    if (win.matches('.maximized, .snapped-left, .snapped-right') || !win.offsetWidth) return;
+    const before = pushed.get(win);
+    if (before && before.clamped === readBox(win).join()) writeBox(win, before.home);
+    const home = readBox(win);
+    if (win.offsetWidth > maxW) win.style.width = `${maxW}px`;
+    if (win.offsetHeight > maxH) win.style.height = `${maxH}px`;
+    win.style.left = `${Math.max(0, Math.min(maxW - win.offsetWidth, win.offsetLeft))}px`;
+    win.style.top = `${Math.max(0, Math.min(maxH - win.offsetHeight, win.offsetTop))}px`;
+    pushed.set(win, { home, clamped: readBox(win).join() });
+  });
+}
+
 export function attachWindowDragAndSnap(winEl, handle, screen, onFocus) {
   let dragging = false;
   let sx = 0, sy = 0, sl = 0, st = 0;

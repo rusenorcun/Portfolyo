@@ -131,25 +131,41 @@ export function initStickyNotes({ screen, getLang, nextZIndex }) {
     });
   }
 
+  const placed = new WeakMap(); // note element -> { index, at }
+  const boxOf = (el) => [el.style.left, el.style.top, el.style.width, el.style.height].join();
+
   function positionNewNote(el, index) {
     const sw = screen.clientWidth || 1080;
     const sh = screen.clientHeight || 600;
     const isNarrow = sw < 640;
     const w = isNarrow ? Math.min(250, sw - 24) : 258;
-    const h = isNarrow ? 210 : 238;
+    const h = isNarrow ? 210 : 226;
     el.style.width = `${w}px`;
     el.style.height = `${h}px`;
 
-    // Anchor cleanly in the open center-left area (away from left system icons & right project stack)
+    // Bottom left, below the widgets and clear of the icon columns
     const baseLeft = isNarrow
       ? Math.max(12, Math.round((sw - w) / 2))
-      : Math.max(124, Math.round((sw - w) / 2 - 48));
+      : Math.max(112, Math.round(sw * 0.1)) + index * 30;
     const baseTop = isNarrow
       ? Math.max(24, 34 + index * 22)
-      : Math.max(18, Math.min(sh - 36 - h - 12, 24 + index * 26));
+      : Math.max(18, sh - 36 - h - 14 - index * 26);
 
     el.style.left = `${baseLeft}px`;
     el.style.top = `${baseTop}px`;
+    placed.set(el, { index, at: boxOf(el) });
+  }
+
+  // Notes nobody has moved stay in their corner when the desk changes size
+  function relayout() {
+    noteEls.forEach((el, id) => {
+      const p = placed.get(el);
+      const untouched = !!p && p.at === boxOf(el);
+      if (untouched) positionNewNote(el, p.index);
+      // On a tablet-size desk the welcome note would cover the icons
+      const isWelcome = notesData.some(n => n.id === id && n.isDefault);
+      el.style.display = untouched && isWelcome && screen.clientHeight < 460 ? 'none' : '';
+    });
   }
 
   function mountNoteWindow(note, indexHint = 0) {
@@ -540,6 +556,7 @@ export function initStickyNotes({ screen, getLang, nextZIndex }) {
 
   return {
     createNote,
+    relayout,
     getOpenCount: () => noteEls.size,
     showToast: (msg) => showToast(screen, msg)
   };
