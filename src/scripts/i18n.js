@@ -448,8 +448,12 @@ export function initLanguage() {
 }
 
 export function t(path) {
+  return translate(path, currentLang);
+}
+
+export function translate(path, lang) {
   const keys = path.split('.');
-  let obj = translations[currentLang];
+  let obj = translations[lang];
   for (const k of keys) {
     if (!obj || obj[k] === undefined) return path;
     obj = obj[k];
@@ -482,23 +486,23 @@ export function applyTranslations() {
     if (val) el.setAttribute('aria-label', val);
   });
 
+  // These keep room for the other language too, so a switch moves nothing
+  const otherLang = currentLang === 'tr' ? 'en' : 'tr';
+  document.querySelectorAll('[data-i18n-fit]').forEach(el => {
+    el.dataset.otherText = translate(el.querySelector('[data-i18n]').dataset.i18n, otherLang);
+  });
+
   // Update HTML lang attribute
   document.documentElement.setAttribute('lang', currentLang);
 
-  // Update language switcher UI indicator
-  const trBtn = document.getElementById('btn-lang-tr');
-  const enBtn = document.getElementById('btn-lang-en');
-  if (trBtn && enBtn) {
-    if (currentLang === 'tr') {
-      trBtn.classList.add('active');
-      enBtn.classList.remove('active');
-      trBtn.setAttribute('aria-pressed', 'true');
-      enBtn.setAttribute('aria-pressed', 'false');
-    } else {
-      enBtn.classList.add('active');
-      trBtn.classList.remove('active');
-      enBtn.setAttribute('aria-pressed', 'true');
-      trBtn.setAttribute('aria-pressed', 'false');
-    }
-  }
+  markLanguageButtons(currentLang);
+}
+
+export function markLanguageButtons(lang) {
+  ['tr', 'en'].forEach(id => {
+    const btn = document.getElementById(`btn-lang-${id}`);
+    if (!btn) return;
+    btn.classList.toggle('active', id === lang);
+    btn.setAttribute('aria-pressed', String(id === lang));
+  });
 }

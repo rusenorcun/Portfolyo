@@ -175,7 +175,7 @@ export function bindPersonalizationTab(rootEl, rerender, onBackToDesktop) {
     themeBtn.addEventListener('click', () => {
       const toggle = document.getElementById('btn-theme-toggle');
       if (toggle) toggle.click();
-      setTimeout(() => { if (typeof rerender === 'function') rerender(); }, 30);
+      setTimeout(() => { if (typeof rerender === 'function') rerender(); }, 450);
     });
   }
   const backBtn = rootEl.querySelector('#wp-back-desktop-btn');

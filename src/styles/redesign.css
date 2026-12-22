@@ -295,9 +295,93 @@ textarea {
   color: var(--accent);
 }
 
-.ctrl-btn.active {
+/* Language and theme switcher. The filled pill is its own layer and fades by
+   opacity, so it never chases the colour tokens while the theme turns. */
+.header-controls .ctrl-btn {
+  position: relative;
+  isolation: isolate;
+  transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+.header-controls .ctrl-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--accent-deep);
-  color: var(--on-accent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.header-controls .ctrl-btn.active,
+.header-controls .ctrl-btn:active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.header-controls .ctrl-btn:active { color: var(--text-primary); }
+.header-controls .ctrl-btn.active { color: var(--on-accent); }
+.header-controls .ctrl-btn.active::before { opacity: 1; }
+
+.header-controls .theme-btn svg {
+  position: absolute;
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.7);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.header-controls .theme-btn[data-next="light"] #icon-sun,
+.header-controls .theme-btn[data-next="dark"] #icon-moon {
+  opacity: 1;
+  transform: none;
+}
+
+/* The tokens themselves are fading here; a second transition would lag */
+html.theme-turning .header-controls,
+html.theme-turning .header-controls .ctrl-btn {
+  transition-property: box-shadow;
+  transition-duration: 0.4s;
+  transition-delay: 0.75s;
+}
+
+/* As wide as the longer of its two translations: the hidden line above the
+   text holds the other one, plus room for the icon and the space beside it */
+[data-i18n-fit] {
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+  --fit-icon: 15px;
+  --fit-gap: 0.5rem;
+}
+
+.hero-actions [data-i18n-fit] { --fit-icon: 16px; --fit-gap: 0.6rem; }
+.hero-actions .btn-secondary[data-i18n-fit] { --fit-icon: 18px; }
+
+[data-i18n-fit]::before {
+  content: '\a0' attr(data-other-text) / '';
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  padding-left: calc(var(--fit-icon) + var(--fit-gap));
+}
+
+[data-i18n-fit] svg { display: inline-block; vertical-align: middle; }
+[data-i18n-fit] span { vertical-align: middle; }
+[data-i18n-fit] > svg:first-child { margin-right: var(--fit-gap); }
+[data-i18n-fit] > svg:last-child { margin-left: var(--fit-gap); }
+
+/* Text typed again after a language switch */
+typed-off { visibility: hidden; }
+
+typed-on::after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 1px;
+  background: currentColor;
 }
 
 .ui-ic {
@@ -726,6 +810,14 @@ textarea {
 .laptop-stage.is-closed .laptop-lid {
   transform: rotateX(-90deg);
 }
+
+/* Language switch: the lid only blinks */
+.laptop-stage.is-blinking .laptop-lid { transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+.laptop-stage.is-blinking.is-closed .laptop-lid { transition: transform 0.42s cubic-bezier(0.55, 0, 0.8, 0.45); }
+.laptop-stage.is-blinking .win11-boot-screen { transition-duration: 0.3s; }
+.laptop-stage.is-blinking.is-closed .win11-boot-screen { transition-duration: 0.12s; }
+.laptop-stage.is-blinking .win11-boot-spinner,
+.laptop-stage.is-blinking .laptop-lid-opener { visibility: hidden; }
 
 /* Machined metallic front edge of the closed lid (thinner than 18px base, with matching center notch)
    Uses rotateX(90deg) so after closed lid rotateX(-90deg) its normal points straight at viewer (+Z)! */

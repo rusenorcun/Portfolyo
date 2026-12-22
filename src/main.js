@@ -7,7 +7,7 @@ import './styles/main.css';
 import './styles/redesign.css';
 import './styles/win11-features.css';
 import './styles/win11-apps.css';
-import { initLanguage, setLanguage, getLanguage, t } from './scripts/i18n.js';
+import { initLanguage, getLanguage, t } from './scripts/i18n.js';
 import { initBackgroundAnimation } from './scripts/background.js';
 import { initNavigation, updateStackingEffect } from './scripts/navigation.js';
 import { initSkillsAnimation } from './scripts/skills-animation.js';
@@ -16,31 +16,41 @@ import { initContactForm } from './scripts/contact.js';
 import { initReveal } from './scripts/reveal.js';
 import { initEasterEgg } from './scripts/easter-egg.js';
 import { initHeroProjectsMenu } from './scripts/hero-projects-menu.js';
+import { switchLanguage, swapLaptop } from './scripts/switch-transitions.js';
 import { initWin11Desktop } from './scripts/win11-desktop.js';
 
 // Theme Management
 function initTheme() {
   const themeToggleBtn = document.getElementById('btn-theme-toggle');
-  const sunIcon = document.getElementById('icon-sun');
-  const moonIcon = document.getElementById('icon-moon');
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
   let turningTimer = 0;
 
   const savedTheme = localStorage.getItem('portfolio_theme') || 'dark';
+  let targetTheme = savedTheme;
+  markThemeButton(savedTheme);
   applyTheme(savedTheme);
 
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'dark';
-      const nextTheme = current === 'dark' ? 'light' : 'dark';
-      // Lets the colour tokens fade along with the turning sky. Only on a
-      // click: the saved theme must not fade in on every page load.
-      document.documentElement.classList.add('theme-turning');
-      clearTimeout(turningTimer);
-      turningTimer = setTimeout(() => document.documentElement.classList.remove('theme-turning'), 1900);
-      applyTheme(nextTheme);
+      targetTheme = targetTheme === 'dark' ? 'light' : 'dark';
+      markThemeButton(targetTheme);
+      swapLaptop(turnTheme, targetTheme === 'light' ? -1 : 1);
     });
+  }
+
+  function turnTheme() {
+    // Lets the colour tokens fade along with the turning sky. Only on a
+    // click: the saved theme must not fade in on every page load.
+    document.documentElement.classList.add('theme-turning');
+    clearTimeout(turningTimer);
+    turningTimer = setTimeout(() => document.documentElement.classList.remove('theme-turning'), 1900);
+    applyTheme(targetTheme);
+  }
+
+  // The button answers the click at once, the page follows
+  function markThemeButton(theme) {
+    if (themeToggleBtn) themeToggleBtn.dataset.next = theme === 'dark' ? 'light' : 'dark';
   }
 
   function applyTheme(theme) {
@@ -49,16 +59,6 @@ function initTheme() {
 
     if (metaThemeColor) {
       metaThemeColor.setAttribute('content', theme === 'light' ? '#E1E8DF' : '#03262A');
-    }
-
-    if (sunIcon && moonIcon) {
-      if (theme === 'dark') {
-        sunIcon.style.display = 'block';
-        moonIcon.style.display = 'none';
-      } else {
-        sunIcon.style.display = 'none';
-        moonIcon.style.display = 'block';
-      }
     }
 
     // Refresh stacking effect with theme-appropriate opacity
@@ -228,13 +228,13 @@ function setupLanguageSwitchers() {
 
   if (btnTr) {
     btnTr.addEventListener('click', () => {
-      setLanguage('tr');
+      switchLanguage('tr');
     });
   }
 
   if (btnEn) {
     btnEn.addEventListener('click', () => {
-      setLanguage('en');
+      switchLanguage('en');
     });
   }
 }

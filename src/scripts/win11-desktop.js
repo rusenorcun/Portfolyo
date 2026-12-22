@@ -780,12 +780,33 @@ export function initWin11Desktop() {
     clearSeqTimers();
     lidIsOpen = false;
     updateLidToggleLabel();
-    stage.classList.remove('is-open', 'is-booting', 'is-ready');
+    stage.classList.remove('is-open', 'is-booting', 'is-ready', 'is-blinking');
     stage.classList.add('is-closed');
   }
 
+  // A quick shut and open: the screen changes language behind the lid
+  document.addEventListener('languageSwitching', () => {
+    if (!lidIsOpen) return;
+    clearSeqTimers();
+    closePopovers();
+    stage.classList.remove('is-open', 'is-booting', 'is-ready');
+    stage.classList.add('is-blinking', 'is-closed');
+    seqTimers.push(
+      setTimeout(() => {
+        stage.classList.remove('is-closed');
+        stage.classList.add('is-open', 'is-booting');
+      }, 460),
+      setTimeout(() => {
+        stage.classList.remove('is-booting');
+        stage.classList.add('is-ready');
+      }, 900),
+      setTimeout(() => stage.classList.remove('is-blinking'), 1300)
+    );
+  });
+
   function playOpenSequence(instantStart = false) {
     clearSeqTimers();
+    stage.classList.remove('is-blinking');
     lidIsOpen = true;
     updateLidToggleLabel();
 
@@ -2480,8 +2501,9 @@ export function initWin11Desktop() {
   }
 
   function setSiteTheme(target) {
-    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-    if (cur !== target) toggleSiteTheme();
+    // The page itself changes a moment after the button
+    const btn = document.getElementById('btn-theme-toggle');
+    if (btn && btn.dataset.next === target) btn.click();
   }
 
   function toggleSiteLang() {
